@@ -12,8 +12,63 @@ function hill(base,amp,freq,ph,c1,c2,sh=0){g.beginPath();g.moveTo(-300,H+300);fo
 function cloud(x,y,s,a){g.save();g.globalAlpha=a;for(const [dx,dy,r] of [[0,0,60],[65,-28,75],[140,0,58],[70,18,70]])el(x+dx*s,y+dy*s,r*s,r*s*.8,'#fff');g.restore()}
 function tree(x,y,s,leaf,t){g.fillStyle='#7a4a2b';g.fillRect(x-18*s,y-150*s,36*s,160*s);const sw=Math.sin(t*1.3+x)*6*s;
  for(const [dx,dy,r] of [[-65,-170,75],[65,-170,75],[0,-240,100],[0,-160,85]])el(x+dx*s+sw,y+dy*s,r*s,r*s,rad(x+dx*s+sw,y+dy*s,r*s,leaf[0],leaf[1]))}
+// ---------- الحديقة (الإصدار 2): حديقة الحيّ بطبقات بسيطة مسطحة نحو الكاميرا وأرض واسعة للتمثيل
+// سماء هادئة، بيوت الحيّ بعيدة في الضباب، صف أشجار مستديرة بظل مسطح، سياج خشبي، عشب واسع وممر نحو العمق.
+const PARK={
+ day:{sky:['#7cc6f0','#dff3fb'],sun:['#fff6c4','#ffd95a'],cloud:'#ffffff',cloudS:'#d2e5f6',house:['#cfe2e6','#b5ced8','#a2bfcc'],win:'#a9c3cf',hill:'#b4ddb0',
+  tree:['#63bd63','#449f57','#93d77c'],trunk:'#8d5d3e',fence:['#fff6e6','#e4d2b3','#b89a74'],lawn:['#8fd16c','#9ad978','#84c862'],path:['#f4dcae','#e5c58f'],flower:['#ff8fb8','#ffe066','#ffffff','#c7a2ff']},
+ dawn:{sky:['#9fc3ef','#ffe4c8'],sun:['#fff1d6','#ffc27a'],cloud:'#fff7f0',cloudS:'#f3d3cf',house:['#d9dbe6','#c3c6d8','#b0b4cc'],win:'#b8bccf',hill:'#b9d8b2',
+  tree:['#6bb866','#4b9a5b','#9fd585'],trunk:'#8d5d3e',fence:['#fff1e6','#e8d0b8','#b89a74'],lawn:['#94cf72','#9fd77e','#88c467'],path:['#f6dcb4','#e6c495'],flower:['#ff8fb8','#ffe066','#ffffff','#c7a2ff']},
+ sunset:{sky:['#8b72d3','#ffbe8f'],sun:['#fff0c8','#ff9a5a'],cloud:'#ffe3d6',cloudS:'#d9a7c4',house:['#c9a9c8','#b593b8','#a382ab'],win:'#ffd28a',hill:'#a9b58a',
+  tree:['#6f9d55','#557f48','#a3bd6a'],trunk:'#7a4a33',fence:['#ffe3c9','#e6b997','#a97a5a'],lawn:['#9bb85e','#a6c268','#8fac55'],path:['#f2c99a','#dfae7c'],flower:['#ff8fb8','#ffd166','#fff1e0','#c7a2ff']},
+ night:{sky:['#121d55','#3a4c96'],sun:['#fffbe6','#e9dc9c'],cloud:'#5a6aa8',cloudS:'#43528c',house:['#2b3a72','#26336a','#202c60'],win:'#ffd36b',hill:'#22495c',
+  tree:['#24695e','#1a5049','#2f7d6c'],trunk:'#3e3048',fence:['#a7aed0','#8890b8','#5c6390'],lawn:['#2f6a58','#33715e','#2a604f'],path:['#7e86a8','#6b7398'],flower:['#d78fb8','#e9d27a','#cfd6f0','#a99be0']}};
+function cloud2(x,y,s,P){const q=new Path2D();q.moveTo(x-110*s,y);for(const [dx,r] of [[-70,46],[-15,66],[50,54],[95,38]])q.arc(x+dx*s,y-r*s*.55,r*s,Math.PI*.95,Math.PI*2.05);q.lineTo(x+125*s,y);q.closePath();
+ g.fillStyle=P.cloud;g.fill(q);g.save();g.clip(q);g.fillStyle=P.cloudS;g.fillRect(x-200*s,y-22*s,400*s,40*s);g.restore()}
+function ptree(x,y,s,P,t,i){const sw=Math.sin(t*1.1+i)*4*s;g.fillStyle=P.trunk;g.beginPath();g.roundRect(x-13*s,y-120*s,26*s,124*s,8*s);g.fill();
+ const blobs=[[-58,-150,62],[58,-150,62],[0,-205,82],[0,-140,70]],cl=new Path2D();for(const [dx,dy,r] of blobs)cl.ellipse(x+dx*s+sw,y+dy*s,r*s,r*s*.92,0,0,TAU);
+ g.fillStyle=P.tree[1];g.fill(cl);g.save();g.clip(cl);g.fillStyle=P.tree[0];g.fill(xf(cl,new DOMMatrix().translate(-16*s,-14*s)));
+ for(const [dx,dy] of [[-40,-215],[-70,-165],[10,-250]])el(x+dx*s+sw,y+dy*s,14*s,10*s,P.tree[2],-.4);g.restore()}
+function bush(x,y,s,P,fl){const b=new Path2D();for(const [dx,dy,r] of [[-40,-30,42],[10,-48,52],[55,-28,40]])b.ellipse(x+dx*s,y+dy*s,r*s,r*s*.85,0,0,TAU);
+ g.fillStyle=P.tree[1];g.fill(b);g.save();g.clip(b);g.fillStyle=P.tree[0];g.fill(xf(b,new DOMMatrix().translate(-10*s,-12*s)));g.restore();
+ if(fl)for(let k=0;k<7;k++){const fx=x+(rnd(k+x)*170-85)*s,fy=y-(15+rnd(k+y)*60)*s;for(let j=0;j<5;j++){const a=j*TAU/5;el(fx+Math.cos(a)*6*s,fy+Math.sin(a)*6*s,5*s,5*s,P.flower[k%4])}el(fx,fy,3.5*s,3.5*s,'#ffb300')}}
+function phouse(x,y,w,h,P,k,night){const c=P.house[k%3];g.fillStyle=c;g.fillRect(x,y-h,w,h);
+ g.fillStyle=P.house[(k+1)%3];g.fillRect(x-4,y-h-8,w+8,10);   // سقف مسطح بحافة
+ if(k%4===1){g.beginPath();g.ellipse(x+w/2,y-h-8,w*.28,w*.24,0,Math.PI,TAU);g.fill()}   // قبة صغيرة
+ g.fillStyle=night?P.win:P.win;for(let j=0;j<Math.floor(w/38);j++){const wx=x+14+j*38;g.beginPath();g.roundRect(wx,y-h+22,16,24,[8,8,2,2]);g.globalAlpha=night?(rnd(j+k*7)>.35?1:.25):.8;g.fill();g.globalAlpha=1}}
+function park(bg,t){const P=PARK[bg]||PARK.day,night=bg==='night',HZ=770;
+ g.fillStyle=lin(0,HZ,P.sky[0],P.sky[1]);g.fillRect(-300,-300,W+600,H+600);
+ if(night){for(let i=0;i<120;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*(1+rnd(i+9)*2)+i));el(rnd(i)*W,rnd(i+500)*520,1.4+rnd(i+3)*2.2,1.4+rnd(i+3)*2.2,'#fff')}g.globalAlpha=1;
+  glow(1560,180,240,'rgba(255,250,210,.35)');g.save();const cr=new Path2D();cr.rect(-300,-300,W+600,H+600);cr.arc(1592,158,74,0,TAU);g.clip(cr,'evenodd');el(1560,180,80,80,P.sun[0]);g.restore()}
+ else{const sy=bg==='sunset'?470:bg==='dawn'?330:170;glow(1560,sy,330,'rgba(255,240,170,.55)');el(1560,sy,88,88,P.sun[1]);el(1560,sy,74,74,P.sun[0])}
+ for(let i=0;i<4;i++)cloud2(((rnd(i)*2300+t*(8+i*3))%2500)-300,150+rnd(i+7)*200,.75+rnd(i+2)*.5,P);
+ // تلّة بعيدة وبيوت الحيّ في الضباب
+ g.fillStyle=P.hill;g.beginPath();g.moveTo(-300,HZ);for(let x=-300;x<=W+300;x+=30)g.lineTo(x,610+Math.sin((x+PAN*.1)*.0035+1)*26);g.lineTo(W+300,HZ);g.fill();
+ for(let k=0;k<16;k++){const w=90+rnd(k+30)*70,h=70+rnd(k+60)*70,x=wrapX(k*150+rnd(k)*40,PAN*.15);phouse(x,668,w,h,P,k,night)}
+ g.fillStyle=lin(560,700,'rgba(255,255,255,0)',night?'rgba(40,60,120,.35)':'rgba(255,255,255,.35)');g.fillRect(-300,540,W+600,170);
+ // صف الأشجار والشجيرات
+ for(let k=0;k<9;k++)ptree(wrapX(k*250+rnd(k+3)*80,PAN*.3),735,.62+rnd(k+5)*.18,P,t,k);
+ for(let k=0;k<8;k++)bush(wrapX(k*270+120,PAN*.35),748,.7,P,false);
+ // العشب: أرض مسطحة واسعة بخطوط قصّ أفقية تتسع نحو الأمام (عمق)
+ g.fillStyle=P.lawn[0];g.fillRect(-300,HZ-30,W+600,H-HZ+330);
+ for(let k=0,y=HZ;y<H+40;k++){const hh=10+k*k*2.2;if(k%2){g.fillStyle=P.lawn[1];g.fillRect(-300,y,W+600,hh)}y+=hh}
+ // سياج خشبي مسطح نحو الكاميرا
+ const fy=760;g.fillStyle=P.fence[1];g.fillRect(-300,fy-70,W+600,12);g.fillRect(-300,fy-32,W+600,12);
+ for(let x=-300+((-PAN*.5)%46+46)%46;x<W+300;x+=46){if(Math.abs(x-W/2)<70)continue;g.fillStyle=P.fence[0];g.beginPath();g.moveTo(x,fy);g.lineTo(x,fy-82);g.lineTo(x+13,fy-96);g.lineTo(x+26,fy-82);g.lineTo(x+26,fy);g.closePath();g.fill();
+  g.fillStyle=P.fence[1];g.fillRect(x+18,fy-84,8,84)}
+ g.fillStyle='rgba(40,30,80,.12)';g.fillRect(-300,fy,W+600,8);
+ // ممر رملي نحو العمق (منظور بنقطة واحدة)
+ const vx=W/2-PAN*.6;g.fillStyle=P.path[0];g.beginPath();g.moveTo(vx-40,fy+2);g.bezierCurveTo(vx-90,880,vx-300,960,vx-520,H+40);g.lineTo(vx+520,H+40);g.bezierCurveTo(vx+300,960,vx+90,880,vx+40,fy+2);g.closePath();g.fill();
+ g.strokeStyle=P.path[1];g.lineWidth=6;g.stroke();
+ for(let k=0;k<10;k++){const u=rnd(k+90),yy=fy+30+u*u*300,xx=vx+(rnd(k+40)-.5)*(80+u*700);el(xx,yy,6+u*10,3+u*5,P.path[1])}
+ // تفاصيل الجانبين فقط: شجرة كبيرة تؤطر الصورة، وشجيرات مزهرة
+ ptree(wrapX(120,PAN*.8),900,1.35,P,t,40);bush(wrapX(1760,PAN*.8),930,1.1,P,true);bush(wrapX(330,PAN*.8),955,.8,P,true);
+ for(let k=0;k<6;k++){const x=wrapX([520,700,1240,1420,980,860][k],PAN*.9),y=[1000,1050,990,1040,1065,975][k];if(Math.abs(x-vx)<150)continue;
+  for(let j=0;j<5;j++){const a=j*TAU/5+Math.sin(t+k)*.15;el(x+Math.cos(a)*9,y+Math.sin(a)*9,7,7,P.flower[k%4])}el(x,y,5,5,'#ffb300')}
+}
 function background(bg,t){
  if(NEWBG[bg]){NEWBG[bg](t);return}
+ if(PARK[bg]){park(bg,t);return}
  const night=bg==='night'; const s=SKY[bg]||SKY.day;
  g.fillStyle=lin(0,800,s[0],s[1]);g.fillRect(-300,-300,W+600,H+600);
  if(night){for(let i=0;i<170;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*(1+rnd(i+9)*2)+i));el(rnd(i)*W,rnd(i+500)*650,1.5+rnd(i+3)*2.5,1.5+rnd(i+3)*2.5,'#fff')}g.globalAlpha=1;
@@ -94,14 +149,14 @@ const MOOD_GEST={thinking:'think',shy:'shy',angry:'fists',proud:'akimbo',crying:
 function handTarget(gs,sx,o){
  const {t,bp,beat,walk,ph2,air}=o,rest=[112+(walk?Math.sin(ph2+(sx>0?0:Math.PI))*30:0),-62-(walk?Math.cos(ph2+(sx>0?0:Math.PI))*8:0)];
  switch(gs){
-  case 'wave':return sx>0?[150+Math.sin(beat?bp:t*11)*28,-292]:rest;
+  case 'wave':return sx>0?[198+Math.sin(beat?bp:t*11)*24,-300]:rest;
   case 'hold':return sx>0?[150,-150]:rest;
   case 'point':return sx>0?[198,-192]:rest;
   case 'point_self':return sx>0?[16,-138]:rest;
-  case 'clap':{const k=Math.abs(Math.cos(beat?bp/2:t*TAU*1.4));return[16+72*k,-182]}
-  case 'arms_up':return[118+Math.sin(bp+(sx>0?0:Math.PI))*18,-398];
-  case 'cheer':return[132,-320-air*50];
-  case 'jump':return[132,-200-air*150];
+  case 'clap':{const k=Math.abs(Math.cos(beat?bp/2:t*TAU*1.4));return[36+62*k,-182]}
+  case 'arms_up':return[172+Math.sin(bp+(sx>0?0:Math.PI))*14,-392];
+  case 'cheer':return[176,-318-air*50];
+  case 'jump':return[150+air*28,-200-air*140];
   case 'hop':return[120,-92-air*90];
   case 'hug':return[196,-205];
   case 'spin':return[178,-215];
@@ -118,30 +173,58 @@ function handPose(gest,sx,holding,speak){
  if(gest==='point')return sx>0?'point':'relax';
  if(gest==='point_self')return sx>0?'point':'relax';
  if(gest==='fists'||gest==='akimbo')return 'fist';
+ if(gest==='clap'||gest==='hug')return 'relax';
  if(gest==='shy'||gest==='think')return 'grip';
  if(gest==='idle')return speak&&sx>0?'open':'relax';
  return 'open'}
-function hand(x,y,a,pose,sx,o){
- const cap=(x0,y0,len,w,rot)=>{g.save();g.translate(x0,y0);g.rotate(rot);g.beginPath();g.roundRect(-w/2,-w/2,len+w/2,w,w/2);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();g.restore()};
- g.save();g.translate(x,y);g.rotate(a);g.scale(1.3,1.3);const up=-sx; // الإبهام نحو الأعلى في الحالتين
- if(pose==='point'){
-  cap(14,up*-2,38,14,0);                                   // السبابة ممدودة
-  g.beginPath();g.ellipse(10,0,22,20,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
-  cap(6,up*14,14,13,up*-.9);                               // الإبهام
-  g.lineWidth=4;g.beginPath();g.arc(18,up*-12,7,0,Math.PI);g.stroke()}
- else if(pose==='fist'||pose==='grip'){
-  g.beginPath();g.ellipse(10,0,pose==='fist'?21:23,pose==='fist'?19:21,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
-  g.lineWidth=4;for(const k of [-8,2,12]){g.beginPath();g.moveTo(22,k*up*-1);g.lineTo(30,k*up*-1);g.stroke()}
-  cap(4,up*15,12,13,up*-.7)}
- else{ // open / relax
-  const sp=pose==='open'?.42:.2,len=pose==='open'?20:13;
-  for(const k of [-1,0,1])cap(18,k*11,len+(k===0?4:0),15,k*sp);
-  g.beginPath();g.ellipse(8,0,21,22,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
-  // يغطي جذور الأصابع حتى تبدو قطعة واحدة
-  g.beginPath();g.ellipse(12,0,15,18,0,0,TAU);g.fill();
-  cap(0,up*17,15,14,up*-(pose==='open'?1.1:.7));
-  if(o.paw&&pose==='open')el(10,0,8,7,o.inner)}
- g.restore()}
+// ---------- أدوات الرسم بطبقة الصورة الظلية (الإصدار 3)
+// كل جزء مسار Path2D في إطار الشخصية. الرسم بثلاث مراحل: حدّ خارجي سميك لكل الأجزاء (صورة ظلية واحدة)،
+// ثم التعبئة بالترتيب مع ظل مسطح ملوّن (cel) ولمعة، ثم خطوط داخلية رفيعة ملونة حيث يتراكب جزء فوق آخر.
+const PAL={rabbit:{base:'#f7f4fd',shade:'#d6ccf0',inner:'#ffb9d0',line:'#74679d'},
+ cat:{base:'#ffb75e',shade:'#ef8b44',inner:'#ffe3c0',line:'#9f4c17'},
+ bear:{base:'#be8654',shade:'#96633f',inner:'#f2d5b2',line:'#4f2f19'}};
+const OW=7,IW=4.2;   // سماكة الحد الخارجي والخطوط الداخلية
+const ell2=(x,y,rx,ry,rot=0)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,rot,0,TAU);return p};
+const xf=(p,m)=>{const q=new Path2D();q.addPath(p,m);return q};
+// طرف منحنٍ ناعم (ذراع «معكرونة» بلا مفصل حاد)، عريض قليلاً عند الجذع ويستدق نحو الطرف
+function limbPath(S,E,dir,bend,w0,w1){const dx=E[0]-S[0],dy=E[1]-S[1],L=Math.hypot(dx,dy)||1;
+ const n1=[-dy/L,dx/L],n=(n1[0]*dir[0]+n1[1]*dir[1])>=0?n1:[-n1[0],-n1[1]],bb=bend+Math.max(0,100-L)*.18;
+ const C=[(S[0]+E[0])/2+n[0]*bb,(S[1]+E[1])/2+n[1]*bb];
+ const P=u=>[(1-u)*(1-u)*S[0]+2*u*(1-u)*C[0]+u*u*E[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*C[1]+u*u*E[1]];
+ const T=u=>{const x=2*(1-u)*(C[0]-S[0])+2*u*(E[0]-C[0]),y=2*(1-u)*(C[1]-S[1])+2*u*(E[1]-C[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
+ const A=[],B=[];for(let k=0;k<=20;k++){const u=k/20,p=P(u),t=T(u),w=w0+(w1-w0)*u*u;A.push([p[0]-t[1]*w,p[1]+t[0]*w]);B.push([p[0]+t[1]*w,p[1]-t[0]*w])}
+ const path=new Path2D(),te=T(1),ts=T(0);path.moveTo(A[0][0],A[0][1]);A.forEach(q=>path.lineTo(q[0],q[1]));
+ // طرف مستدير في النهاية والبداية
+ path.arc(E[0],E[1],w1,Math.atan2(te[1],te[0])+Math.PI/2,Math.atan2(te[1],te[0])-Math.PI/2,true);
+ for(let k=B.length-1;k>=0;k--)path.lineTo(B[k][0],B[k][1]);path.arc(S[0],S[1],w0,Math.atan2(ts[1],ts[0])-Math.PI/2,Math.atan2(ts[1],ts[0])+Math.PI/2,true);path.closePath();
+ return{path,end:te}}
+// اليد قفاز كرتوني: كف وثلاثة أصابع مستديرة الأطراف وإبهام، كلها مسار واحد فيظهر لها حدّ واحد
+function handPath(x,y,a,pose,sx,k=1){const p=new Path2D(),up=-sx,m=new DOMMatrix().translate(x,y).rotate(a*180/Math.PI).scale(k,k);
+ const add=(q)=>p.addPath(q,m),lines=[];
+ if(pose==='point'){add(ell2(9,0,18,17));add(ell2(30,up*-5,17,7.5,up*.08));add(ell2(4,up*16,10,7,up*-1));lines.push([[16,up*3],[24,up*5]])}
+ else if(pose==='fist'||pose==='grip'){add(ell2(10,0,19,18));add(ell2(4,up*15,10,7,up*-.9));lines.push([[18,-6],[26,-6]],[[19,4],[27,4]])}
+ else{const op=pose==='open';
+  add(ell2(8,0,19,20));
+  for(const j of [-1,0,1]){const r=new DOMMatrix().rotate(j*(op?16:7));add(xf(ell2(op?27:23,j*(op?10.5:9),op?13.5:11,op?9.6:9),r))}
+  add(ell2(1,up*18,11,8.5,up*-(op?1.05:.7)));
+  if(op)for(const j of [-.5,.5]){const r=new DOMMatrix().rotate(j*16);const q=r.transformPoint(new DOMPoint(27,j*21)),q2=r.transformPoint(new DOMPoint(37,j*22));lines.push([[q.x,q.y],[q2.x,q2.y]])}}
+ return{path:p,lines:lines.map(([u,v])=>[m.transformPoint(new DOMPoint(u[0],u[1])),m.transformPoint(new DOMPoint(v[0],v[1]))])}}
+// رسم أجزاء الشخصية: صورة ظلية واحدة + تعبئة + ظل مسطح + خطوط داخلية + تفاصيل
+function drawParts(parts,line){
+ g.lineJoin='round';g.lineCap='round';
+ g.strokeStyle=line;g.lineWidth=OW*2;for(const q of parts)if(!q.noOutline)g.stroke(q.path);
+ parts.forEach((q,i)=>{
+  // خط داخلي حيث يقع هذا الجزء فوق ما قبله: يُرسم بعرض مضاعف قبل التعبئة فيبقى نصفه الخارجي فقط،
+  // فلا تظهر الحواف الداخلية لأجزاء المسار نفسه (مثل الأصابع)
+  g.strokeStyle=line;g.lineWidth=IW*2;g.globalAlpha=.9;
+  for(let j=0;j<i;j++){if(q.under&&!q.under.includes(parts[j].id))continue;g.save();g.clip(parts[j].path);
+   if(q.skip){const h=new Path2D();h.rect(-900,-1200,1800,1600);h.arc(q.skip[0],q.skip[1],q.skip[2],0,TAU);g.clip(h,'evenodd')}
+   g.stroke(q.path);g.restore()}
+  g.globalAlpha=1;
+  g.fillStyle=q.fill;g.fill(q.path);
+  if(q.shade){g.save();g.clip(q.path);g.fillStyle=q.shade;g.fill(q.path);g.fillStyle=q.fill;g.fill(xf(q.path,new DOMMatrix().translate(-q.off[0],-q.off[1])));
+   if(q.hi)el(q.hi[0],q.hi[1],q.hi[2],q.hi[3],'rgba(255,255,255,.38)',q.hi[4]||0);g.restore()}
+  if(q.deco){g.save();if(q.m)g.transform(q.m.a,q.m.b,q.m.c,q.m.d,q.m.e,q.m.f);q.deco();g.restore()}})}
 function character(c,st,t,seed){
  const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
  const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
@@ -161,98 +244,74 @@ function character(c,st,t,seed){
   if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
   return[hx,hy]});
  if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy:JUMPY.includes(action)?hs.dy:0,sq,speak,listen});return}
- const [light,dark,inner]=LOOK[c.kind]||LOOK.rabbit,ol=OUT[c.kind]||'#555';
- const LEG=c.kind==='bear'?22:26;   // ساقان قصيرتان ظاهرتان (نِسب طفل صغير)
- el(x+sway*s,y+8,120*s*(1+Math.min(0,dy)/500),24*s,'rgba(0,0,0,.2)');
- g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);g.lineJoin='round';g.lineCap='round';
- const skin=()=>rad(-28,-150-LEG,190,light,dark);   // تدرج واحد للجسد والأطراف: تبدو قطعة واحدة
- const blob=(bx,by,rx,ry,rot=0,fill)=>{g.beginPath();g.ellipse(bx,by,rx,ry,rot,0,TAU);g.fillStyle=fill||rad(bx,by,Math.max(rx,ry),light,dark);g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke()};
- const shade=(bx,by,rx,ry)=>{g.save();g.beginPath();g.ellipse(bx,by,rx,ry,0,0,TAU);g.clip();el(bx+rx*.4,by+ry*.5,rx,ry*.8,'rgba(70,30,90,.12)');el(bx-rx*.38,by-ry*.48,rx*.3,ry*.17,'rgba(255,255,255,.5)',-.55);g.restore()};
- // الجذع: شكل كمثرى (أضيق عند الكتفين، أعرض عند الوركين) بدل البيضة
- const torso=()=>{g.beginPath();g.moveTo(0,-196);g.bezierCurveTo(58,-196,84,-156,92,-104);g.bezierCurveTo(101,-46,72,-4,0,-4);g.bezierCurveTo(-72,-4,-101,-46,-92,-104);g.bezierCurveTo(-84,-156,-58,-196,0,-196);g.closePath()};
- // طرف عام مستدق بمفصل (مرفق/ركبة) ينثني نحو dir، يعيد اتجاه نهايته
- const limb=(S,E,dir,bend,w0,w1,join)=>{const dx=E[0]-S[0],dy_=E[1]-S[1],L=Math.hypot(dx,dy_)||1;
-  const n1=[-dy_/L,dx/L],n=(n1[0]*dir[0]+n1[1]*dir[1])>=0?n1:[-n1[0],-n1[1]],bb=bend+Math.max(0,110-L)*.25;
-  const C=[(S[0]+E[0])/2+n[0]*bb,(S[1]+E[1])/2+n[1]*bb];
-  const P=u=>[(1-u)*(1-u)*S[0]+2*u*(1-u)*C[0]+u*u*E[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*C[1]+u*u*E[1]];
-  const T_=u=>{const x=2*(1-u)*(C[0]-S[0])+2*u*(E[0]-C[0]),y=2*(1-u)*(C[1]-S[1])+2*u*(E[1]-C[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
-  const W_=u=>w0+(w1-w0)*u+Math.sin(u*Math.PI)*3,A=[],B=[];
-  for(let k=0;k<=18;k++){const u=k/18,p_=P(u),t_=T_(u),w=W_(u);A.push([p_[0]-t_[1]*w,p_[1]+t_[0]*w]);B.push([p_[0]+t_[1]*w,p_[1]-t_[0]*w])}
-  const path=()=>{g.beginPath();g.moveTo(A[0][0],A[0][1]);A.forEach(q=>g.lineTo(q[0],q[1]));for(let k=B.length-1;k>=0;k--)g.lineTo(B[k][0],B[k][1]);g.closePath()};
-  path();g.fillStyle=skin();g.fill();
-  g.save();path();g.clip();g.lineWidth=14;g.strokeStyle='rgba(70,30,90,.13)';g.beginPath();B.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();
-  // الحدّ الخارجي: لا خط عند المفصل داخل الجسد، فيخرج الطرف من الجسد بلا درز
-  g.lineWidth=6;g.strokeStyle=ol;
-  if(join){for(const clipOut of [()=>{torso()},()=>{g.beginPath();g.arc(S[0],S[1],w0+16,0,TAU)}]){
-    g.save();g.beginPath();g.rect(-700,-900,1400,1200);clipOut();g.clip('evenodd');path();g.stroke();g.restore()}
-   // نصف الكتف الملاصق للجسد بلون الجسد نفسه
-  }else{path();g.stroke()}
-  return T_(1)};
- // ---- الساقان والقدمان: القدم تثبت على الأرض حين ينخفض الجسد (تحضير القفز والمشي) وتتدلى في الهواء
- const ground=dy>=0||walk,baseY=dy>=0?-dy/sq:Math.min(10,-dy/sq*.06)+8*air;
- let f1=[-46,baseY],f2=[46,baseY],lift=[0,0];
- if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);lift=[Math.max(0,cw)*26,Math.max(0,-cw)*26];f1=[-46+sw*30,baseY-lift[0]];f2=[46-sw*30,baseY-lift[1]]}
- if(gest==='spin'){f1[1]-=Math.max(0,Math.sin(bp*2))*10}
- // الذيل خلف كل شيء
- g.save();g.translate(0,-LEG);
- if(c.kind==='cat'){const tx=165+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-195+lag*70;
-  for(const [w,col] of [[44,ol],[32,dark]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(70,-62);g.quadraticCurveTo(195,-62,tx,ty);g.stroke()}
-  for(const k of [.45,.7]){g.strokeStyle='rgba(150,70,10,.35)';g.lineWidth=8;const qx=(1-k)*(1-k)*70+2*k*(1-k)*195+k*k*tx,qy=(1-k)*(1-k)*-62+2*k*(1-k)*-62+k*k*ty;g.beginPath();g.arc(qx,qy,13,0,Math.PI);g.stroke()}
-  el(tx,ty,18,18,'#fff2dc')}
- g.restore();
- [[f1,-1,lift[0]],[f2,1,lift[1]]].forEach(([f,sx,lf])=>{
-  const hip=[sx*40,-34-LEG],foot=[f[0],f[1]-24];
-  limb(hip,foot,[sx,0],10,c.kind==='bear'?30:26,c.kind==='bear'?24:20,false);
-  g.save();g.translate(f[0]+(c.kind==='rabbit'?12:8),f[1]-16);g.rotate(-lf/26*.35);
-  blob(0,0,c.kind==='rabbit'?56:46,24,0,skin());el(-10,-10,c.kind==='rabbit'?26:20,7,'rgba(255,255,255,.35)');
-  if(c.kind!=='rabbit')for(let k=-1;k<=1;k++)el(k*14+10,-4,6,6,inner);else el(16,2,14,9,inner);
-  g.restore()});
- // ---- الجسد (مرفوع بطول الساقين)
- g.translate(0,-LEG);
- if(c.kind==='rabbit')blob(-86,-56,26,24,0,'#ffffff');
- torso();g.fillStyle=skin();g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke();
- g.save();torso();g.clip();el(46,-40,100,90,'rgba(70,30,90,.11)');el(-42,-150,22,34,'rgba(255,255,255,.45)',.35);g.restore();
- el(0,-80,58,66,c.kind==='rabbit'?'#fff':inner);
- if(c.acc==='belly')el(0,-70,6,6,'rgba(90,55,30,.5)');
- if(c.scarf){g.fillStyle=c.scarf;g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;g.beginPath();g.roundRect(-76,-198,152,36,18);g.fill();g.stroke();
-  g.beginPath();g.roundRect(24,-184,32,80+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke()}
- // ---- الذراعان: الكتف يرتفع مع رفع اليد، واليد تتأخر قليلاً عن حركة الجسد (متابعة)
- const arm=(sx,h)=>{const hx=sx*(h[0]),hy=h[1]+lag*46,raise=clamp((-h[1]-180)/160,0,1),S=[sx*(66+raise*4),-152-raise*16];
-  const d=limb(S,[hx,hy],[sx,.35],(gest==='akimbo'?58:gest==='fists'?28:20),c.kind==='bear'?21:18,c.kind==='bear'?14:12,true);
-  hand(hx,hy,Math.atan2(d[1],d[0]),handPose(gest,sx,!!st.hold&&sx>0,speak),sx,{fill:skin(),ol,inner,paw:c.kind!=='rabbit'})};
- // الذراعان خلف الرأس إلا حين تلمس اليد الوجه أو تصفق أمامه
- const front=['think','wipe','cheeks','clap'].includes(gest),low=hands.map(()=>!front);
- [-1,1].forEach((sx,k)=>{if(low[k])arm(sx,hands[k])});
- // الرأس
- g.save();g.translate(0,-292);
+ const P_=PAL[c.kind]||PAL.rabbit,{base,shade,inner,line}=P_;
+ const LEG=c.kind==='bear'?22:26;
+ el(x+sway*s,y+8,120*s*(1+Math.min(0,dy)/500),24*s,'rgba(40,30,80,.18)');
+ g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);
+ const parts=[],add=(id,path,o={})=>parts.push({id,path,fill:o.fill||base,shade:o.shade===false?null:(o.shadeCol||shade),off:o.off||[7,8],...o});
+ // ---- الذيل
+ if(c.kind==='cat'){const tx=168+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-200-LEG+lag*70;
+  const tl=limbPath([62,-70-LEG],[tx,ty],[1,-.4],40,17,13);add('tail',tl.path,{off:[6,6],deco:()=>{g.save();g.clip(tl.path);g.strokeStyle=shade;g.lineWidth=9;for(const k of [.5,.72]){const qx=62+(tx-62)*k+18*Math.sin(k*Math.PI),qy=-70-LEG+(ty+70+LEG)*k;g.beginPath();g.arc(qx,qy,15,0,Math.PI);g.stroke()}g.restore()}});
+  add('tailtip',ell2(tx,ty,14,14),{fill:'#fff4e2',shade:false,under:['tail']})}
+ else if(c.kind==='rabbit')add('tail',ell2(-88,-58-LEG,25,23),{fill:'#ffffff',off:[5,5]});
+ // ---- الساقان والقدمان (القدم ثابتة على الأرض حين ينخفض الجسد)
+ const baseY=dy>=0?-dy/sq:Math.min(10,-dy/sq*.06)+8*air;
+ let f1=[-44,baseY],f2=[44,baseY],lift=[0,0];
+ if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);lift=[Math.max(0,cw)*24,Math.max(0,-cw)*24];f1=[-44+sw*28,baseY-lift[0]];f2=[44-sw*28,baseY-lift[1]]}
+ [[f1,-1,lift[0]],[f2,1,lift[1]]].forEach(([f,sx,lf],k)=>{
+  const lg=limbPath([sx*38,-40-LEG],[f[0]+sx*2,f[1]-26],[sx,0],8,c.kind==='bear'?27:24,c.kind==='bear'?22:19);add('leg'+k,lg.path,{off:[5,6]});
+  const fx=f[0]+(c.kind==='rabbit'?12:8),fy=f[1]-17,fm=new DOMMatrix().translate(fx,fy).rotate(-lf/24*20);
+  add('foot'+k,xf(ell2(0,0,c.kind==='rabbit'?54:44,22),fm),{off:[6,7],hi:null,deco:c.kind==='rabbit'?null:()=>{g.save();g.transform(fm.a,fm.b,fm.c,fm.d,fm.e,fm.f);g.strokeStyle=line;g.globalAlpha=.6;g.lineWidth=3.5;for(const k2 of [14,26]){g.beginPath();g.moveTo(k2,-4);g.lineTo(k2+2,10);g.stroke()}g.restore()}})});
+ // ---- الجذع (كمثرى) والبطن والوشاح
+ const tor=new Path2D();tor.moveTo(0,-196);tor.bezierCurveTo(58,-196,84,-156,92,-104);tor.bezierCurveTo(101,-46,72,-4,0,-4);tor.bezierCurveTo(-72,-4,-101,-46,-92,-104);tor.bezierCurveTo(-84,-156,-58,-196,0,-196);tor.closePath();
+ const torso=xf(tor,new DOMMatrix().translate(0,-LEG));
+ add('torso',torso,{off:[24,20],hi:[-40,-150-LEG,20,32,.35],deco:()=>{
+  g.save();g.clip(torso);el(0,-78-LEG,57,64,c.kind==='rabbit'?'#ffffff':inner);g.restore();
+  if(c.acc==='belly')el(0,-70-LEG,6,6,'rgba(80,45,25,.55)');
+  if(c.scarf){const sy=-198-LEG;g.fillStyle=c.scarf;g.strokeStyle='rgba(30,10,40,.35)';g.lineWidth=4;g.beginPath();g.roundRect(-76,sy,152,36,18);g.fill();g.stroke();
+   g.beginPath();g.roundRect(24,sy+14,32,80+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke();
+   g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.roundRect(-60,sy+6,100,8,4);g.fill()}}});
+ // ---- الذراعان: الكتف يرتفع مع اليد، واليد تتأخر قليلاً عن حركة الجسد
+ const front=['think','wipe','cheeks','clap'].includes(gest);
+ const armPart=(sx,h)=>{const hx=sx*h[0],hy=h[1]+lag*46-LEG,raise=clamp((-h[1]-180)/160,0,1),S=[sx*(62+raise*5),-150-raise*16-LEG];
+  const lm=limbPath(S,[hx,hy],[sx,.35],gest==='akimbo'?46:gest==='fists'?22:14,c.kind==='bear'?20:17,c.kind==='bear'?15:13);
+  add('arm'+sx,lm.path,{off:[5,6],skip:[S[0],S[1],30],under:['torso','head','ear-1','ear1','leg0','leg1','foot0','foot1','tail']});
+  const hp=handPath(hx,hy,Math.atan2(lm.end[1],lm.end[0]),handPose(gest,sx,!!st.hold&&sx>0,speak),sx,c.kind==='bear'?1.32:1.22);
+  add('hand'+sx,hp.path,{off:[4,5],deco:()=>{g.strokeStyle=line;g.globalAlpha=.75;g.lineWidth=3.2;for(const [u,v] of hp.lines){g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke()}g.globalAlpha=1;
+   if(c.kind!=='rabbit'&&handPose(gest,sx,false,speak)==='open'){}}})};
+ if(!front)[-1,1].forEach((sx,k)=>armPart(sx,hands[k]));
+ // ---- الرأس
  const nod=speak*Math.sin(t*6.5+seed)*.035+listen*Math.max(0,Math.sin(t*2.4+seed))*.05;
- g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04-lag*.06);
- g.translate(0,nod*120);
+ const hr=Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04-lag*.06;
+ const Mh=new DOMMatrix().translate(0,-292-LEG).rotate(hr*180/Math.PI).translate(0,nod*120);
  for(const sx of [-1,1]){
-  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);
-   g.save();g.translate(sx*55,-90);g.rotate(a);blob(0,-100,38,125);el(0,-96,18,92,inner);g.restore()}
-  else if(c.kind==='cat'){g.beginPath();g.moveTo(sx*125,-30);g.lineTo(sx*118,-168);g.lineTo(sx*30,-110);g.closePath();g.fillStyle=dark;g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke();
-   g.beginPath();g.moveTo(sx*106,-62);g.lineTo(sx*104,-134);g.lineTo(sx*56,-104);g.closePath();g.fillStyle=inner;g.fill()}
-  else{blob(sx*98,-92,48,48);el(sx*98,-92,26,26,inner)}}
- blob(0,0,138,122);shade(0,0,138,122);
- if(c.acc==='tuft'){g.strokeStyle=ol;g.lineWidth=7;for(const k of [-1,0,1]){g.beginPath();g.moveTo(k*14,-118);g.quadraticCurveTo(k*30+8,-150,k*22+16,-160);g.stroke()}}
- if(c.kind==='bear'||c.kind==='cat')el(lk*22,45,c.kind==='bear'?70:62,c.kind==='bear'?50:44,inner);
- face(mood,t,st.talk,seed,lk,c.kind==='rabbit'?'#ff7ba5':'#4a2033',st.vis,{lashes:c.acc==='lashes'||c.acc==='flower',kind:c.kind});
- if(c.kind==='cat'){g.strokeStyle='rgba(90,40,10,.55)';g.lineWidth=4;for(const sx of [-1,1])for(const k of [-1,0,1]){g.beginPath();g.moveTo(lk*22+sx*70,40+k*10);g.lineTo(lk*22+sx*128,30+k*18);g.stroke()}}
- if(c.acc==='flower'){g.save();g.translate(-78,-118);for(let k=0;k<5;k++){const a=k*TAU/5;el(Math.cos(a)*15,Math.sin(a)*15,12,12,'#ff8fc8')}el(0,0,10,10,'#ffd43b');g.restore()}
- if(mood==='sad'){const k=(t*.8+seed)%1;el(-62,25+k*55,8,12,'rgba(110,190,255,'+(1-k)+')')}
+  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a_=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);
+   const me=Mh.translate(sx*55,-90).rotate(a_*180/Math.PI);add('ear'+sx,xf(ell2(0,-100,36,124),me),{off:[6,8],m:me,deco:()=>el(0,-96,17,90,inner)})}
+  else if(c.kind==='cat'){const q=new Path2D();q.moveTo(sx*120,-20);q.quadraticCurveTo(sx*128,-150,sx*112,-170);q.quadraticCurveTo(sx*80,-150,sx*28,-112);q.closePath();
+   add('ear'+sx,xf(q,Mh),{off:[5,6],m:Mh,deco:()=>{g.beginPath();g.moveTo(sx*104,-58);g.quadraticCurveTo(sx*108,-130,sx*100,-142);g.quadraticCurveTo(sx*80,-128,sx*58,-104);g.closePath();g.fillStyle=inner;g.fill()}})}
+  else add('ear'+sx,xf(ell2(sx*98,-92,46,46),Mh),{off:[6,6],m:Mh,deco:()=>el(sx*98,-90,24,24,inner)})}
+ add('head',xf(ell2(0,0,138,122),Mh),{off:[22,18],m:Mh,hi:null,deco:()=>{
+  g.save();g.clip(ell2(0,0,138,122));el(-58,-62,40,22,'rgba(255,255,255,.4)',-.5);g.restore();
+  if(c.acc==='tuft'){g.strokeStyle=line;g.lineWidth=6;for(const k of [-1,0,1]){g.beginPath();g.moveTo(k*14,-118);g.quadraticCurveTo(k*30+8,-150,k*22+16,-160);g.stroke()}}
+  if(c.kind==='bear'||c.kind==='cat')el(lk*22,45,c.kind==='bear'?70:62,c.kind==='bear'?50:44,inner);
+  face(mood,t,st.talk,seed,lk,c.kind==='rabbit'?'#ff7ba5':'#4a2033',st.vis,{lashes:c.acc==='lashes'||c.acc==='flower',kind:c.kind});
+  if(c.kind==='cat'){g.strokeStyle='rgba(90,40,10,.5)';g.lineWidth=3.5;for(const sx of [-1,1])for(const k of [-1,0,1]){g.beginPath();g.moveTo(lk*22+sx*70,40+k*10);g.lineTo(lk*22+sx*126,30+k*18);g.stroke()}}
+  if(c.acc==='flower'){g.save();g.translate(-78,-118);for(let k=0;k<5;k++){const a_=k*TAU/5;el(Math.cos(a_)*15,Math.sin(a_)*15,12,12,'#ff8fc8')}el(0,0,10,10,'#ffd43b');g.restore()}
+  if(mood==='sad'){const k=(t*.8+seed)%1;el(-62,25+k*55,8,12,'rgba(110,190,255,'+(1-k)+')')}}});
+ if(front)[-1,1].forEach((sx,k)=>armPart(sx,hands[k]));
+ // الخطوط الداخلية للرأس فوق الجذع لا تُرسم عند الرقبة (الوشاح يغطيها)
+ drawParts(parts,line);
  g.restore();
- [-1,1].forEach((sx,k)=>{if(!low[k])arm(sx,hands[k])});
- g.restore();
- const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*(H1[1]+lag*46-LEG)];
+  const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*(H1[1]+lag*46-LEG)];
 }
 // النجمتان: حدّ مزدوج، تظليل، ولمعة تلمع حولها نجوم صغيرة، وماما برموش
 function starChar(c,st,t,seed,o){
  const {x,y,mood}=st,s=c.scale||1,fy=y-200+Math.sin(t*2+seed)*22+o.dy;
  st.hand=[x+o.fc*150*s,fy+40*s];glow(x,fy,260*s,mood==='sad'?'rgba(190,200,255,.4)':'rgba(255,235,120,.75)');
  g.save();g.translate(x,fy);g.scale(s*o.spinX*(2-o.sq),s*o.sq);g.rotate(Math.sin(t*1.7)*.09+(st.moving?o.fc*.18:0)+o.speak*Math.sin(t*6)*.04);
- star(0,0,165,92);g.lineJoin='round';g.lineWidth=50;g.strokeStyle=OUT.star;g.stroke();g.lineWidth=36;g.strokeStyle='#ffcf33';g.stroke();g.fillStyle=rad(0,0,165,'#fff8b8','#ffcf33');g.fill();
- g.save();star(0,0,165,92);g.clip();el(70,90,150,110,'rgba(230,140,0,.16)');el(-60,-70,40,22,'rgba(255,255,255,.55)',-.6);g.restore();
+ // النجمة بنفس أسلوب بقية الشخصيات: لون مسطح، ظل ملوّن حاد، حدّ خارجي بالسماكة نفسها، رؤوس مستديرة
+ g.lineJoin='round';star(0,0,165,92);g.lineWidth=46+OW*2;g.strokeStyle='#b8730a';g.stroke();g.lineWidth=46;g.strokeStyle='#ffd23f';g.stroke();g.fillStyle='#ffd23f';g.fill();
+ g.save();star(0,0,165,92);g.clip();el(78,96,150,118,'#f6b12d');g.restore();el(-62,-72,36,18,'rgba(255,255,255,.5)',-.6);
  if(c.acc==='sparkle')for(let i=0;i<4;i++){const a=t*1.2+i*TAU/4,r=215;g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r*.6);star(0,0,16,6);g.fillStyle='#fff7b0';g.fill();g.restore()}
  g.scale(.8,.8);face(mood,t,st.talk,seed,(st.look||0)*.6,null,st.vis,{lashes:c.acc==='lashes',kind:'star'});g.restore()}
 // ---------- الأغراض: طائرة ورقية، كرة، فانوس، فنجان، مظلة، فرشاة أسنان، بالون
@@ -461,6 +520,7 @@ function foreground(bg,t){
  if(bg==='snow'){hill(1038,10,.012,2,'#ffffff','#e3f0fb',PAN*1.2);return}
  if(bg==='beach'){hill(1040,10,.012,2,'#f5d28c','#e8bd68',PAN*1.2);return}
  if(bg==='space'){for(let i=0;i<6;i++){const x=wrapX(rnd(i+700)*W,PAN*1.3);el(x,1062,40+rnd(i)*40,20+rnd(i)*10,'#8e8abb')}return}
+ if(PARK[bg]){const P=PARK[bg];for(const [cx,dir] of [[-40,1],[W+40,-1]])for(let i=0;i<9;i++){const x=wrapX(cx+dir*i*26,PAN*1.3),h=40+rnd(i+77)*60,w=16,sw=Math.sin(t*1.6+i)*5;g.beginPath();g.moveTo(x-w,H+4);g.quadraticCurveTo(x-w*.2+sw,H-h*.6,x+sw*1.6,H-h);g.quadraticCurveTo(x+w*.2+sw,H-h*.6,x+w,H+4);g.closePath();g.fillStyle=i%2?P.tree[0]:P.tree[1];g.fill()}return}
  const col=bg==='night'?['#1c5a50','#143f3a']:bg==='sunset'?['#6a7a30','#566326']:['#3f9e45','#2e7d36'];
  for(let i=0;i<46;i++){const x=wrapX(rnd(i+500)*W,PAN*1.3),h=26+rnd(i+520)*34,w=14+rnd(i+540)*14,sw=Math.sin(t*1.8+i)*4;g.beginPath();g.moveTo(x-w,H+4);g.quadraticCurveTo(x-w*.2+sw,H-h*.6,x+sw*1.6,H-h);g.quadraticCurveTo(x+w*.2+sw,H-h*.6,x+w,H+4);g.closePath();g.fillStyle=i%2?col[0]:col[1];g.fill()}
 }
