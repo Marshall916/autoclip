@@ -44,6 +44,11 @@ def _vendor_js() -> list[str]:
     if (v / "ZzFX.js").is_file():                    # MIT: مؤثرات صوتية مولّدة (يعرّف ZZFX)
         out.append((v / "ZzFX.js").read_text(encoding="utf-8").replace("export function", "function").replace("export const", "const")
                    .replace("export class", "class"))
+    for name in ("flubber.min.js",                  # MIT: تحويل شكل إلى شكل (أشكال الفم) — يعرّف flubber
+                 "culori.min.js",                   # MIT: ألوان OKLCH (تدرّج السماء وألوان الوقت) — يعرّف culori
+                 "poisson-disk-sampling.min.js"):   # MIT: توزيع طبيعي للأزهار والحصى — يعرّف PoissonDiskSampling
+        if (v / name).is_file():
+            out.append((v / name).read_text(encoding="utf-8").replace("//# sourceMappingURL", "//"))
     return out
 
 VENDOR_JS = _vendor_js()
@@ -66,11 +71,48 @@ def open_page(p, mode="2d"):
 def grab(pg, story, i, t):
     return base64.b64decode(pg.evaluate("([s,i,t])=>window.frame(s,i,t)", [story, i, t]))
 
+# ---------- التدريج اللوني: «مظهر» ثابت للسلسلة بملف LUT ثلاثي الأبعاد يطبّقه مرشح lut3d في ffmpeg
+# دافئ قليلاً في الإضاءات كضوء الشمس، وظلال بلا سواد كامل (لا «أسود ميت»)، وتباين ناعم، وتشبّع أعلى قليلاً
+# للألوان الباهتة مع كبح الألوان الصارخة، فيبقى المشهد هادئاً مريحاً لعين الطفل كصفحات كتاب القصص.
+LOOK = "storybook"
+
+def _grade(rgb):
+    x = np.clip(rgb, 0, 1)
+    sm = x * x * (3 - 2 * x)
+    y = x + (sm - x) * .22                                   # منحنى S ناعم
+    luma = y @ np.array([.2126, .7152, .0722])
+    c = y - luma[..., None]
+    sat = np.abs(c).max(-1, keepdims=True)
+    y = luma[..., None] + c * (1.10 - .22 * np.clip(sat / .5, 0, 1))   # الباهت يزداد، الصارخ يهدأ
+    h = np.clip((luma - .45) / .55, 0, 1)[..., None] ** 1.5
+    y = y * (1 + np.array([.035, .01, -.035]) * h)          # دفء في الإضاءات
+    sh = ((1 - np.clip(luma, 0, 1)) ** 3)[..., None]
+    y = y + np.array([-.004, .002, .014]) * sh               # ظلال تميل إلى الأزرق البنفسجي لا الأسود
+    return np.clip(.022 + y * .972, 0, 1)                    # رفع خفيف للأسود وكبح للأبيض
+
+def look_lut(name=LOOK, size=33):
+    """يولّد ملف ‎.cube مرة واحدة في الذاكرة المؤقتة ويعيد مساره (أو None إن عُطّل بـKIDS_STUDIO_LOOK=0)."""
+    if os.environ.get("KIDS_STUDIO_LOOK") == "0":
+        return None
+    out = Path(os.environ.get("KIDS_STUDIO_CACHE", Path.home() / ".cache" / "kids_studio")) / f"look_{name}_{size}.cube"
+    if not out.is_file():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        v = np.linspace(0, 1, size)
+        b, gg, r = np.meshgrid(v, v, v, indexing="ij")          # ترتيب ‎.cube: الأحمر أسرع تغيّراً
+        rgb = _grade(np.stack([r, gg, b], -1).reshape(-1, 3))
+        out.write_text(f"TITLE \"{name}\"\nLUT_3D_SIZE {size}\n" + "\n".join(f"{a:.5f} {c:.5f} {d:.5f}" for a, c, d in rgb) + "\n")
+    return out
+
+def _vf():
+    lut = look_lut()
+    grade = f"lut3d=file='{lut}':interp=tetrahedral," if lut else ""
+    return grade + "scale=in_range=pc:out_range=tv,format=yuv420p"
+
 def render_scene(job):
     story, i, out = job
     n = round(story["scenes"][i]["duration"] * FPS)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",
-        "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-tune", "animation", out], stdin=subprocess.PIPE)
+        "-vf", _vf(), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-tune", "animation", out], stdin=subprocess.PIPE)
     with sync_playwright() as p:
         b, pg = open_page(p, story.get("mode", "2d"))
         for f in range(n):

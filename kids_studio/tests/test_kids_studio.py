@@ -389,7 +389,7 @@ def test_vendor_libraries_load_in_page():
     from playwright.sync_api import sync_playwright
     from kids_studio.engine import make
     eng = Path(make.__file__).parent / "vendor"
-    for lib in ("perfect-freehand", "wobble", "zzfx"):
+    for lib in ("perfect-freehand", "wobble", "zzfx", "flubber", "culori", "poisson-disk-sampling"):
         assert (eng / f"LICENSE-{lib}").is_file(), lib
     with sync_playwright() as p:
         b, pg = make.open_page(p)
@@ -536,3 +536,28 @@ def test_orchestra_renders_real_instruments():
     pm = O._probe_midi(46, [60, 67])
     a = O.render(pm, None)
     assert len(a) > 44100 and np.abs(a).max() > .01
+
+
+def test_graphics_libraries_drive_the_engine():
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        r = pg.evaluate("""()=>{const m=visMorph([[0,.5,'A'],[.5,1,'D']],.53);
+          return {m:[m.a,m.b,m.k>0&&m.k<1], stops:gradStops('#49b6f5','#d9f4ff').length,
+                  pts:scatter(5,0,0,1000,400,90,40).length, same:JSON.stringify(scatter(5,0,0,1000,400,90,40))===JSON.stringify(SCAT['5:0:0:1000:400:90'])}}""")
+        b.close()
+    assert r["m"] == ["A", "D", True] and r["stops"] == 9 and 20 <= r["pts"] <= 40 and r["same"]
+
+
+def test_storybook_look_is_gentle(tmp_path, monkeypatch):
+    import numpy as np
+    from kids_studio.engine import make
+    monkeypatch.setenv("KIDS_STUDIO_CACHE", str(tmp_path))
+    lut = make.look_lut(size=9)
+    rows = [l for l in lut.read_text().splitlines() if l[:1].isdigit()]
+    assert len(rows) == 9 ** 3
+    g = make._grade(np.array([[0, 0, 0], [1, 1, 1], [.5, .5, .5]]))
+    assert g[0].min() > .01 and g[1].min() > .9 and abs(g[2] - .5).max() < .04   # لا أسود ميت، والرمادي يبقى رمادياً
+    monkeypatch.setenv("KIDS_STUDIO_LOOK", "0")
+    assert make.look_lut() is None and "lut3d" not in make._vf()
