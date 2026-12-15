@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 from . import director, ideas, media_qa, music, narration, render, script_qa, voice, writer
+from . import template as T
 from .episode import load, save
 
 EPISODES_DIR = Path(__file__).parent / "episodes"
@@ -33,10 +34,12 @@ def _idea(arg: str) -> dict:
     return load(arg)
 
 
-def _history(dir_: str | None, exclude_id: str | None) -> list[dict]:
+def _history(dir_: str | None, exclude_id: str | None, adapted_from: str | None = None) -> list[dict]:
+    """الحلقات السابقة لفحص التكرار. نسخة الشورتس المقتبسة من حلقة لا تُقارن بأصلها ولا الأصل بها."""
     d = Path(dir_) if dir_ else EPISODES_DIR
     eps = [load(p) for p in sorted(d.glob("*.json"))] if d.exists() else []
-    return [e for e in eps if e.get("id") != exclude_id and e.get("segments")]
+    return [e for e in eps if e.get("id") != exclude_id and e.get("segments")
+            and e.get("id") != adapted_from and e.get("adapted_from") != exclude_id]
 
 
 def _print(report, as_json: bool, label: str) -> None:
@@ -102,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--keep-audio", help="مجلد يُحفظ فيه music.wav وvoice.wav")
     sub.add_parser("fetch-voice")
     sub.add_parser("install-iris", help="بناء IRIS (EA) لفحص الصرع الضوئي")
-    p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float, default=300); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float); p.add_argument("--format", choices=sorted(T.FORMATS), default=T.DEFAULT_FORMAT); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
     a = ap.parse_args(argv)
 
@@ -126,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if rep.ok else 1
     if a.cmd == "check":
         ep = load(a.episode)
-        rep = script_qa.check(ep, _history(a.history, ep.get("id")))
+        rep = script_qa.check(ep, _history(a.history, ep.get("id"), ep.get("adapted_from")))
         _print(rep, a.json, "السيناريو")
         return 0 if rep.ok else 1
     if a.cmd in ("direct", "preview"):
@@ -140,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "make":
         ep = load(a.episode)
-        rep = script_qa.check(ep, _history(a.history, ep.get("id")))
+        rep = script_qa.check(ep, _history(a.history, ep.get("id"), ep.get("adapted_from")))
         print(rep.text())
         if not rep.ok and not a.force:
             print("أوقفت الإخراج: أصلح أخطاء السيناريو أو استعمل --force")
@@ -156,13 +159,13 @@ def main(argv: list[str] | None = None) -> int:
             render.render(story, raw)
             m = media_qa.fix_loudness(raw, out)
             print(f"العلو بعد الإصلاح: {m['input_i']} LUFS، الذروة {m['input_tp']} dBTP")
-        vrep = media_qa.check(out, float(ep.get("target_seconds", 300)), ep.get("age_band", "2-5"))
+        vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"), fmt=T.fmt(ep).name)
         print(vrep.text("الفيديو"))
         (out.with_suffix(".qa.json")).write_text(json.dumps({"script": rep.to_dict(), "video": vrep.to_dict(), "notes": notes},
                                                             ensure_ascii=False, indent=1), encoding="utf-8")
         return 0 if vrep.ok else 1
     if a.cmd == "qa":
-        rep = media_qa.check(a.video, a.target, a.age)
+        rep = media_qa.check(a.video, a.target or T.fmt(a.format).target_seconds, a.age, fmt=a.format)
         _print(rep, a.json, "الفيديو")
         return 0 if rep.ok else 1
     if a.cmd == "remix":

@@ -114,11 +114,19 @@ def test_history_allows_different_episode(ep):
     assert r.ok, r.text()
 
 
-def test_skeleton_has_valid_timing():
-    sk = writer.skeleton({"id": "ep777"})
-    assert total_seconds(sk) == pytest.approx(300)
+@pytest.mark.parametrize("fmt,secs", [("shorts", 170), ("episode", 300)])
+def test_skeleton_has_valid_timing(fmt, secs):
+    sk = writer.skeleton({"id": "ep777", "format": fmt})
+    assert sk["format"] == fmt and total_seconds(sk) == pytest.approx(secs)
     r = script_qa.check(sk)
-    assert not {"duration", "segment_time", "short_shot", "structure"} & codes(r)
+    assert not {"duration", "segment_time", "short_shot", "structure", "platform"} & codes(r)
+
+
+def test_new_episodes_default_to_shorts():
+    assert writer.skeleton({"id": "ep777"})["format"] == "shorts"
+    assert T.fmt({}).name == "episode"          # الحلقات القديمة بلا format تبقى أفقية
+    F = T.fmt("shorts")
+    assert F.size == (1080, 1920) and F.target_seconds < F.max_seconds <= 180
 
 
 # ---------- المخرج
@@ -230,8 +238,10 @@ def test_music_renders_full_length(ep, tmp_path):
 
 def test_prompt_carries_rules(ep):
     p = writer.build_prompt({"title": "تجربة", "age_band": "2-5", "new_word": "مظلة"}, [ep])
-    for needle in ("300", "song_b", "ask", "lamaa", "ep003", "مظلة", "pause_after"):
+    for needle in ("170", "شورتس", "9:16", "song_b", "ask", "lamaa", "ep003", "مظلة", "pause_after"):
         assert needle in p
+    p = writer.build_prompt({"title": "تجربة", "format": "episode"}, [ep])
+    assert "300" in p and "شورتس" not in p
 
 
 def test_write_repairs_until_valid(ep):
@@ -409,3 +419,52 @@ def test_iris_absent_is_a_warning(tmp_path, monkeypatch):
     from kids_studio import iris
     monkeypatch.setattr(iris, "binary", lambda: None)
     assert iris.analyse(tmp_path / "x.mp4") is None
+
+
+# ---------- يوتيوب شورتس
+EP_S = EP.with_name("ep003s.json")
+
+
+def test_shorts_episode_passes_and_is_vertical():
+    eps = load(EP_S)
+    r = script_qa.check(eps, [load(EP)] if eps.get("adapted_from") != "ep003" else [])
+    assert r.ok, r.text("shorts")
+    story, _ = director.direct(eps)
+    assert story["format"] == "shorts"
+    assert sum(s["duration"] for s in story["scenes"]) == pytest.approx(170)
+    assert story["scenes"][0].get("title") == eps["title"]          # اسم الحلقة فوق أول لقطة، بلا شارة
+    for sc in story["scenes"]:
+        xs = sorted(a["x"] for a in sc["actors"] if 0 <= a["x"] <= 1 and a.get("y", .84) > .6)
+        assert all(b - a >= director.SHORTS_GAP * .82 - 1e-3 for a, b in zip(xs, xs[1:]))
+        assert all(.2 <= x <= .8 for x in xs)
+
+
+def test_shorts_history_skips_its_source():
+    from kids_studio import cli
+    ids = {e["id"] for e in cli._history(None, "ep003s", "ep003")}
+    assert "ep003" not in ids and "ep003s" not in ids
+    assert "ep003s" not in {e["id"] for e in cli._history(None, "ep003")}
+
+
+def test_engine_renders_vertical_frame():
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    import base64, io
+    from PIL import Image
+    story, _ = director.direct(load(EP_S))
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        im = Image.open(io.BytesIO(make.grab(pg, story, 1, 2.0)))
+        b.close()
+    assert im.size == (1080, 1920)
+    px = im.convert("RGB").resize((9, 16)).load()
+    assert all(sum(px[x, 0]) > 300 for x in range(9))        # سماء ممتدة أعلى الإطار لا فراغ أسود
+    assert all(sum(px[x, 15]) > 150 for x in range(9))       # أرض ممتدة أسفله
+
+
+def test_media_check_rejects_wrong_size(tmp_path):
+    src = tmp_path / "h.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=navy:s=320x180:d=2:r=30",
+                    "-c:v", "libx264", str(src)], check=True)
+    r = media_qa.check(src, target_seconds=2, photosensitivity=False, fmt="shorts")
+    assert "size" in codes(r)

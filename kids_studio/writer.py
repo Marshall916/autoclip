@@ -20,8 +20,9 @@ LLMCall = Callable[[str], str]
 
 def skeleton(idea: dict) -> dict:
     """هيكل حلقة: المقاطع بمددها، ولقطات مقترحة متساوية (5–7ث) للتعبئة."""
+    F = T.fmt(idea.get("format", T.DEFAULT_FORMAT))
     segs = []
-    for s in T.EPISODE_5MIN:
+    for s in F.segments:
         n = max(1, round(s.seconds / 6))
         base = s.seconds / n
         shots = [{"seconds": round(base, 2), "note": s.purpose if j == 0 else "", "actors": [], "lines": []} for j in range(n)]
@@ -29,8 +30,8 @@ def skeleton(idea: dict) -> dict:
         shots[-1]["seconds"] = round(shots[-1]["seconds"] + diff, 2)
         segs.append({"kind": s.kind, "shots": shots})
     return {
-        "id": idea.get("id", "ep000"), "title": idea.get("title", ""), "series": bible.SERIES,
-        "age_band": idea.get("age_band", "2-5"), "language": "ar-msa", "target_seconds": T.TARGET_SECONDS,
+        "id": idea.get("id", "ep000"), "title": idea.get("title", ""), "series": bible.SERIES, "format": F.name,
+        "age_band": idea.get("age_band", "2-5"), "language": "ar-msa", "target_seconds": F.target_seconds,
         "value": idea.get("value", ""), "new_word": idea.get("new_word", ""),
         "place": idea.get("place", "garden"), "time": idea.get("time", "day"), "lead": idea.get("lead", "nono"),
         "summary": idea.get("summary", ""),
@@ -44,7 +45,10 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
     chars = "\n".join(f"- {k} ({c['name']}، {c['kind']}، عمره النفسي {c['age']}): {c['traits']}. الدور: {c['role']}"
                       for k, c in bible.CHARACTERS.items())
     places = "، ".join(f"{k} ({p['name']})" for k, p in bible.PLACES.items())
-    segs = "\n".join(f"{i + 1}. {s.kind} — {s.seconds:g}ث: {s.purpose}" for i, s in enumerate(T.EPISODE_5MIN))
+    F = T.fmt(idea.get("format", T.DEFAULT_FORMAT))
+    segs = "\n".join(f"{i + 1}. {s.kind} — {s.seconds:g}ث: {s.purpose}" for i, s in enumerate(F.segments))
+    vertical = ("\nالصيغة: يوتيوب شورتس عمودي 9:16 (أقل من 3 دقائق). الشاشة ضيقة: ثلاث شخصيات على الأكثر في اللقطة غالباً، "
+                "وأول ثانية حركة ومفاجأة بلا مقدمات، والنهاية تشبه صورة البداية ليتكرر المقطع بسلاسة.\n") if F.name == "shorts" else ""
     past = ""
     if history:
         rows = [f"- {h.get('id')}: {h.get('title')} | القيمة: {h.get('value')} | المكان: {h.get('place')} | المحور: {h.get('lead')}"
@@ -64,7 +68,7 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
 
 الأماكن (place): {places}. الأوقات (time): {', '.join(bible.TIMES)}.
 
-بنية الحلقة الإلزامية: 9 مقاطع بهذا الترتيب، مجموعها {T.TARGET_SECONDS} ثانية بالضبط:
+{vertical}بنية الحلقة الإلزامية: {len(F.segments)} مقاطع بهذا الترتيب، مجموعها {F.target_seconds:g} ثانية بالضبط:
 {segs}
 
 قواعد اللقطات:
@@ -78,10 +82,10 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
 
 قواعد القصة:
 - قيمة واحدة تُعرض بالفعل، وتقولها ماما نجمة مرة واحدة في مقطع calm.
-- الكلمة الجديدة تُقال {T.MIN_NEW_WORD} مرات على الأقل، ومنها مرة على لسان lamaa.
-- سؤالان على الأقل من kind "ask" موجهان للطفل المشاهد، ينتهيان بـ«؟»، ومع pause_after ≥ {pace.pause_min:g}.
+- الكلمة الجديدة تُقال {F.new_word} مرات على الأقل، ومنها مرة على لسان lamaa.
+- {"سؤال واحد" if F.asks == 1 else "سؤالان"} على الأقل من kind "ask" موجهان للطفل المشاهد، ينتهيان بـ«؟»، ومع pause_after ≥ {pace.pause_min:g}.
 - مشكلة صغيرة حقيقية من عالم طفل في الرابعة. الشخصيات تخطئ وتشعر. لا أشرار ولا عنف ولا تخويف ولا منتجات أو علامات تجارية.
-- الأغنية: song = {{title، hook (4–8 كلمات فيها الكلمة الجديدة)، bpm بين 100 و115، key "major"، gestures (حركة يد لكل سطر من اللازمة، بكلمات واضحة مثل: الإشارة إلى النفس، الإشارة إلى الصديق، تصفيق، رفع اليدين عالياً، الدوران، القفز، التلويح، العناق — يحوّلها المخرج إلى رقص متزامن)}}. الخطّاف يُغنى (kind "sing") {T.MIN_HOOK_REPEATS} مرات على الأقل في song_a وsong_b مجتمعين، بنفس اللحن مع تغيير كلمة واحدة بين الأسطر.
+- الأغنية: song = {{title، hook (4–8 كلمات فيها الكلمة الجديدة)، bpm بين 100 و115، key "major"، gestures (حركة يد لكل سطر من اللازمة، بكلمات واضحة مثل: الإشارة إلى النفس، الإشارة إلى الصديق، تصفيق، رفع اليدين عالياً، الدوران، القفز، التلويح، العناق — يحوّلها المخرج إلى رقص متزامن)}}. الخطّاف يُغنى (kind "sing") {F.hook_repeats} مرات على الأقل في song_a وsong_b مجتمعين، بنفس اللحن مع تغيير كلمة واحدة بين الأسطر.
 - في song_b كل الشخصيات ترقص (action غير idle).
 - الإيماءات تجعل الشخصيات حيّة: point عند «أنت/هذه»، point_self عند «أنا»، think عند التفكير، shy وwipe وfists للمشاعر، hug للمصالحة، cheer للفرح بالنجاح. اترك action فارغة إن لم تكن هناك حاجة: المحرك يضيف حركة الكلام والاستماع تلقائياً.
 - طبقة فكاهة خفيفة يستمتع بها الأهل أيضاً.
@@ -89,7 +93,7 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
 
 {past}
 
-أعد كائن JSON واحداً بالحقول: id، title، age_band، language "ar-msa"، target_seconds {T.TARGET_SECONDS}، voice_mode "narrator"، value، new_word، place، time، lead، summary، song، segments.
+أعد كائن JSON واحداً بالحقول: id، title، format "{F.name}"، age_band، language "ar-msa"، target_seconds {F.target_seconds:g}، voice_mode "narrator"، value، new_word، place، time، lead، summary، song، segments.
 شكل المقطع: {example}
 """
 

@@ -1,0 +1,1190 @@
+{
+ "id": "ep003s",
+ "title": "لعبة واحدة وثلاثة أصدقاء",
+ "series": "hay-al-asdiqaa",
+ "format": "shorts",
+ "adapted_from": "ep003",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "target_seconds": 170,
+ "voice_mode": "narrator",
+ "value": "المشاركة",
+ "new_word": "دَوْر",
+ "place": "garden",
+ "time": "day",
+ "lead": "nono",
+ "summary": "نونو يجد طائرة ورقية ويرفض أن يعطيها لأحد، فيبقى وحيداً ولا تطير الطائرة. ماما نجمة تسأله، فيفهم ويعتذر، ويلعب الأصدقاء بالدور فتطير الطائرة عالياً. (نسخة يوتيوب شورتس عمودية، أقل من 3 دقائق)",
+ "song": {
+  "title": "دَوْري ودَوْرُك",
+  "hook": "دَوْري ودَوْرُكَ، نلعبُ معاً",
+  "bpm": 108,
+  "key": "major",
+  "gestures": [
+   "الإشارة إلى النفس ثم إلى الصديق",
+   "تصفيق مرتين",
+   "رفع اليدين عالياً",
+   "الدوران مثل الطائرة"
+  ]
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو يقفز فرحاً بالطائرة ويصيح، والأصدقاء متفاجئون",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.22,
+       "mood": "surprised"
+      },
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "jump",
+       "bubble": "!"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.78,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "هذه لي... لي وحدي!"
+      }
+     ],
+     "sfx": [
+      "boing"
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.12
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "وجدَ نونو طائرةً وصاح: هذه لي وحدي!"
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو يجد طائرة ورقية ملونة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "surprised",
+       "bubble": "gift"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "واو! طائرةٌ ورقية ملونة!"
+      }
+     ],
+     "sfx": [
+      "chime"
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.15
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.62,
+       "y": 0.84,
+       "scale": 0.9
+      }
+     ],
+     "narration": "في الحديقة، رأى نونو طائرةً ورقيةً ملوّنة! واو!"
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب ومشمش يريدان اللعب",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.58,
+       "mood": "happy",
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.8,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "هل نلعبُ بها معاً؟"
+      },
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "وبعدك يأتي دَوْري!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "سألَ دبدوب: نلعبُ معاً؟ وقالت مشمش: وبعدكَ دَوْري!"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يدير ظهره غاضباً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "angry",
+       "bubble": "!",
+       "face": -1
+      },
+      {
+       "who": "mishmish",
+       "x": 0.6,
+       "mood": "surprised"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.8,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "لا! هي لي وحدي."
+      }
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.1
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "لكنّ نونو غضبَ وقال: لا! هي لي وحدي."
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يحاول أن يطيّر الطائرة وحده فتسقط",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "action": "hop",
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "طيري يا طائرة! طيري!"
+      }
+     ],
+     "sfx": [
+      "boing"
+     ],
+     "camera": {
+      "zoom": [
+       1.05,
+       1.0
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.64,
+       "yfrom": 0.28,
+       "y": 0.84,
+       "scale": 0.9
+      }
+     ],
+     "narration": "ركضَ نونو وحدَه وصاح: طيري يا طائرة!"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو وحيد وحزين",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "sad",
+       "bubble": "rain"
+      }
+     ],
+     "lines": [
+      {
+       "kind": "narrate",
+       "text": "الطائرة لا تطير، ونونو وحيد."
+      }
+     ],
+     "music": "sad",
+     "camera": {
+      "zoom": [
+       1.0,
+       1.12
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.66,
+       "y": 0.86,
+       "scale": 0.85
+      }
+     ],
+     "narration": "لكنّ الطائرةَ لم تطِر، وبقيَ نونو وحيداً."
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش ودبدوب ولمعة يلعبون بالدور ويغنون",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.55,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.78,
+       "y": 0.72,
+       "from": 1.15,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "نلعبُ بالكرة، نلعبُ هنا"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ],
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.43,
+       "y": 0.88,
+       "bounce": true
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يرمي ومشمش تلتقط",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "jump"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "أنا أرمي، وأنتِ ترمين"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ],
+     "sfx": [
+      "boing"
+     ],
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.45,
+       "y": 0.88,
+       "bounce": true
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "note": "دبدوب يغني اللازمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "action": "wave",
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "y": 0.72,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.1
+      ]
+     }
+    },
+    {
+     "seconds": 4,
+     "note": "الأصدقاء يدعون نونو، ونونو يفكر",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "wave"
+      },
+      {
+       "who": "nono",
+       "x": 0.8,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "تعالَ يا صديقي، العبْ معنا"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "نونو يحاول مرة أخرى فتسقط الطائرة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "action": "jump",
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "لماذا لا تطير؟"
+      }
+     ],
+     "sfx": [
+      "boing"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.62,
+       "yfrom": 0.28,
+       "y": 0.85,
+       "scale": 0.9
+      }
+     ],
+     "narration": "حاولَ نونو مرةً بعد مرة... لماذا لا تطير؟"
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تظهر في السماء",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "sad"
+      },
+      {
+       "who": "mama",
+       "x": 0.75,
+       "y": 0.42,
+       "from": 1.2,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "ما بكَ يا نونو؟"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.55,
+       "y": 0.87,
+       "scale": 0.85
+      }
+     ],
+     "narration": "جاءت ماما نجمة وسألت: ما بكَ يا نونو؟"
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.55,
+       "y": 0.42,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "sad"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، كيف نساعد نونو؟",
+       "pause_after": 2.5
+      }
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.15
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.4,
+       "y": 0.87,
+       "scale": 0.85
+      }
+     ],
+     "narration": "يا أصدقائي الصغار، كيف نساعدُ نونو؟"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ودبدوب يأتيان، ومشمش تفكر",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "shy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.55,
+       "from": 1.15,
+       "mood": "thinking"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.78,
+       "from": 1.3
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "الطائرة تحتاج من يركض بها!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "فكّرت مشمش وقالت: الطائرةُ تحتاجُ من يركضُ بها!"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يفهم",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "happy",
+       "bubble": "heart"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.65,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "مع الأصدقاء... أجمل!"
+      }
+     ],
+     "sfx": [
+      "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "فكّرَ نونو وابتسم: مع الأصدقاء... أجمل!"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يعتذر",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "shy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.55,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.78,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "آسف يا أصدقائي."
+      }
+     ],
+     "effects": [
+      "hearts"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "narration": "ثم قالَ بخجل: آسفٌ يا أصدقائي."
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "الثلاثة يركضون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "action": "walk"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.55,
+       "action": "walk"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "action": "walk"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "اركضوا! اركضوا!"
+      }
+     ],
+     "sfx": [
+      "whoosh"
+     ],
+     "camera": {
+      "pan": [
+       0,
+       800
+      ]
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "mishmish",
+       "fly": true,
+       "x": 0.8,
+       "y": 0.25
+      }
+     ],
+     "narration": "وركضَ الأصدقاءُ معاً بأسرعِ ما يستطيعون!"
+    },
+    {
+     "seconds": 5,
+     "note": "الطائرة تطير",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "jump",
+       "mood": "surprised"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "jump",
+       "mood": "surprised"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "jump",
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "طارت! طارت!"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.62,
+       "y": 0.17
+      }
+     ],
+     "narration": "وطارت الطائرة! طارت عالياً!"
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب فخور ولمعة تطلب دورها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "proud"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "y": 0.72,
+       "from": 1.15,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "أنا أمسكُ الخيط!"
+      },
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "دَوْري!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "dabdoub",
+       "fly": true,
+       "x": 0.68,
+       "y": 0.2
+      }
+     ],
+     "narration": "أمسكَ دبدوب الخيطَ بفخر!"
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش تعطي الدور للمعة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "y": 0.72,
+       "action": "hop",
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "الآن دَوْرُكِ يا لمعة!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "lamaa",
+       "fly": true,
+       "x": 0.78,
+       "y": 0.2
+      }
+     ],
+     "narration": "قالت مشمش: الآن دَوْرُكِ يا لمعة!"
+    },
+    {
+     "seconds": 5,
+     "note": "قوس قزح والجميع يضحك",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "laugh"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "laugh"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "mood": "laugh"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.85,
+       "y": 0.72,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "اللعبُ معاً أجمل!"
+      }
+     ],
+     "effects": [
+      "rainbow"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.5,
+       "y": 0.15
+      }
+     ],
+     "narration": "وضحكَ الأصدقاء: اللعبُ معاً أجمل!"
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الأغنية الكاملة: نونو يبدأ",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35
+      },
+      {
+       "who": "mishmish",
+       "x": 0.65
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "الطائرةُ تطير عالياً"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "دبدوب يغني ويرفع يديه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45
+      },
+      {
+       "who": "lamaa",
+       "x": 0.7,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "ألوانُها تلمع في السماء"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر كلمتها والجميع يصفق",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "mood": "laugh"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.25
+      },
+      {
+       "who": "nono",
+       "x": 0.78
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "دَوْري! دَوْري!"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صفّقْ صفّقْ، هيّا معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "حركة اليد: ارفع يدك",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.62
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "ارفعْ يدك، ارفعها عالياً"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ],
+     "camera": {
+      "zoom": [
+       1.0,
+       1.1
+      ]
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "حركة الدوران: لف مثل الطائرة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3
+      },
+      {
+       "who": "nono",
+       "x": 0.55
+      },
+      {
+       "who": "lamaa",
+       "x": 0.8,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "لُفّ لُفّ، مثلَ الطائرة"
+      }
+     ],
+     "sfx": [
+      "whoosh"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.72,
+       "y": 0.2
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة الأخيرة والقصاصات الملونة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65
+      },
+      {
+       "who": "lamaa",
+       "x": 0.85,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "music": "triumph",
+     "props": [
+      {
+       "kind": "balloon",
+       "x": 0.1,
+       "y": 0.32,
+       "color": "#ff4d6d"
+      },
+      {
+       "kind": "balloon",
+       "x": 0.92,
+       "y": 0.28,
+       "color": "#3a86ff"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق تحت الغروب وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "mood": "happy"
+      },
+      {
+       "who": "mama",
+       "x": 0.8,
+       "y": 0.42,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "المشاركةُ تجعلنا نفرحُ جميعاً."
+      }
+     ],
+     "effects": [
+      "hearts"
+     ],
+     "time": "evening",
+     "narration": "قالت ماما نجمة: المشاركةُ تجعلُنا نفرحُ جميعاً."
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يلوحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "إلى اللقاء يا أصدقاء!"
+      },
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "العبوا معاً بالدور!"
+      }
+     ],
+     "time": "evening",
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.55,
+       "y": 0.2
+      }
+     ],
+     "narration": "ودّعَ الأصدقاءُ وقالوا: إلى اللقاء! العبوا معاً بالدَّوْر!"
+    }
+   ]
+  }
+ ]
+}

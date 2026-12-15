@@ -85,11 +85,12 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
 
     # ---- البنية والمدة
     kinds = [s.get("kind") for s in ep["segments"]]
-    expected = [s.kind for s in T.EPISODE_5MIN]
+    F = T.fmt(ep)
+    expected = [s.kind for s in F.segments]
     if kinds != expected:
         r.fail("structure", f"ترتيب المقاطع يجب أن يكون {expected}، وجدنا {kinds}")
     for seg in ep["segments"]:
-        spec = T.SEGMENTS.get(seg.get("kind"))
+        spec = {s.kind: s for s in F.segments}.get(seg.get("kind"))
         if not spec:
             continue
         got = sum(float(s.get("seconds", 0)) for s in seg.get("shots", []))
@@ -97,10 +98,12 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
             r.fail("segment_time", f"المدة {got:g}ث والمطلوب {spec.seconds:g}ث ±{T.SEGMENT_TOLERANCE:g}", seg["kind"])
         if not seg.get("shots"):
             r.fail("empty_segment", "مقطع بلا لقطات", seg["kind"])
-    target = float(ep.get("target_seconds", T.TARGET_SECONDS))
+    target = float(ep.get("target_seconds", F.target_seconds))
     total = sum(shot_seconds(ep))
     if abs(total - target) > T.TOTAL_TOLERANCE:
         r.fail("duration", f"المدة الكلية {total:g}ث والمطلوب {target:g}ث ±{T.TOTAL_TOLERANCE:g}")
+    if F.max_seconds and total > F.max_seconds:
+        r.fail("platform", f"المدة {total:g}ث تتجاوز حد يوتيوب شورتس {F.max_seconds:g}ث")
 
     # ---- الإيقاع
     secs = shot_seconds(ep)
@@ -125,8 +128,8 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
     sung = all_text(ep, ("sing",))
     hook_n = count_phrase(sung, song["hook"])
     r.metrics["hook_repeats"] = hook_n
-    if hook_n < T.MIN_HOOK_REPEATS:
-        r.fail("hook", f"الخطّاف «{song['hook']}» يُغنى {hook_n} مرات والمطلوب {T.MIN_HOOK_REPEATS} على الأقل")
+    if hook_n < F.hook_repeats:
+        r.fail("hook", f"الخطّاف «{song['hook']}» يُغنى {hook_n} مرات والمطلوب {F.hook_repeats} على الأقل")
     for seg in ep["segments"]:
         spec = T.SEGMENTS.get(seg.get("kind"))
         if spec and spec.song and not any(l.get("kind") == "sing" for s in seg["shots"] for l in s.get("lines", [])):
@@ -143,8 +146,8 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
     text = all_text(ep)
     nw = count_word(text, ep["new_word"])
     r.metrics["new_word_count"] = nw
-    if nw < T.MIN_NEW_WORD:
-        r.fail("new_word", f"الكلمة الجديدة «{ep['new_word']}» وردت {nw} مرات والمطلوب {T.MIN_NEW_WORD}")
+    if nw < F.new_word:
+        r.fail("new_word", f"الكلمة الجديدة «{ep['new_word']}» وردت {nw} مرات والمطلوب {F.new_word}")
     lamaa_says = sum(count_word(l.get("text", ""), ep["new_word"]) for _, _, l in iter_lines(ep) if l.get("who") == "lamaa")
     if lamaa_says < 1:
         r.warn("lamaa_word", "لمعة لا تقول الكلمة الجديدة. هي مرآة الطفل وتكررها")
@@ -152,8 +155,8 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
     good_asks = [a for a in asks if a[2].get("text", "").strip().endswith(("؟", "?"))
                  and float(a[2].get("pause_after", 0)) >= pace.pause_min]
     r.metrics["asks_with_pause"] = len(good_asks)
-    if len(good_asks) < T.MIN_ASKS:
-        r.fail("asks", f"{len(good_asks)} سؤال مباشر للطفل مع وقفة ≥{pace.pause_min:g}ث، والمطلوب {T.MIN_ASKS}")
+    if len(good_asks) < F.asks:
+        r.fail("asks", f"{len(good_asks)} سؤال مباشر للطفل مع وقفة ≥{pace.pause_min:g}ث، والمطلوب {F.asks}")
     calm_text = " ".join(l.get("text", "") for k, _, l in iter_lines(ep) if k in ("calm", "outro"))
     if count_word(calm_text, ep["value"].split()[-1]) == 0 and not ep.get("value_line"):
         r.warn("value", "القيمة لا تُذكر في الختام. أضف جملة تلخصها في مقطع calm")

@@ -137,8 +137,14 @@ def fix_loudness(src: str | Path, dst: str | Path) -> dict:
     return out
 
 
+def frame_size(path: str | Path) -> tuple[int, int]:
+    p = _run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(path)])
+    w, h = (int(v) for v in p.stdout.strip().split(",")[:2])
+    return w, h
+
+
 def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5",
-          photosensitivity: bool = True) -> Report:
+          photosensitivity: bool = True, fmt: str | None = None) -> Report:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg غير مثبت")
     r = Report()
@@ -147,6 +153,14 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
     r.metrics["duration"] = round(dur, 2)
     if abs(dur - target_seconds) > T.TOTAL_TOLERANCE:
         r.fail("duration", f"مدة الفيديو {dur:.1f}ث والمطلوب {target_seconds:g}ث ±{T.TOTAL_TOLERANCE:g}")
+    if fmt:
+        F = T.fmt(fmt)
+        size = frame_size(path)
+        r.metrics["size"] = f"{size[0]}x{size[1]}"
+        if size != F.size:
+            r.fail("size", f"مقاس الفيديو {size[0]}×{size[1]} والمطلوب {F.size[0]}×{F.size[1]} ({F.name})")
+        if F.max_seconds and dur > F.max_seconds:
+            r.fail("platform", f"مدة {dur:.1f}ث تتجاوز حد يوتيوب شورتس {F.max_seconds:g}ث")
 
     # نتجاهل ظهور الصورة في البداية واختفاءها في النهاية
     cuts = [c for c in scene_cuts(path) if 0.5 < c < dur - 1.0]

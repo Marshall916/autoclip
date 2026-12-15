@@ -116,6 +116,30 @@ def song_beat(ep: dict) -> float:
     return round(60.0 / max(60.0, min(180.0, bpm)), 4)
 
 
+SHORTS_SPREAD = 0.55   # نافذة الشورتس العمودية ترى نحو نصف عرض العالم: نقرّب المواضع من المركز
+SHORTS_GAP = 0.15      # أقل مسافة بين شخصيتين متجاورتين على الأرض (عرض الشخصية تقريباً)
+
+
+def vx(x: float) -> float:
+    """موضع أفقي في الحلقة الأفقية ← موضعه في نافذة الشورتس (ما كان خارج الإطار يبقى خارجه)."""
+    return round(0.5 + (float(x) - 0.5) * SHORTS_SPREAD, 4)
+
+
+def space_out(actors: list[dict]) -> None:
+    """يباعد الشخصيات الواقفة على الأرض داخل الإطار حتى لا تتراكب بعد تقريبها من المركز."""
+    ground = sorted((a for a in actors if 0 <= a.get("x", 0.5) <= 1 and a.get("y", 0.84) > 0.6), key=lambda a: a.get("x", 0.5))
+    want = SHORTS_GAP if len(ground) <= 3 else SHORTS_GAP * .82   # المجموعة الكبيرة تتقارب أكثر (رقص جماعي)
+    for _ in range(20):
+        moved = False
+        for l, r in zip(ground, ground[1:]):
+            gap = r.get("x", .5) - l.get("x", .5)
+            if gap < want - 1e-6:
+                d = (want - gap) / 2
+                l["x"] = round(l.get("x", .5) - d, 4); r["x"] = round(r.get("x", .5) + d, 4); moved = True
+        if not moved:
+            break
+
+
 def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str]]:
     """يعيد (قصة المحرك، ملاحظات). voice: VoiceTrack اختياري من voice.py لمزامنة الشفاه."""
     notes: list[str] = []
@@ -126,6 +150,7 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
     beat = song_beat(ep)
     seg_t = 0.0
     shots = plan_shots(ep)
+    shorts = T.fmt(ep).name == "shorts"
     for n, (kind, i, shot) in enumerate(iter_shots(ep)):
         spec = T.SEGMENTS[kind]
         if kind != prev_kind:
@@ -147,6 +172,8 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             sc["title"] = bible.SERIES_NAME
         elif kind == "intro" and i == 1 and ep.get("title"):
             sc["title"] = ep["title"]
+        elif shorts and kind == "hook" and i == 0 and ep.get("title"):
+            sc["title"] = ep["title"]   # الشورتس بلا شارة: اسم الحلقة فوق أول لقطة
         size, focus = shots[n]
         if size != "wide":
             sc["shot"] = size
@@ -171,12 +198,22 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             # رقص متزامن: كل الشخصيات في اللقطة تؤدي حركة الأغنية نفسها (كما يقلّدها الطفل المشاهد)
             if spec.dance and act.get("action", "idle") == "idle":
                 act["action"] = moves[dance_i % len(moves)]
+            if shorts:
+                for k in ("x", "from"):
+                    if k in act:
+                        act[k] = vx(act[k])
             actors.append(act)
+        if shorts:
+            space_out(actors)
         if spec.dance:
             dance_i += 1
         sc["actors"] = actors
         if shot.get("props"):
             sc["props"] = [{k: v for k, v in p.items() if k in bible.PROP_KEYS} for p in shot["props"]]
+            if shorts:
+                for p in sc["props"]:
+                    if "x" in p:
+                        p["x"] = vx(p["x"])
 
         speakers = _speakers(shot)
         if speakers:
@@ -202,6 +239,6 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
         notes.append("الترجمة النصية مفعّلة للمراجعة فقط: المحرك يطيل المشهد ليتسع للنص، فقد تتغير المدة")
     if voice is None or voice.path is None:
         notes.append("بلا تعليق صوتي: الأسطر محفوظة في الحلقة، والفم يتحرك بإيقاع عام (استعمل --voice)")
-    story = {"characters": characters(), "scenes": scenes,
+    story = {"characters": characters(), "scenes": scenes, "format": T.fmt(ep).name,
              "meta": {"episode": ep.get("id"), "title": ep.get("title"), "series": bible.SERIES}}
     return story, notes

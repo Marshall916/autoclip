@@ -37,6 +37,45 @@ EPISODE_5MIN: tuple[Segment, ...] = (
 SEGMENTS = {s.kind: s for s in EPISODE_5MIN}
 assert sum(s.seconds for s in EPISODE_5MIN) == TARGET_SECONDS
 
+# يوتيوب شورتس: عمودي 9:16 وحد أقصى 3 دقائق. القصة نفسها مختصرة: بلا شارة افتتاحية (المشاهد يمرّر خلال ثانية)،
+# والخطّاف حركة من الثانية الأولى، والنهاية تعود إلى أول لقطة فيتكرر المقطع بسلاسة.
+SHORTS_3MIN: tuple[Segment, ...] = (
+    Segment("hook", 6, "أكثر لحظة حركة ومفاجأة من الحلقة في الثانية الأولى، واسم الحلقة يظهر فوقها", "happy", theme=True),
+    Segment("act1", 30, "المكان والروتين بسرعة، ثم المشكلة الصغيرة", "calm"),
+    Segment("song_a", 20, "لازمة الأغنية مرتين: أول ظهور للخطّاف", "happy", song=True),
+    Segment("act2", 35, "محاولة لا تنجح، ثم ماما نجمة تسأل الطفل مع وقفة، ثم مشمش تفكر", "mystery"),
+    Segment("act3", 25, "التعاون والحل", "triumph"),
+    Segment("song_b", 40, "الأغنية: مقطع + اللازمة مرتين مع رقص وحركات يد", "party", song=True, dance=True),
+    Segment("calm", 8, "عناق وجملة واحدة تلخص القيمة", "lullaby"),
+    Segment("outro", 6, "تلويح سريع يعود إلى صورة البداية (حلقة تتكرر)", "happy", theme=True),
+)
+
+
+@dataclass(frozen=True)
+class Format:
+    name: str
+    segments: tuple[Segment, ...]
+    target_seconds: float
+    size: tuple[int, int]          # عرض × ارتفاع الفيديو
+    max_seconds: float | None      # حد المنصة
+    hook_repeats: int
+    new_word: int
+    asks: int
+
+
+FORMATS = {
+    "episode": Format("episode", EPISODE_5MIN, TARGET_SECONDS, (1920, 1080), None, 6, 3, 2),
+    "shorts": Format("shorts", SHORTS_3MIN, 170, (1080, 1920), 180, 4, 3, 1),
+}
+assert sum(s.seconds for s in SHORTS_3MIN) == FORMATS["shorts"].target_seconds
+DEFAULT_FORMAT = "shorts"   # من الآن: كل الفيديوهات الجديدة بمقاس يوتيوب شورتس
+
+
+def fmt(ep: dict | str | None) -> Format:
+    """صيغة الحلقة. الحلقات القديمة بلا حقل format هي حلقات أفقية (episode)."""
+    name = ep if isinstance(ep, str) else (ep or {}).get("format", "episode")
+    return FORMATS[name]
+
 
 @dataclass(frozen=True)
 class Pacing:
