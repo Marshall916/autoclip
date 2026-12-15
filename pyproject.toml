@@ -16,13 +16,15 @@ dependencies = []
 [project.scripts]
 autoclip = "backend.cli:main"
 autoclip-mcp = "backend.mcp_server:main"
+kids-studio = "kids_studio.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/zhouxiaoka/autoclip"
 Issues = "https://github.com/zhouxiaoka/autoclip/issues"
 
 [tool.setuptools.packages.find]
-include = ["backend", "backend.*"]
+include = ["backend", "backend.*", "kids_studio", "kids_studio.*"]
 
 [tool.setuptools.package-data]
 backend = ["prompt/*.txt", "prompt/**/*.txt"]
+kids_studio = ["episodes/*.json"]

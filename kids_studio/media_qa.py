@@ -1,0 +1,134 @@
+"""فحص الفيديو النهائي وإصلاح العلو (KIDS_TOOL_DESIGN.md §8). يعتمد على ffmpeg/ffprobe فقط.
+
+- المدة:    ffprobe
+- القطع:    مرشح scene في ffmpeg ← طول اللقطات كما يراها المشاهد
+- الوميض:   متوسط سطوع كل إطار (signalstats) ← تغيّرات متعاكسة كبيرة في نافذة ثانية واحدة
+            (تقريب لمعيار WCAG 2.3.1: لا أكثر من 3 ومضات في الثانية)
+- العلو:    loudnorm (EBU R128) ← LUFS والذروة الحقيقية، والإصلاح بمرورين نحو ‎-14 LUFS
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from statistics import mean
+
+from . import template as T
+from .script_qa import Report
+
+SCENE_THRESHOLD = 0.30
+FLASH_DELTA = 25.0   # تغير في متوسط السطوع (0–255) يُعد نصف ومضة
+
+
+def _run(args: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(args, capture_output=True, text=True, check=False)
+
+
+def duration(path: str | Path) -> float:
+    p = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nk=1:nw=1", str(path)])
+    return float(p.stdout.strip())
+
+
+def has_audio(path: str | Path) -> bool:
+    p = _run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)])
+    return bool(p.stdout.strip())
+
+
+def scene_cuts(path: str | Path, threshold: float = SCENE_THRESHOLD) -> list[float]:
+    p = _run(["ffmpeg", "-hide_banner", "-i", str(path), "-an", "-vf",
+              f"scale=320:-2,select='gt(scene,{threshold})',showinfo", "-f", "null", "-"])
+    return [float(m) for m in re.findall(r"pts_time:([0-9.]+)", p.stderr)]
+
+
+def luma_series(path: str | Path) -> tuple[list[float], float]:
+    """متوسط السطوع لكل إطار، ومعدل الإطارات."""
+    p = _run(["ffmpeg", "-hide_banner", "-i", str(path), "-an", "-vf",
+              "scale=160:-2,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"])
+    ys = [float(v) for v in re.findall(r"lavfi\.signalstats\.YAVG=([0-9.]+)", p.stdout)]
+    fps_m = re.search(r"([0-9.]+) fps", p.stderr)
+    return ys, float(fps_m.group(1)) if fps_m else 30.0
+
+
+def max_flashes_per_second(ys: list[float], fps: float, delta: float = FLASH_DELTA) -> int:
+    """أقصى عدد ومضات في أي نافذة ثانية. الومضة = تغيّران متعاكسان كبيران."""
+    events = []  # (index, sign)
+    for i in range(1, len(ys)):
+        d = ys[i] - ys[i - 1]
+        if abs(d) >= delta:
+            events.append((i, 1 if d > 0 else -1))
+    flashes = []
+    for (i1, s1), (i2, s2) in zip(events, events[1:]):
+        if s1 != s2 and (i2 - i1) <= fps:
+            flashes.append(i2)
+    win, best, j = int(round(fps)), 0, 0
+    for k in range(len(flashes)):
+        while flashes[k] - flashes[j] >= win:
+            j += 1
+        best = max(best, k - j + 1)
+    return best
+
+
+def loudness(path: str | Path) -> dict:
+    p = _run(["ffmpeg", "-hide_banner", "-i", str(path), "-vn", "-af",
+              f"loudnorm=I={T.LOUDNESS_TARGET}:TP={T.TRUE_PEAK_MAX - 0.5}:LRA=11:print_format=json", "-f", "null", "-"])
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p.stderr, re.S)
+    if not m:
+        raise RuntimeError("تعذر قياس العلو: " + p.stderr[-400:])
+    return json.loads(m.group(0))
+
+
+def fix_loudness(src: str | Path, dst: str | Path) -> dict:
+    """إصلاح بمرورين: يضبط العلو على ‎-14 LUFS والذروة ≤ ‎-1.5 dBTP، والفيديو ينسخ كما هو."""
+    m = loudness(src)
+    tp = T.TRUE_PEAK_MAX - 0.5
+    af = (f"loudnorm=I={T.LOUDNESS_TARGET}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+          f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    p = _run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:v", "copy", "-af", af,
+              "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)])
+    if p.returncode != 0:
+        raise RuntimeError("فشل إصلاح العلو: " + p.stderr[-400:])
+    return loudness(dst)
+
+
+def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5") -> Report:
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("ffmpeg غير مثبت")
+    r = Report()
+    pace = T.PACING[age_band]
+    dur = duration(path)
+    r.metrics["duration"] = round(dur, 2)
+    if abs(dur - target_seconds) > T.TOTAL_TOLERANCE:
+        r.fail("duration", f"مدة الفيديو {dur:.1f}ث والمطلوب {target_seconds:g}ث ±{T.TOTAL_TOLERANCE:g}")
+
+    cuts = scene_cuts(path)
+    bounds = [0.0] + cuts + [dur]
+    shots = [b - a for a, b in zip(bounds, bounds[1:]) if b - a > 0.05]
+    r.metrics.update(cuts=len(cuts), mean_shot=round(mean(shots), 2), min_shot=round(min(shots), 2))
+    if min(shots) < pace.min_shot:
+        at = bounds[[b - a for a, b in zip(bounds, bounds[1:])].index(min(shots))]
+        r.fail("short_shot", f"لقطة مرئية {min(shots):.2f}ث أقصر من {pace.min_shot:g}ث (عند {at:.1f}ث)")
+    lo, hi = pace.mean_shot
+    if not lo <= mean(shots) <= hi:
+        r.warn("pacing", f"متوسط اللقطة المرئية {mean(shots):.1f}ث خارج {lo:g}–{hi:g}ث "
+                         "(قد يدمج الكاشف لقطات متشابهة الخلفية)")
+
+    ys, fps = luma_series(path)
+    fl = max_flashes_per_second(ys, fps)
+    r.metrics["max_flashes_per_sec"] = fl
+    if fl > T.MAX_FLASHES_PER_SEC:
+        r.fail("flash", f"{fl} ومضات في ثانية واحدة (الحد {T.MAX_FLASHES_PER_SEC})")
+
+    if not has_audio(path):
+        r.fail("audio", "الفيديو بلا صوت")
+    else:
+        m = loudness(path)
+        li, tp = float(m["input_i"]), float(m["input_tp"])
+        r.metrics.update(lufs=li, true_peak=tp)
+        if abs(li - T.LOUDNESS_TARGET) > T.LOUDNESS_TOL:
+            r.fail("loudness", f"العلو {li:.1f} LUFS والمطلوب {T.LOUDNESS_TARGET:g}±{T.LOUDNESS_TOL:g} (يصلحه fix-audio)")
+        if tp > T.TRUE_PEAK_MAX:
+            r.fail("true_peak", f"الذروة {tp:.1f} dBTP أعلى من {T.TRUE_PEAK_MAX:g} (يصلحه fix-audio)")
+    r.warn("dialogue", "مقياس «الحوار فوق الموسيقى» يُفعّل مع التعليق الصوتي في المرحلة 3")
+    return r
