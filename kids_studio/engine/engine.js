@@ -602,7 +602,7 @@ Object.assign(NEWBG,{
   stall(wrapX(330,PAN*.6),790,1,'#e63946',[['#ffd8a8','#ff922b',15],['#ff8787','#e03131',14],['#a9744f','#6b4226',9]],t);
   stall(wrapX(1590,PAN*.6),790,1,'#2b8a3e',[['#fff3bf','#fab005',13],['#b2f2bb','#2f9e44',14],['#ffd8a8','#ff922b',15]],t)},
  kindergarten(t){const sk=todSky();g.fillStyle=lin(0,700,sk[0],sk[1]);g.fillRect(-3000,-3000,W+6000,H+6000);
-  if(TOD!=='night'){glow(1650,170,280,'rgba(255,240,150,.6)');el(1650,170,80,80,rad(1650,170,80,'#fffbe0','#ffc83d'));for(let i=0;i<4;i++)cloud(((rnd(i)*2300+t*(12+i*4))%2400)-250,90+rnd(i+7)*150,.6+rnd(i+2)*.5,.92)}
+  if(TOD!=='night'){const [ux,uy]=vsun(1650,170);glow(ux,uy,280,'rgba(255,240,150,.6)');el(ux,uy,80,80,rad(ux,uy,80,'#fffbe0','#ffc83d'));vclouds(t);for(let i=0;i<4;i++)cloud(((rnd(i)*2300+t*(12+i*4))%2400)-250,90+rnd(i+7)*150,.6+rnd(i+2)*.5,.92)}
   hill(700,40,.004,1,'#9ad9a0','#6fc27a',PAN*.12);
   const bx=wrapX(960,PAN*.4);g.fillStyle='#ffe8a3';g.fillRect(bx-520,380,1040,400);
   g.fillStyle='#ff8fab';g.beginPath();g.moveTo(bx-570,390);g.lineTo(bx,250);g.lineTo(bx+570,390);g.closePath();g.fill();
@@ -612,7 +612,7 @@ Object.assign(NEWBG,{
   ['أ','ب','ت'].forEach((L,i)=>{const lx=bx-300+i*60;el(lx,640,26,26,['#ff6b6b','#4dabf7','#69db7c'][i]);arabicLabel(L,lx,642,34,'#fff','rgba(0,0,0,.2)')});
   const sx=wrapX(1700,PAN*.6);g.strokeStyle='#adb5bd';g.lineWidth=10;g.beginPath();g.moveTo(sx-60,860);g.lineTo(sx-60,640);g.moveTo(sx-20,860);g.lineTo(sx-20,640);for(let k=0;k<5;k++){g.moveTo(sx-60,840-k*45);g.lineTo(sx-20,840-k*45)}g.stroke();
   g.strokeStyle='#ffd43b';g.lineWidth=26;g.beginPath();g.moveTo(sx-20,650);g.quadraticCurveTo(sx+80,700,sx+150,860);g.stroke();
-  hill(840,24,.007,2,'#7bd058','#4cae3c',PAN*.6);g.fillStyle='#fff';for(let i=0;i<18;i++){const x=wrapX(i*130,PAN*.8);g.beginPath();g.roundRect(x,880,18,70,[9,9,0,0]);g.fill()}g.fillRect(-300,900,W+600,10);g.fillRect(-300,930,W+600,10)},
+  hill(840,24,.007,2,'#7bd058','#4cae3c',PAN*.6);g.fillStyle='#fff';for(let i=0;i<18;i++){const x=wrapX(i*130,PAN*.8);g.beginPath();g.roundRect(x,880,18,70,[9,9,0,0]);g.fill()}g.fillRect(-300,900,W+600,10);g.fillRect(-300,930,W+600,10);lawnExt('#4cae3c','#3f9e45','#2f8a3a')},
  majlis(t){g.fillStyle=lin(0,760,'#fff1d6','#f3d9b1');g.fillRect(-3000,-3000,W+6000,H+6000);
   g.fillStyle='#c0392b';g.fillRect(-300,300,W+600,26);g.fillStyle='#f1c40f';for(let i=0;i<60;i++){const x=wrapX(i*40,PAN*.3);g.beginPath();g.moveTo(x,313);g.lineTo(x+10,303);g.lineTo(x+20,313);g.lineTo(x+10,323);g.closePath();g.fill()}
   const wx=wrapX(960,PAN*.3),sk=todSky();g.fillStyle=lin(380,640,sk[0],sk[1]);g.fillRect(wx-190,380,380,260);
@@ -696,6 +696,15 @@ function look(sc){
 function extendGround(){const T=g.getTransform(),c=g.canvas,bot=Math.floor(T.d*H+T.f)-2;if(bot>=c.height)return;
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,bot-2,c.width,2,0,bot,c.width,c.height-bot);
  const gr=g.createLinearGradient(0,bot,0,c.height);gr.addColorStop(0,'rgba(20,40,20,0)');gr.addColorStop(1,'rgba(20,40,20,.28)');g.fillStyle=gr;g.fillRect(0,bot,c.width,c.height-bot);g.restore()}
+// الخلفيات التي ترسم أرضها الممتدة بنفسها في الشورتس
+const OWN_GROUND=new Set(['kindergarten']);
+// عشب ممتد تحت حافة العالم: خطوط جزّ وخصل وأزهار (للخلفيات الخارجية)
+function lawnExt(c0,c1,tuft){if(!VERT||VBOT<=H)return;const e=VBOT-H+60;g.fillStyle=lin(H-10,VBOT,c0,c1);g.fillRect(-300,H-12,W+600,e+12);
+ for(let k=0,y=H;y<VBOT+40;k++){const hh=40+k*14;if(k%2){g.globalAlpha=.25;g.fillStyle=c1;g.fillRect(-300,y,W+600,hh);g.globalAlpha=1}y+=hh}
+ g.strokeStyle=tuft;g.lineCap='round';g.lineWidth=4;for(let k=0;k<46;k++){const y=H+30+rnd(k+1200)*e,x=VL+rnd(k+1201)*(VR-VL);g.beginPath();g.moveTo(x-8,y);g.lineTo(x-12,y-20);g.moveTo(x,y);g.lineTo(x,y-26);g.moveTo(x+8,y);g.lineTo(x+13,y-18);g.stroke()}
+ for(let k=0;k<12;k++){const y=H+50+rnd(k+1220)*e*.85,x=VL+rnd(k+1221)*(VR-VL);for(let j=0;j<5;j++)el(x+Math.cos(j*1.257)*9,y+Math.sin(j*1.257)*9,7,7,['#ff7aa2','#ffd23f','#fff','#b48cff'][k%4]);el(x,y,5,5,'#ffcf33')}}
+function vsun(x0,y0){return VERT?[VR-180,VTOP+260]:[x0,y0]}
+function vclouds(t){if(!VERT||VTOP>=-80)return;for(let i=0;i<4;i++)cloud(VL+((rnd(i+60)*(VR-VL)+t*(6+i*2))%(VR-VL+300))-150,VTOP+120+i*(-VTOP-60)/4+rnd(i+61)*60,.8+rnd(i+62)*.6,.9)}
 function extendSky(){const T=g.getTransform(),c=g.canvas,top=Math.ceil(T.f)+2;if(top<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,top,c.width,2,0,0,c.width,top);g.restore()}
 function drawFrame(story,si,t){
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';VTOP=0;VBOT=H;VL=0;VR=W;
@@ -718,7 +727,7 @@ function drawFrame(story,si,t){
  PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;
  // عمق الميدان: الخلفية تضبب قليلاً في اللقطة المتوسطة والقريبة فتبرز الشخصية
  const dof=sc.shot==='close'?5:sc.shot==='medium'?3:0;
- const bgDraw=()=>{background(sc.background,t);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]){extendSky();extendGround()}};
+ const bgDraw=()=>{background(sc.background,t);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]&&!OWN_GROUND.has(sc.background))extendGround()};
  if(dof)blurred(bgDraw,dof);else bgDraw();
  acts.forEach((o,i)=>{const {a,c,from,move,px,ay,moving}=o;
   const vis=sc.lipsync?cueAt(sc.lipsync[a.who],t):null;

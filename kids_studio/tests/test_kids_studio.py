@@ -468,3 +468,10 @@ def test_media_check_rejects_wrong_size(tmp_path):
                     "-c:v", "libx264", str(src)], check=True)
     r = media_qa.check(src, target_seconds=2, photosensitivity=False, fmt="shorts")
     assert "size" in codes(r)
+
+
+def test_camera_keys_outside_camera_warn(ep):
+    bad = copy.deepcopy(ep)
+    bad["segments"][2]["shots"][0]["shot"] = "wide"
+    assert "camera_keys" in codes(script_qa.check(bad), "warn")
+    assert "camera_keys" not in codes(script_qa.check(ep), "warn")

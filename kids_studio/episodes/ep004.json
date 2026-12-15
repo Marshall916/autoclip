@@ -1,0 +1,890 @@
+{
+ "id": "ep004",
+ "title": "مشمش في يومها الأول",
+ "series": "hay-al-asdiqaa",
+ "format": "shorts",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "target_seconds": 170,
+ "voice_mode": "narrator",
+ "value": "الصداقة",
+ "new_word": "مرحباً",
+ "place": "kindergarten",
+ "time": "morning",
+ "lead": "mishmish",
+ "summary": "مشمش تخجل في أول يوم في الروضة ولا تعرف ماذا تقول، فتكتشف أن كلمة واحدة لطيفة، «مرحباً»، تفتح لها باب صداقة.",
+ "song": {
+  "title": "مرحباً مرحباً",
+  "hook": "مرحباً مرحباً، هيّا نلعبُ معاً",
+  "bpm": 110,
+  "key": "major",
+  "gestures": [
+   "التلويح",
+   "تصفيق",
+   "رفع اليدين عالياً",
+   "الدوران"
+  ]
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش تختبئ عند باب الروضة، ونونو يقفز أمامها فجأة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "shy",
+       "action": "shy"
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "mood": "happy",
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "مرحباً!"
+      }
+     ],
+     "narration": "أوّلُ يومٍ في الروضة... ومشمش خائفة!",
+     "sfx": [
+      "funny"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش تمشي مع ماما نجمة إلى الروضة صباحاً",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "worried",
+       "from": 0.1
+      },
+      {
+       "who": "mama",
+       "x": 0.66,
+       "y": 0.42,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "هل سأجدُ أصدقاء؟"
+      }
+     ],
+     "narration": "في الصباح، ذهبت مشمش إلى الروضةِ أوّلَ مرّة."
+    },
+    {
+     "seconds": 6,
+     "note": "نونو ودبدوب يلعبان بالكرة، ومشمش تنظر من بعيد",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.36,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.62,
+       "mood": "laugh"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.88,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "هيّا يا دبدوب!"
+      }
+     ],
+     "narration": "رأت نونو ودبدوب يلعبانِ بالكرة.",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.5,
+       "y": 0.88,
+       "bounce": true
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تريد أن تلعب لكنها تخجل",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "shy",
+       "action": "shy",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أريدُ أن ألعب... لكن..."
+      }
+     ],
+     "narration": "أرادت أن تلعب، لكنّها خجلت ولم تقل شيئاً.",
+     "camera": {
+      "shot": "close",
+      "focus": "mishmish"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يناديها، ومشمش تبتعد خجلاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.75,
+       "mood": "worried",
+       "from": 0.6
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "تعالي! العبي معنا!"
+      }
+     ],
+     "narration": "نادى نونو: تعالي! لكنّ مشمش ابتعدت."
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش وحيدة وحزينة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "sad",
+       "bubble": "rain"
+      }
+     ],
+     "lines": [
+      {
+       "kind": "narrate",
+       "text": "مشمش وحيدة."
+      }
+     ],
+     "narration": "جلست مشمش وحدَها حزينة.",
+     "music": "sad"
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو ودبدوب يغنيان ويلوّحان",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.38,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.62,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "صديقٌ جديد، أهلاً وسهلاً"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تقفز وتغني كلمتها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.62,
+       "y": 0.72,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "مرحباً! مرحباً!"
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "note": "مشمش تبتسم قليلاً وهي تسمع",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "shy"
+      },
+      {
+       "who": "nono",
+       "x": 0.74,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "كلمةٌ صغيرة تفتحُ القلب"
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "mishmish"
+     }
+    },
+    {
+     "seconds": 4,
+     "note": "دبدوب يغني اللازمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "لمعة تطير إلى مشمش وتقول مرحباً",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "surprised"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.62,
+       "y": 0.62,
+       "from": 1.2
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "مرحباً!"
+      }
+     ],
+     "narration": "طارت لمعة إليها وقالت: مرحباً!",
+     "sfx": [
+      "sparkle"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تظهر وتسأل مشمش",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "mood": "sad"
+      },
+      {
+       "who": "mama",
+       "x": 0.66,
+       "y": 0.42,
+       "from": 1.2
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "ما بكِ يا مشمش؟"
+      },
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "لا أعرفُ ماذا أقول."
+      }
+     ],
+     "narration": "سألت ماما نجمة: ما بكِ؟ قالت: لا أعرفُ ماذا أقول.",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "y": 0.45,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، ماذا نقولُ لصديقٍ جديد؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "يا أصدقائي الصغار، ماذا نقولُ لصديقٍ جديد؟",
+     "camera": {
+      "zoom": [
+       1.0,
+       1.15
+      ]
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تفكر ثم تخطر لها الكلمة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "thinking",
+       "action": "think"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "كلمةٌ واحدة... مرحباً!"
+      }
+     ],
+     "narration": "فكّرت مشمش... كلمةٌ واحدة تكفي: مرحباً!",
+     "sfx": [
+      "idea"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تأخذ نفساً وتمشي نحو أصدقائها",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "shy",
+       "from": 0.15
+      },
+      {
+       "who": "nono",
+       "x": 0.7
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.86
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "هيّا يا مشمش!"
+      }
+     ],
+     "narration": "أخذت نفساً عميقاً، ومشت نحو أصدقائها."
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تقول مرحباً بصوت صغير",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "shy",
+       "action": "wave"
+      },
+      {
+       "who": "nono",
+       "x": 0.62,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "مرحباً! أنا مشمش."
+      }
+     ],
+     "narration": "وقالت بصوتٍ صغير: مرحباً! أنا مشمش."
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "نونو ودبدوب يرحبان بفرح",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "mood": "surprised"
+      },
+      {
+       "who": "nono",
+       "x": 0.52,
+       "action": "cheer"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.74,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "مرحباً يا مشمش! العبي معنا!"
+      }
+     ],
+     "narration": "فرحَ نونو وقال: مرحباً يا مشمش! العبي معنا!"
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يرمي الكرة ومشمش تلتقطها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.34
+      },
+      {
+       "who": "mishmish",
+       "x": 0.66,
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أمسكتُها!"
+      }
+     ],
+     "narration": "رمى دبدوب الكرة، فالتقطتها مشمش!",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.5,
+       "y": 0.88,
+       "bounce": true
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "الجميع يضحكون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "هذا ممتع!"
+      }
+     ],
+     "narration": "وضحكَ الجميع، ونسيت مشمش خوفَها."
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش فخورة بصديقيها الجديدين",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "proud",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "صارَ لي أصدقاء!"
+      }
+     ],
+     "narration": "صارَ لمشمش صديقانِ جديدان!",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "mishmish"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تهتف",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.66,
+       "action": "cheer"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.72,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "مرحباً يا أصدقاء!"
+      }
+     ],
+     "narration": "وصاحت لمعة: مرحباً يا أصدقاء!"
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الأغنية: نونو يبدأ ومشمش تشاركه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.36
+      },
+      {
+       "who": "mishmish",
+       "x": 0.64
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صديقٌ جديد، أهلاً وسهلاً"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "دبدوب يلوّح ومشمش تغني اللازمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36
+      },
+      {
+       "who": "mishmish",
+       "x": 0.64
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "لوّحْ بيدك، قلْ مرحباً"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تغني والجميع يصفق",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3
+      },
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.7
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "مرحباً! مرحباً!"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "صفّقْ صفّقْ، هيّا معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "ارفع يديك عالياً",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "ارفعْ يديكَ عالياً عالياً"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "الدوران معاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "لُفّ لُفّ، ودُرْ معنا"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة الأخيرة والقصاصات الملونة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.58
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "مرحباً مرحباً، هيّا نلعبُ معاً"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "action": "hug",
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "action": "hug"
+      },
+      {
+       "who": "mama",
+       "x": 0.5,
+       "y": 0.4
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "الصداقةُ تبدأُ بكلمةٍ لطيفة."
+      }
+     ],
+     "narration": "قالت ماما نجمة: الصداقةُ تبدأُ بكلمةٍ لطيفة.",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش تلوّح للكاميرا عند باب الروضة، كما في البداية",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "action": "wave",
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "غداً أقولُ: مرحباً!"
+      }
+     ],
+     "narration": "ولوّحت مشمش: إلى اللقاء! وغداً أقولُ: مرحباً!"
+    }
+   ]
+  }
+ ]
+}

@@ -187,6 +187,9 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
 
 
 def _check_shot(r: Report, ep: dict, shot: dict, kind: str, where: str, pace) -> None:
+    misplaced = [k for k in ("shot", "focus", "zoom", "pan") if k in shot]
+    if misplaced:
+        r.warn("camera_keys", f"{'، '.join(misplaced)} خارج camera فلن يقرأها المخرج: ضعها داخل camera", where)
     for a in shot.get("actors", []):
         if a.get("who") not in bible.CHARACTERS:
             r.fail("actor", f"شخصية غير معروفة: {a.get('who')}", where)
