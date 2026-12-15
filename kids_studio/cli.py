@@ -9,6 +9,7 @@
   preview ep.json -o shots/          صورة لكل لقطة + لوحة مصغرات
   make ep.json -o out.mp4 [--voice]  فحص ← موسيقى ← صوت ← إخراج ← إصلاح العلو ← فحص الفيديو
   fetch-voice                        تنزيل صوت Piper العربي وRhubarb من GitHub
+  install-iris                       بناء IRIS من EA لفحص الصرع الضوئي (يُشغَّل مع qa وmake تلقائياً)
   qa video.mp4                       فحص فيديو جاهز
   fix-audio in.mp4 out.mp4           ضبط العلو على ‎-14 LUFS
 """
@@ -100,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--synth-music", action="store_true", help="موسيقى المحرك المولّدة بدل FluidSynth")
     p.add_argument("--keep-audio", help="مجلد يُحفظ فيه music.wav وvoice.wav")
     sub.add_parser("fetch-voice")
+    sub.add_parser("install-iris", help="بناء IRIS (EA) لفحص الصرع الضوئي")
     p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float, default=300); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
     a = ap.parse_args(argv)
@@ -192,6 +194,10 @@ def main(argv: list[str] | None = None) -> int:
         data = json.loads(Path(a.lines).read_text(encoding="utf-8"))
         lines = data.get("lines", data) if isinstance(data, dict) else data
         print("حُفظ", narration.import_lines(ep, a.voice or narration.bank()["narrator"], lines), "سطر")
+        return 0
+    if a.cmd == "install-iris":
+        from . import iris
+        iris.install()
         return 0
     if a.cmd == "fetch-voice":
         voice.fetch()

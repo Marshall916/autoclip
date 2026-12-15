@@ -1,0 +1,5 @@
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(FFMPEG_PC REQUIRED libavformat libavcodec libswscale libavutil)
+set(FFMPEG_LIBRARIES ${FFMPEG_PC_LINK_LIBRARIES})
+set(FFMPEG_INCLUDE_DIRS ${FFMPEG_PC_INCLUDE_DIRS})
+set(FFMPEG_FOUND TRUE)

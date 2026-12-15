@@ -372,3 +372,40 @@ def test_qa_flags_long_narration(ep):
     bad = copy.deepcopy(ep)
     bad["segments"][0]["shots"][0]["narration"] = "كلام طويل جداً " * 12
     assert "narration_long" in {f.code for f in script_qa.check(bad).findings if f.level == "fail"}
+
+
+# ---------- الجولة الثالثة: خطوط الحبر والنوابض وضبابية الحركة والمؤثرات وIRIS
+def test_vendor_libraries_load_in_page():
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    eng = Path(make.__file__).parent / "vendor"
+    for lib in ("perfect-freehand", "wobble", "zzfx"):
+        assert (eng / f"LICENSE-{lib}").is_file(), lib
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        r = pg.evaluate("""()=>({pf:typeof PF.getStroke, wb:typeof Wobble.Spring, zz:ZZFX.buildSamples(1,0,440,0,.01,.05).length,
+                         cs:ell2(0,0,10,10).cs[0].length, ink:typeof inkLoop, mb:typeof motionBlur})""")
+        b.close()
+    assert r == {"pf": "function", "wb": "function", "zz": 2655, "cs": 44, "ink": "function", "mb": "function"}
+
+
+def test_motion_sfx_follow_the_drawn_actions(ep):
+    from kids_studio.engine import make
+    story, _ = director.direct(ep)
+    a, b = make.motion_sfx(story), make.motion_sfx(story)
+    assert len(a) == len(b) > 50                     # نفس المؤثرات في كل إخراج
+    assert all(x[0] == y[0] and (x[1] == y[1]).all() for x, y in zip(a, b))
+    total = sum(s["duration"] for s in story["scenes"])
+    assert all(0 < t < total and -1 <= pan <= 1 for t, _, pan in a)
+    t0 = 0.0   # لا مؤثرات قفز في مشهد لا يقفز فيه أحد
+    for sc in story["scenes"]:
+        quiet = not any(x.get("action") in ("hop", "jump", "cheer", "clap", "spin") for x in sc.get("actors", [])) and not sc.get("effects")
+        if quiet:
+            assert not [t for t, _, _ in a if t0 + .01 < t < t0 + sc["duration"] - .01]
+        t0 += sc["duration"]
+
+
+def test_iris_absent_is_a_warning(tmp_path, monkeypatch):
+    from kids_studio import iris
+    monkeypatch.setattr(iris, "binary", lambda: None)
+    assert iris.analyse(tmp_path / "x.mp4") is None

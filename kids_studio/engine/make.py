@@ -32,6 +32,22 @@ def font_faces():
         css += "@font-face{font-family:'Baloo Bhaijaan 2';font-weight:400 800;src:url(data:font/ttf;base64," + base64.b64encode(f.read_bytes()).decode() + ")}"
     return css
 
+def _vendor_js() -> list[str]:
+    """مكتبات JS مفتوحة المصدر كما نُشرت على npm، مع غلاف صغير يجعلها متاحة كمتغيرات عامة في الصفحة."""
+    v = HERE / "vendor"
+    out = []
+    if (v / "perfect-freehand.cjs.js").is_file():   # MIT: خطوط خارجية بسماكة متغيرة
+        out.append("var PF=(function(){var exports={};" + (v / "perfect-freehand.cjs.js").read_text(encoding="utf-8")
+                   .replace("//# sourceMappingURL", "//") + "\nreturn exports})();")
+    if (v / "wobble.browser.js").is_file():          # MIT: نوابض فيزيائية للحركة الثانوية (يعرّف Wobble)
+        out.append((v / "wobble.browser.js").read_text(encoding="utf-8").replace("//# sourceMappingURL", "//"))
+    if (v / "ZzFX.js").is_file():                    # MIT: مؤثرات صوتية مولّدة (يعرّف ZZFX)
+        out.append((v / "ZzFX.js").read_text(encoding="utf-8").replace("export function", "function").replace("export const", "const")
+                   .replace("export class", "class"))
+    return out
+
+VENDOR_JS = _vendor_js()
+
 def open_page(p, mode="2d"):
     b = p.chromium.launch()
     pg = b.new_page()
@@ -39,6 +55,8 @@ def open_page(p, mode="2d"):
     noise = HERE / "vendor" / "simplex-noise.js"
     if noise.is_file():
         pg.add_script_tag(content=noise.read_text(encoding="utf-8"))
+    for js in VENDOR_JS:
+        pg.add_script_tag(content=js)
     pg.add_script_tag(content=ENGINE_JS)
     pg.evaluate("document.fonts.load('bold 80px \"Baloo Bhaijaan 2\"').then(()=>document.fonts.ready).then(()=>true)")
     if mode == "3d":
@@ -179,6 +197,37 @@ def mix_external(L, R, ext):
         L = L + vL * float(ext.get("voice_gain", 1.0)); R = R + vR * float(ext.get("voice_gain", 1.0))
     return L, R
 
+# ---------- مؤثرات الحركة: ZzFX (MIT) يولّد الأصوات، ومحرّك الرسم يحدّد لحظاتها بدقة الإطار ----------
+# المعاملات: volume, randomness, frequency, attack, sustain, release, shape, shapeCurve, slide, deltaSlide,
+#            pitchJump, pitchJumpTime, repeatTime, noise, modulation, bitCrush, delay, sustainVolume, decay, tremolo, filter
+# filter: موجب = تمرير عالٍ، سالب = تمرير منخفض. randomness=0 دائماً حتى يكون الصوت نفسه في كل إخراج.
+SFX = {
+    "jump":    ([.7, 0, 260, .01, .06, .16, 0, 1.6, 7, 0, 0, 0, 0, 0, 0, 0, 0, .8, .03, 0, 0], .16),
+    "hop":     ([.7, 0, 200, 0, .015, .07, 0, 2, -2, 0, 0, 0, 0, .1, 0, 0, 0, .6, .03, 0, -700], .11),  # هبوط القفزة الصغيرة: نقرة خفيفة
+    "land":    ([.9, 0, 130, 0, .02, .12, 0, 2, -3, 0, 0, 0, 0, .2, 0, 0, 0, .6, .04, 0, -400], .15),
+    "clap":    ([.6, 0, 1200, 0, .005, .05, 4, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, .5, .02, 0, -3500], .10),
+    "whoosh":  ([.5, 0, 300, .12, .08, .25, 4, 0, 2, 0, 0, 0, 0, 2.5, 0, 0, 0, .7, .1, 0, -2200], .07),
+    "twinkle": ([.4, 0, 1800, .005, .03, .25, 0, 1, 0, 0, 600, .06, 0, 0, 0, 0, .08, .5, .05], .045),
+    "pop":     ([.6, 0, 600, 0, .02, .08, 0, 1.5, 30, 0, 0, 0, 0, 0, 0, 0, 0, .7, .02], .10),
+    "party":   ([.6, 0, 520, .01, .1, .35, 0, 1.2, 0, 0, 260, .08, .08, 0, 0, 0, 0, .7, .05], .09),
+}
+
+def motion_sfx(story) -> list[tuple[float, np.ndarray, float]]:
+    """لحظات القفز والهبوط والتصفيق والدوران والتأثيرات كما ترسمها engine.js، مع أصواتها من ZzFX."""
+    if not any("ZZFX" in js for js in VENDOR_JS):
+        return []
+    with sync_playwright() as p:
+        b, pg = open_page(p, story.get("mode", "2d"))
+        events = pg.evaluate("s=>window.sfxEvents(s)", story)
+        samples = pg.evaluate("p=>window.sfxSamples(p)", {k: v[0] for k, v in SFX.items()})
+        b.close()
+    bank = {}
+    for k, sig in samples.items():
+        sig = np.asarray(sig, dtype=float)
+        sig *= SFX[k][1] / max(np.abs(sig).max(), 1e-9)
+        bank[k] = sig
+    return [(t, bank[k] * v, pan) for t, k, pan, v in events if k in bank]
+
 def soundtrack(story, path):
     total = sum(s["duration"] for s in story["scenes"]); N = int(total * SR) + 2 * SR
     main = (np.zeros(N), np.zeros(N)); mel = (np.zeros(N), np.zeros(N))
@@ -250,6 +299,8 @@ def soundtrack(story, path):
                 n = int(d*SR); ns = np.convolve(rng.standard_normal(n), np.ones(5)/5, "same")
                 put(main, start, ns * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / SR) * .05)
         start += d
+    for at, sig, pan in motion_sfx(story):
+        put(main, at, sig, pan)
     mL, mR = smear(*mel)
     L = (main[0] + mL)[:int(total * SR)]; R = (main[1] + mR)[:int(total * SR)]
     if ext:

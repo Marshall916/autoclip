@@ -267,8 +267,17 @@ const PAL={rabbit:{base:'#f7f4fd',shade:'#d6ccf0',inner:'#ffb9d0',line:'#74679d'
  bear:{base:'#be8654',shade:'#96633f',inner:'#f2d5b2',line:'#4f2f19'}};
 const OW=7,IW=4.2;
 let LS=1;   // جهة الضوء في إحداثيات الشخصية (+1 = من اليمين): الشمس في كل الخلفيات على اليمين، فيُقلب الظل مع اتجاه الوجه   // سماكة الحد الخارجي والخطوط الداخلية
-const ell2=(x,y,rx,ry,rot=0)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,rot,0,TAU);return p};
-const xf=(p,m)=>{const q=new Path2D();q.addPath(p,m);return q};
+// كل مسار يحمل أيضاً محيطه نقاطاً (cs) ليُرسم حدّه الخارجي بخط يدوي متغير السماكة (perfect-freehand)
+const mapC=(cs,m)=>cs&&cs.map(c=>c.map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]));
+const ell2=(x,y,rx,ry,rot=0)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,rot,0,TAU);const c=[],cr=Math.cos(rot),sr=Math.sin(rot);
+ for(let k=0;k<44;k++){const a=k/44*TAU,u=Math.cos(a)*rx,v=Math.sin(a)*ry;c.push([x+u*cr-v*sr,y+u*sr+v*cr])}p.cs=[c];return p};
+const xf=(p,m)=>{const q=new Path2D();q.addPath(p,m);q.cs=mapC(p.cs,m);return q};
+const join=(p,q,m)=>{if(m)p.addPath(q,m);else p.addPath(q);const c=m?mapC(q.cs,m):q.cs;if(c)(p.cs=p.cs||[]).push(...c);return p};
+const polyC=(pts)=>{const q=new Path2D();pts.forEach(([u,v],i)=>i?q.lineTo(u,v):q.moveTo(u,v));q.closePath();q.cs=[pts.map(p=>[p[0],p[1]])];return q};
+// عيّنات منحنيات بيزييه لمحيط الأشكال المرسومة بالمنحنيات
+const qbz=(a,c,b,n=10)=>{const o=[];for(let k=1;k<=n;k++){const u=k/n;o.push([(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]])}return o};
+const cbz=(a,c1,c2,b,n=12)=>{const o=[];for(let k=1;k<=n;k++){const u=k/n,v=1-u;o.push([v*v*v*a[0]+3*v*v*u*c1[0]+3*v*u*u*c2[0]+u*u*u*b[0],v*v*v*a[1]+3*v*v*u*c1[1]+3*v*u*u*c2[1]+u*u*u*b[1]])}return o};
+const arcC=(cx,cy,r,a0,a1,n=8)=>{const o=[];for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};
 // طرف منحنٍ ناعم (ذراع «معكرونة» بلا مفصل حاد)، عريض قليلاً عند الجذع ويستدق نحو الطرف
 function limbPath(S,E,dir,bend,w0,w1){const dx=E[0]-S[0],dy=E[1]-S[1],L=Math.hypot(dx,dy)||1;
  const n1=[-dy/L,dx/L],n=(n1[0]*dir[0]+n1[1]*dir[1])>=0?n1:[-n1[0],-n1[1]],bb=bend+Math.max(0,100-L)*.18;
@@ -280,19 +289,29 @@ function limbPath(S,E,dir,bend,w0,w1){const dx=E[0]-S[0],dy=E[1]-S[1],L=Math.hyp
  // طرف مستدير في النهاية والبداية
  path.arc(E[0],E[1],w1,Math.atan2(te[1],te[0])+Math.PI/2,Math.atan2(te[1],te[0])-Math.PI/2,true);
  for(let k=B.length-1;k>=0;k--)path.lineTo(B[k][0],B[k][1]);path.arc(S[0],S[1],w0,Math.atan2(ts[1],ts[0])-Math.PI/2,Math.atan2(ts[1],ts[0])+Math.PI/2,true);path.closePath();
+ const ae=Math.atan2(te[1],te[0]),as=Math.atan2(ts[1],ts[0]);
+ path.cs=[[...A,...arcC(E[0],E[1],w1,ae+Math.PI/2,ae-Math.PI/2),...B.slice().reverse(),...arcC(S[0],S[1],w0,as-Math.PI/2,as-Math.PI*1.5)]];
  return{path,end:te}}
 // اليد قفاز كرتوني بلا أصابع: كتلة مستديرة واحدة وإبهام صغير، والوضعية تتغير بالشكل فقط
 function handPath(x,y,a,pose,sx,k=1){const p=new Path2D(),up=-sx,m=new DOMMatrix().translate(x,y).rotate(a*180/Math.PI).scale(k,k);
- const add=(q)=>p.addPath(q,m);
+ const add=(q)=>join(p,q,m);
  if(pose==='point'){add(ell2(15,0,25,16,up*.05));add(ell2(5,up*13,9,7,up*-.7))}            // قفاز ممدود نحو الهدف
  else if(pose==='fist'||pose==='grip'){add(ell2(9,0,19,18));add(ell2(7,up*12,8.5,7,up*-.5))}   // قبضة مستديرة والإبهام مطويّ
  else if(pose==='open'){add(ell2(15,0,24,21));add(ell2(6,up*20,11,8,up*-1.1))}               // مفتوحة: الإبهام بارز
  else{add(ell2(12,0,21,19));add(ell2(6,up*15,9,7.5,up*-.75))}                                // مسترخية
  return{path:p,lines:[]}}
+// حدّ خارجي بخط حبر يدوي (perfect-freehand، MIT): أرفع في الجهة المضاءة وأسمك في جهة الظل، كقلم الرسام
+function inkLoop(c){const n=c.length;if(n<3)return;let A=0;for(let i=0;i<n;i++){const a=c[i],b=c[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}
+ const o=A>0?1:-1,L0=LS*.55,L1=-.84,pts=[];
+ for(let i=0;i<=n+2;i++){const a=c[(i-1+n)%n],b=c[(i+1)%n],p=c[i%n];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;
+  const d=-((ty/l*o)*L0+(-tx/l*o)*L1);pts.push([p[0],p[1],clamp(.55+.45*d,.3,1)])}
+ const s=PF.getStroke(pts,{size:OW*2,thinning:.5,smoothing:.5,streamline:0,simulatePressure:false,last:true});
+ g.beginPath();s.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()}
 // رسم أجزاء الشخصية: صورة ظلية واحدة + تعبئة + ظل مسطح + خطوط داخلية + تفاصيل
 function drawParts(parts,line){
  g.lineJoin='round';g.lineCap='round';
- g.strokeStyle=line;g.lineWidth=OW*2;for(const q of parts)if(!q.noOutline)g.stroke(q.path);
+ g.strokeStyle=line;g.lineWidth=OW*2;g.fillStyle=line;
+ for(const q of parts)if(!q.noOutline){if(q.path.cs&&typeof PF!=='undefined')for(const c of q.path.cs)inkLoop(c);else g.stroke(q.path)}
  parts.forEach((q,i)=>{
   // خط داخلي حيث يقع هذا الجزء فوق ما قبله: يُرسم بعرض مضاعف قبل التعبئة فيبقى نصفه الخارجي فقط،
   // فلا تظهر الحواف الداخلية لأجزاء المسار نفسه (مثل الأصابع)
@@ -305,10 +324,20 @@ function drawParts(parts,line){
   if(q.shade){g.save();g.clip(q.path);g.fillStyle=q.shade;g.fill(q.path);g.fillStyle=q.fill;g.fill(xf(q.path,new DOMMatrix().translate(LS*q.off[0],-q.off[1])));
    if(q.hi)el(-LS*q.hi[0],q.hi[1],q.hi[2],q.hi[3],'rgba(255,255,255,.38)',-LS*(q.hi[4]||0));g.restore()}
   if(q.deco){g.save();if(q.m)g.transform(q.m.a,q.m.b,q.m.c,q.m.d,q.m.e,q.m.f);q.deco();g.restore()}})}
+// نوابض wobble (MIT): نعيد محاكاة نافذة قصيرة قبل اللحظة t بساعة مزيفة، فكل إطار حتمي ويُرسم مستقلاً
+function springAt(f,t,cfg,win=1.4,dt=1/60){
+ if(typeof Wobble==='undefined')return f(t);
+ const real=Date.now;let now=1e6;Date.now=()=>now;
+ try{const v0=f(t-win),sp=new Wobble.Spring({fromValue:v0,toValue:v0,initialVelocity:1e-9,...cfg});sp.start();
+  for(let k=1,n=Math.round(win/dt);k<=n;k++){now+=dt*1000;sp.updateConfig({toValue:f(t-win+k*dt)})}
+  const v=sp.currentValue;sp.stop();return v}finally{Date.now=real}}
 function character(c,st,t,seed){
  const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
  const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
- const lag=clamp((hs.dy-hs0.dy)/dt_/1400,-1,1),air=clamp(-hs.dy/140,0,1);
+ // حركة ثانوية بنابض: الأذنان والذيل والوشاح واليدان تتأخر عن الجسد ثم تتجاوزه وتهتز قليلاً بعد الهبوط أو التوقف
+ const bodyY=τ=>action==='walk'?-Math.abs(Math.sin(τ*TAU*1.7+seed))*18:hopState(action,{...st,bt:st.bt!=null?st.bt-(t-τ):undefined},τ,seed).dy;
+ const y0=bodyY(t),lag=clamp((y0-springAt(bodyY,t,{stiffness:140,damping:7}))/55,-1.4,1.4),air=clamp(-hs.dy/140,0,1);
+ const lagX=st.xAt?clamp((st.xAt(t)-springAt(st.xAt,t,{stiffness:90,damping:9}))/70,-1.2,1.2)*(st.face||1):0;
  const ph2=t*TAU*1.7+seed,BTm=st.bt??t,bp=st.beat?TAU*BTm/st.beat:t*TAU*1.6;
  let dy=hs.dy,sq=hs.sq,tilt=0,sway=0,fc=st.face||1,spinX=1;
  if(!JUMPY.includes(action)){sq=1+Math.sin(t*2.6+seed)*.022;sway=Math.sin(t*.9+seed)*5}
@@ -330,7 +359,7 @@ function character(c,st,t,seed){
  g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);
  const parts=[],add=(id,path,o={})=>parts.push({id,path,fill:o.fill||base,shade:o.shade===false?null:(o.shadeCol||shade),off:o.off||[7,8],...o});
  // ---- الذيل
- if(c.kind==='cat'){const tx=168+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-200-LEG+lag*70;
+ if(c.kind==='cat'){const tx=168+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30-lagX*45,ty=-200-LEG+lag*70;
   const tl=limbPath([62,-70-LEG],[tx,ty],[1,-.4],40,17,13);add('tail',tl.path,{off:[6,6],deco:()=>{g.save();g.clip(tl.path);g.strokeStyle=shade;g.lineWidth=9;for(const k of [.5,.72]){const qx=62+(tx-62)*k+18*Math.sin(k*Math.PI),qy=-70-LEG+(ty+70+LEG)*k;g.beginPath();g.arc(qx,qy,15,0,Math.PI);g.stroke()}g.restore()}});
   add('tailtip',ell2(tx,ty,14,14),{fill:'#fff4e2',shade:false,under:['tail']})}
  else if(c.kind==='rabbit')add('tail',ell2(-88,-58-LEG,25,23),{fill:'#ffffff',off:[5,5]});
@@ -344,6 +373,7 @@ function character(c,st,t,seed){
   add('foot'+k,xf(ell2(0,0,c.kind==='rabbit'?54:44,22),fm),{off:[6,7],hi:null,deco:c.kind==='rabbit'?null:()=>{g.save();g.transform(fm.a,fm.b,fm.c,fm.d,fm.e,fm.f);g.strokeStyle=line;g.globalAlpha=.6;g.lineWidth=3.5;for(const k2 of [14,26]){g.beginPath();g.moveTo(k2,-4);g.lineTo(k2+2,10);g.stroke()}g.restore()}})});
  // ---- الجذع (كمثرى) والبطن والوشاح
  const tor=new Path2D();tor.moveTo(0,-196);tor.bezierCurveTo(58,-196,84,-156,92,-104);tor.bezierCurveTo(101,-46,72,-4,0,-4);tor.bezierCurveTo(-72,-4,-101,-46,-92,-104);tor.bezierCurveTo(-84,-156,-58,-196,0,-196);tor.closePath();
+ tor.cs=[[[0,-196],...cbz([0,-196],[58,-196],[84,-156],[92,-104]),...cbz([92,-104],[101,-46],[72,-4],[0,-4]),...cbz([0,-4],[-72,-4],[-101,-46],[-92,-104]),...cbz([-92,-104],[-84,-156],[-58,-196],[0,-196]).slice(0,-1)]];
  const torso=xf(tor,new DOMMatrix().translate(0,-LEG));
  add('torso',torso,{off:[24,20],hi:[-40,-150-LEG,20,32,.35],deco:()=>{
   g.save();g.clip(torso);const bc=c.kind==='rabbit'?'#ffffff':inner,bw=c.kind==='bear'?64:57;el(0,-78-LEG,bw,66,bc);
@@ -351,7 +381,7 @@ function character(c,st,t,seed){
   g.restore();
   if(c.acc==='belly')el(0,-70-LEG,6,6,'rgba(80,45,25,.55)');
   if(c.scarf){const sy=-198-LEG;g.fillStyle=c.scarf;g.strokeStyle='rgba(30,10,40,.35)';g.lineWidth=4;g.beginPath();g.roundRect(-76,sy,152,36,18);g.fill();g.stroke();
-   g.beginPath();g.roundRect(24,sy+14,32,80+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke();
+   g.beginPath();g.roundRect(24,sy+14,32,80+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22+Math.abs(lagX)*10,14);g.fill();g.stroke();
    g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.roundRect(-60,sy+6,100,8,4);g.fill()}}});
  // ---- الذراعان: الكتف يرتفع مع اليد، واليد تتأخر قليلاً عن حركة الجسد
  const front=['think','wipe','cheeks','clap'].includes(gest);
@@ -366,14 +396,14 @@ function character(c,st,t,seed){
  const hr=Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04-lag*.06;
  const Mh=new DOMMatrix().translate(0,-292-LEG).rotate(hr*180/Math.PI).translate(0,nod*120);
  for(const sx of [-1,1]){
-  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a_=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);
+  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a_=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45-lagX*.3);
    const me=Mh.translate(sx*55,-90).rotate(a_*180/Math.PI);add('ear'+sx,xf(ell2(0,-100,36,124),me),{off:[6,8],m:me,deco:()=>el(0,-96,17,90,inner)})}
-  else if(c.kind==='cat'){const q=new Path2D();q.moveTo(sx*120,-20);q.quadraticCurveTo(sx*128,-150,sx*112,-170);q.quadraticCurveTo(sx*80,-150,sx*28,-112);q.closePath();
+  else if(c.kind==='cat'){const q=new Path2D();q.moveTo(sx*120,-20);q.quadraticCurveTo(sx*128,-150,sx*112,-170);q.quadraticCurveTo(sx*80,-150,sx*28,-112);q.closePath();q.cs=[[[sx*120,-20],...qbz([sx*120,-20],[sx*128,-150],[sx*112,-170]),...qbz([sx*112,-170],[sx*80,-150],[sx*28,-112])]];
    add('ear'+sx,xf(q,Mh),{off:[5,6],m:Mh,deco:()=>{g.beginPath();g.moveTo(sx*104,-58);g.quadraticCurveTo(sx*108,-130,sx*100,-142);g.quadraticCurveTo(sx*80,-128,sx*58,-104);g.closePath();g.fillStyle=inner;g.fill()}})}
   else add('ear'+sx,xf(ell2(sx*98,-92,46,46),Mh),{off:[6,6],m:Mh,deco:()=>el(sx*98,-90,24,24,inner)})}
  // صورة ظلية مميزة: الأرنب بخدّين ممتلئين، القطة بخصلتي فرو على الجانبين، الدب رأس أعرض وأكثر استدارة
- const headP=(()=>{if(c.kind==='rabbit'){const p=ell2(0,-8,130,120);p.addPath(ell2(-90,46,54,46));p.addPath(ell2(90,46,54,46));return p}
-  if(c.kind==='cat'){const p=ell2(0,-4,138,118);for(const sx of [-1,1]){let pts=[[118,-6],[166,20],[134,36],[162,62],[116,78],[92,60]];if(sx<0)pts=pts.reverse();const q=new Path2D();pts.forEach(([u,v],i)=>i?q.lineTo(sx*u,v):q.moveTo(sx*u,v));q.closePath();p.addPath(q)}return p}
+ const headP=(()=>{if(c.kind==='rabbit'){const p=ell2(0,-8,130,120);join(p,ell2(-90,46,54,46));join(p,ell2(90,46,54,46));return p}
+  if(c.kind==='cat'){const p=ell2(0,-4,138,118);for(const sx of [-1,1]){let pts=[[118,-6],[166,20],[134,36],[162,62],[116,78],[92,60]];if(sx<0)pts=pts.reverse();join(p,polyC(pts.map(([u,v])=>[sx*u,v])))}return p}
   return ell2(0,2,146,126)})();
  add('head',xf(headP,Mh),{off:[22,18],m:Mh,hi:null,deco:()=>{
   g.save();g.clip(headP);el(LS*58,-62,40,22,'rgba(255,255,255,.4)',LS*.5);
@@ -626,6 +656,14 @@ function blurred(fn,amount,keepAlpha){
  const k=Math.max(2,Math.round(amount)),sw=Math.round(W/k),sh=Math.round(H/k);
  BL.small.width=sw;BL.small.height=sh;const sx=BL.small.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(BL.full,0,0,sw,sh);
  main.save();main.setTransform(1,0,0,1,0,0);main.imageSmoothingQuality='high';main.drawImage(BL.small,0,0,W,H);main.restore()}
+function motionBlur(draw,t,N,shutter){
+ const main=g,T=main.getTransform(),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+ if(!BL.mbA){BL.mbA=mk();BL.mbB=mk()}
+ const A=BL.mbA.getContext('2d'),B=BL.mbB.getContext('2d');A.setTransform(1,0,0,1,0,0);A.globalAlpha=1;A.clearRect(0,0,W,H);
+ for(let k=N-1;k>=0;k--){B.setTransform(1,0,0,1,0,0);B.clearRect(0,0,W,H);B.setTransform(T);g=B;
+  try{draw(t-shutter*k/(N-1))}finally{g=main}
+  A.globalAlpha=1/(N-k);A.drawImage(BL.mbB,0,0)}
+ main.save();main.setTransform(1,0,0,1,0,0);main.drawImage(BL.mbA,0,0);main.restore()}
 // ---------- اللمسة النهائية: ملمس ورق رسم (simplex-noise، MIT) وتظليل خفيف للأطراف
 let PAPER=null;
 function paper(){
@@ -665,8 +703,14 @@ function drawFrame(story,si,t){
   if(look==null){const sp=sc.lipsync&&Object.keys(sc.lipsync).find(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X');const tgt=sp&&acts.find(q=>q.a.who===sp);
    if(walking)look=fc*.75;else if(tgt)look=clamp((tgt.px-px)/450,-1,1)*.9;else{let best=null,bd=1e9;acts.forEach((q,j)=>{if(j!==i&&Math.abs(q.px-px)<bd){bd=Math.abs(q.px-px);best=q}});look=best?clamp((best.px-px)/450,-1,1)*.85:0}}
   const hold=(sc.props||[]).some(q=>q.held_by===a.who);
-  const st={x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
-  character(c,st,t,i*1.7);o.hand=st.hand;
+  const xAt=from!==a.x?(τ=>(from+(a.x-from)*ease(τ/(sc.duration*.55)))*W):null;
+  const st={xAt,x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
+  // ضبابية الحركة: إن تحركت الشخصية بسرعة نرسمها عدة مرات داخل زمن الغالق (نصف إطار) ونمزجها
+  const bY=τ=>JUMPY.includes(st.action)?hopState(st.action,{...st,bt:(sc.t0||0)+τ},τ,i*1.7).dy:0,f1=1/30;
+  const disp=Math.abs(bY(t)-bY(t-f1))+(xAt?Math.abs(xAt(t)-xAt(t-f1)):0)+(st.action==='spin'?28:0);
+  if(disp>7&&c.kind!=='star'){const sp=st.action==='spin',N=disp>20&&!sp?5:3;motionBlur(tt=>{const s2={...st,bt:(sc.t0||0)+tt,x:xAt?xAt(tt):px};character(c,s2,tt,i*1.7);st.hand=s2.hand},t,N,f1*(sp?.3:.5))}
+  else character(c,st,t,i*1.7);
+  o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
  drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي
  if(!sc.nofg){if(dof)blurred(()=>foreground(sc.background,t),dof*1.6,true);else foreground(sc.background,t)}
@@ -677,4 +721,22 @@ function drawFrame(story,si,t){
  caption(sc,t);
  const fade=Math.min(t/.35,(sc.duration-t)/.35,1);if(fade<1){g.fillStyle='rgba(20,10,45,'+(1-clamp(fade))+')';g.fillRect(0,0,W,H)}
 }
+// ---------- مواضع المؤثرات الصوتية (تُولَّد أصواتها بـZzFX في make.py): نفس توقيت الحركة المرسومة بالضبط
+window.sfxEvents=(story)=>{const EV=[];let T0=0;
+ story.scenes.forEach((sc,si)=>{const d=sc.duration,dance=!!sc.beat,v=dance?.55:1,dt=1/120;
+  (sc.actors||[]).forEach((a,i)=>{const act=a.action||'idle',ev=[],mv=a.from!=null&&a.from!==a.x?d*.55:0,pan=clamp(((a.x??.5)-.5)*1.4,-.8,.8),st=τ=>({beat:sc.beat,bt:(sc.t0||0)+τ});
+   if(JUMPY.includes(act)){let p=hopState(act,st(0),0,i*1.7).dy;for(let τ=dt;τ<d-.3;τ+=dt){const y=hopState(act,st(τ),τ,i*1.7).dy;
+     if(p>=0&&y<0&&act!=='hop')ev.push([T0+τ,'jump',pan,v]);if(p<0&&y>=0)ev.push([T0+τ,act==='hop'?'hop':'land',pan,act==='hop'?v*.6:v]);p=y}}
+   if(act==='clap'){const k=τ=>Math.abs(Math.cos(sc.beat?TAU*((sc.t0||0)+τ)/sc.beat/2:τ*TAU*1.4));
+    for(let τ=.4;τ<d-.3;τ+=dt)if(k(τ)<k(τ-dt)&&k(τ)<=k(τ+dt)&&k(τ)<.2)ev.push([T0+τ,'clap',pan,v])}
+   if(act==='spin'){const per=sc.beat?sc.beat*4:1.6;for(let τ=.3;τ<d-.3;τ+=dt){const u=(((sc.t0||0)+τ)/per)%1,u0=(((sc.t0||0)+τ-dt)/per)%1;if(u<u0)ev.push([T0+τ,'whoosh',pan,v])}}
+   for(const e of ev)if(e[0]-T0>=mv)EV.push(e)});
+  for(const f of sc.effects||[]){if(f==='sparkles')for(let τ=.4;τ<d-.5;τ+=1.3)EV.push([T0+τ,'twinkle',Math.sin(τ*3)*.5,.8]);
+   if(f==='hearts')EV.push([T0+.4,'pop',0,.9]);if(f==='confetti')EV.push([T0+.25,'party',0,1])}
+  T0+=d});
+ EV.sort((p,q)=>p[0]-q[0]);
+ // الحركة المتزامنة (رقص جماعي) تُسمع صوتاً واحداً لا عدة أصوات متراكبة
+ const out=[];for(const e of EV){const o=out.findLast?out.findLast(q=>q[1]===e[1]):null;if(o&&e[0]-o[0]<.1){o[2]=(o[2]+e[2])/2;o[3]=Math.min(1.2,o[3]+.1)}else out.push(e.slice())}
+ return out};
+window.sfxSamples=(params)=>{const o={};for(const k in params)o[k]=Array.from(ZZFX.buildSamples(...params[k]));return o};
 window.frame=(story,si,t)=>{drawFrame(story,si,t);return cv.toDataURL('image/jpeg',.93).split(',')[1]};

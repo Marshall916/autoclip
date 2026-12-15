@@ -137,7 +137,8 @@ def fix_loudness(src: str | Path, dst: str | Path) -> dict:
     return out
 
 
-def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5") -> Report:
+def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5",
+          photosensitivity: bool = True) -> Report:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg غير مثبت")
     r = Report()
@@ -169,6 +170,19 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
     r.metrics["max_flashes_per_sec"] = fl
     if fl > T.MAX_FLASHES_PER_SEC:
         r.fail("flash", f"{fl} ومضات في ثانية واحدة (الحد {T.MAX_FLASHES_PER_SEC})")
+
+    # الفحص الاحترافي للصرع الضوئي (IRIS من EA): سطوع، أحمر مشبع، أنماط متكررة
+    if photosensitivity:
+        from . import iris
+        ir = iris.analyse(path)
+        if ir is None:
+            r.warn("iris", "IRIS غير مبني: شغّل `kids_studio install-iris` لفحص الصرع الضوئي الاحترافي")
+        else:
+            r.metrics["iris"] = ir.summary
+            if not ir.ok:
+                r.fail("iris", "IRIS: خطر صرع ضوئي — " + "، ".join(ir.problems or [str(ir.summary.get("overall"))]))
+            elif ir.summary.get("warnings"):
+                r.warn("iris", f"IRIS: {ir.summary['warnings']} إطاراً قريباً من حد الومضات")
 
     if not has_audio(path):
         r.fail("audio", "الفيديو بلا صوت")
