@@ -8,3 +8,9 @@
 
 ## Roadmap
 产品长期规划见 `ROADMAP.md`（账号 / 埋点 / 商业化分阶段）。当前阶段与现状见 `HANDOFF.md`。
+
+## Kids Studio（儿童动画工具）
+- 视频默认做成 YouTube Shorts（竖屏 1080×1920，≤3 分钟），见 `kids_studio/README.md`。
+- 每次做完一个 Shorts，交付视频后必须同时给出**阿拉伯语**的 YouTube 标题和简介（描述），并存到
+  `kids_studio/episodes/<id>.youtube.md`。标题 ≤100 字符、关键词靠前、带一个 emoji；简介包含：故事钩子、孩子学到什么、给家长的一句互动建议、适合年龄、末尾 3–7 个阿拉伯语话题标签和 `#Shorts`。
+- 提醒用户在上传时把视频设置为「面向儿童」（Made for Kids）。
