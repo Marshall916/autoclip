@@ -31,15 +31,18 @@ function background(bg,t){
 }
 
 const EYE=1.28; // أعين أكبر (مخطط الطفولة)
-function face(mood,t,talk,seed,look=0,nose=null,vis=null){
+function face(mood,t,talk,seed,look=0,nose=null,vis=null,opt={}){
  const blink=mood==='sleepy'?.1:mood==='proud'?.55:(((t+seed)%3.4)<.13?.1:1),laugh=mood==='laugh',shy=mood==='shy',think=mood==='thinking',cry=mood==='crying';
  g.save();g.translate(look*22,0);g.scale(1-Math.abs(look)*.1,1);
  const BR={happy:[-54,0],sad:[-48,.55],surprised:[-68,0],worried:[-52,.5],shy:[-50,.15],sleepy:[-46,0],laugh:[-60,-.1],angry:[-40,-.75],proud:[-62,-.15],thinking:[-58,.25],crying:[-46,.7]},[by,tilt]=BR[mood]||BR.happy;
  g.lineCap='round';
  for(const sx of [-1,1]){const ex=sx*50,ey=-14,R=(mood==='surprised'?34:29)*EYE;
   if(laugh){g.strokeStyle='#2a1b3d';g.lineWidth=10;g.beginPath();g.arc(ex,ey+10,27,Math.PI*1.12,Math.PI*1.88);g.stroke()}
-  else{el(ex,ey,R,R*1.12*blink,'#fff');const px=ex+3+look*9+(think?8:0),py=ey+3+(shy?9:0)-(think?10:0)+(mood==='angry'?4:0);el(px,py,R*.66,R*.78*blink,'#2a1b3d');
-   if(blink===1){el(px-10,py-14,11,11,'#fff');el(px+10,py+10,5,5,'#fff')}}
+  else{el(ex,ey,R,R*1.12*blink,'#fff');const px=ex+3+look*9+(think?8:0),py=ey+3+(shy?9:0)-(think?10:0)+(mood==='angry'?4:0);el(px,py,R*.68,R*.8*blink,blink===1?rad(px,py,R*.68,'#6b4a96','#1c1030'):'#2a1b3d');
+   if(blink>.5&&blink<1){el(px-9,py-6*blink,9,9*blink,'#fff');g.strokeStyle='#2a1b3d';g.lineWidth=6;g.beginPath();g.moveTo(ex-R,ey-R*1.12*blink+R*.3);g.quadraticCurveTo(ex,ey-R*1.25*blink,ex+R,ey-R*1.12*blink+R*.3);g.stroke()}
+   if(blink===1){el(px,py+2,R*.36,R*.42,'#140a24');el(px-11,py-14,12,12,'#fff');el(px+11,py+11,5.5,5.5,'#fff');
+    g.strokeStyle='#2a1b3d';g.lineWidth=5;g.beginPath();g.ellipse(ex,ey,R,R*1.12,0,Math.PI*1.12,Math.PI*1.88);g.stroke();
+    if(opt.lashes){g.lineWidth=5;for(const k of [0,1,2]){const a=-Math.PI/2+sx*(.55+k*.28),bx=ex+Math.cos(a)*R,by=ey+Math.sin(a)*R*1.12;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(a)*14,by+Math.sin(a)*14);g.stroke()}}}}
   const bb=Math.sin(t*2.2+seed)*1.5,ix=ex-sx*22,iy=ey+by-tilt*18+bb,ox=ex+sx*22,oy=ey+by+tilt*14+bb;
   g.strokeStyle='#4a2f45';g.lineWidth=7;g.beginPath();g.moveTo(ix,iy);g.quadraticCurveTo((ix+ox)/2,Math.min(iy,oy)-7,ox,oy);g.stroke()}
  const bl=shy||mood==='angry'?'rgba(255,70,120,.72)':'rgba(255,90,130,.45)';el(-86,36,shy?28:22,shy?16:13,bl);el(86,36,shy?28:22,shy?16:13,bl);
@@ -72,47 +75,121 @@ function mouthShape(v){
 }
 const LOOK={rabbit:['#ffffff','#d9d2ee','#ffa8c5'],cat:['#ffc36b','#ee8a2f','#ffd9b0'],bear:['#c98d5c','#8f5a35','#f2d2ae']};
 function star(x,y,R,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
-// ارتفاع القفزة في لحظة ما (نفس معادلة character) لحساب السرعة والحركة الثانوية
-function hopDy(action,st,t,seed){const BT=st.bt??t,ph=st.beat?Math.PI*BT/st.beat:t*TAU*1.5+seed;
- if(action==='hop'||action==='jump'){const h=Math.abs(Math.sin(ph*(action==='jump'?(st.beat?.5:.65):1)));return -h*(action==='jump'?150:75)}return 0}
+// ---------- الشخصيات (الإصدار 2): خطوط ملونة، تظليل، أيدٍ وأقدام، أذرع مطاطية بإيماءات، قفز بتحضير وارتداد
+const OUT={rabbit:'#8c80b6',cat:'#b4561b',bear:'#5a371e',star:'#d99400'};
+const ARM={rabbit:'#f3f0fb',cat:'#f7aa4e',bear:'#b07848'};
+const easeOutBack=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const JUMPY=['hop','jump','cheer'];
+// القفز بمبادئ التحريك: تحضير (انضغاط) ← طيران (تمدد) ← هبوط (انضغاط). على النبض: ملامسة الأرض مع كل نبضة
+function hopState(action,st,t,seed){
+ if(!JUMPY.includes(action))return{dy:0,sq:1};
+ const BT=st.bt??t,period=st.beat?(action==='hop'?st.beat:st.beat*2):(action==='hop'?.62:1.1);
+ const u=((((BT+(st.beat?0:seed*.37))/period)%1)+1)%1,top=action==='hop'?70:140;
+ if(u<.14){const k=Math.sin(u/.14*Math.PI);return{dy:k*10,sq:1-.13*k}}
+ if(u<.86){const a=(u-.14)/.72,h=4*a*(1-a);return{dy:-h*top,sq:1+.11*(1-h)}}
+ const k=Math.sin((u-.86)/.14*Math.PI);return{dy:k*9,sq:1-.15*k}}
+function hopDy(action,st,t,seed){return hopState(action,st,t,seed).dy}
+// إيماءة تلقائية من المزاج حين لا توجد حركة
+const MOOD_GEST={thinking:'think',shy:'shy',angry:'fists',proud:'akimbo',crying:'wipe',surprised:'cheeks'};
+function handTarget(gs,sx,o){
+ const {t,bp,beat,walk,ph2,air}=o,rest=[112+(walk?Math.sin(ph2+(sx>0?0:Math.PI))*30:0),-62-(walk?Math.cos(ph2+(sx>0?0:Math.PI))*8:0)];
+ switch(gs){
+  case 'wave':return sx>0?[150+Math.sin(beat?bp:t*11)*28,-292]:rest;
+  case 'hold':return sx>0?[150,-150]:rest;
+  case 'point':return sx>0?[198,-192]:rest;
+  case 'point_self':return sx>0?[16,-138]:rest;
+  case 'clap':{const k=Math.abs(Math.cos(beat?bp/2:t*TAU*1.4));return[16+72*k,-182]}
+  case 'arms_up':return[118+Math.sin(bp+(sx>0?0:Math.PI))*18,-398];
+  case 'cheer':return[132,-320-air*50];
+  case 'jump':return[132,-200-air*150];
+  case 'hop':return[120,-92-air*90];
+  case 'hug':return[196,-205];
+  case 'spin':return[178,-215];
+  case 'think':return sx>0?[50,-206]:[36,-112];
+  case 'shy':return[22+Math.sin(t*4+sx)*6,-98];
+  case 'fists':return[108,-56];
+  case 'akimbo':return[80,-72];
+  case 'wipe':return sx>0?[60,-292+Math.sin(t*5)*12]:rest;
+  case 'cheeks':return[120,-252];
+  default:return rest}}
 function character(c,st,t,seed){
- const {x,y,mood,action,talk}=st,s=c.scale||1,fc=st.face||1,lk=(st.look||0)*fc;let dy=0,sq=1,tilt=0;
- // سرعة عمودية تقريبية (بكسل/ث): سالبة عند الصعود. الأذنان والذيل يتأخران عن الجسم (follow-through)
- const dt_=.07,st0={...st,bt:st.bt!=null?st.bt-dt_:undefined},vy=(hopDy(action,st,t,seed)-hopDy(action,st0,t-dt_,seed))/dt_,lag=clamp(vy/1400,-1,1);
- // الرقص على الإيقاع: قفزة لكل نبضة (hop) أو كل نبضتين (jump) على شبكة زمنية مطلقة
- const BT=st.bt??t,ph=st.beat?Math.PI*BT/st.beat:t*TAU*1.5+seed,ph2=t*TAU*1.7+seed,walk=action==='walk';
- if(action==='hop'||action==='jump'){const h=Math.abs(Math.sin(ph*(action==='jump'?(st.beat?.5:.65):1)));dy=-h*(action==='jump'?150:75);sq=.9+.14*h}
- else{sq=1+Math.sin(t*2.6+seed)*.018}
- if(walk){dy=-Math.abs(Math.sin(ph2))*20;tilt=.07+Math.sin(ph2)*.02}
- if(mood==='laugh')dy-=Math.abs(Math.sin(t*9+seed))*14;
- if(c.kind==='star'){ const fy=y-200+Math.sin(t*2+seed)*22+(action==='jump'?dy:0);
-  st.hand=[x+fc*150*s,fy+40*s];glow(x,fy,260*s,mood==='sad'?'rgba(190,200,255,.4)':'rgba(255,235,120,.75)');g.save();g.translate(x,fy);g.scale(s,s);g.rotate(Math.sin(t*1.7)*.09+(st.moving?fc*.18:0));
-  star(0,0,165,92);g.lineJoin='round';g.lineWidth=36;g.strokeStyle='#ffcf33';g.stroke();g.fillStyle=rad(0,0,165,'#fff8b8','#ffcf33');g.fill();g.scale(.8,.8);face(mood,t,talk,seed,(st.look||0)*.6,null,st.vis);g.restore();return}
- const [light,dark,inner]=LOOK[c.kind]||LOOK.rabbit;
- el(x,y+8,120*s*(1+dy/500),24*s,'rgba(0,0,0,.2)');
- g.save();g.translate(x,y+dy*s);g.scale(fc,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);
- const ball=(bx,by,rx,ry,rot=0)=>el(bx,by,rx,ry,rad(bx,by,Math.max(rx,ry),light,dark),rot);
- if(c.kind==='cat'){g.strokeStyle=dark;g.lineWidth=34;g.lineCap='round';g.beginPath();g.moveTo(70,-60);g.quadraticCurveTo(190,-60,160+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,-190+lag*70);g.stroke()}
- let f1=[-52,-14],f2=[52,-14];
- if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);f1=[-52+sw*34,-14-Math.max(0,cw)*24];f2=[52-sw*34,-14-Math.max(0,-cw)*24]}
- ball(f1[0],f1[1],52,28);ball(f2[0],f2[1],52,28);
- ball(0,-100,95,100);el(0,-85,60,68,c.kind==='rabbit'?'#fff':inner);
- const wave=action==='wave'?-2.1+Math.sin(st.beat?ph*2:t*11)*.4:action==='jump'?-2.3:st.hold?-.6:.45;
- st.hand=[x+fc*s*(78+90*Math.cos(wave)),y+dy*s+s*(-135+90*Math.sin(wave))];
- for(const sx of [-1,1]){let a=(sx>0?wave:(action==='jump'?-2.3:.45));if(walk&&a===.45)a=.45+Math.sin(ph2+(sx>0?0:Math.PI))*.55;g.save();g.translate(sx*78,-135);g.scale(sx,1);g.rotate(a);ball(38,0,52,26);g.restore()}
- if(c.scarf){g.fillStyle=c.scarf;g.beginPath();g.roundRect(-78,-188,156,36,18);g.fill();g.beginPath();g.roundRect(28,-175,34,82+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill()}
- g.translate(0,-292);g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(mood==='thinking'?.12*Math.sin(t*1.2):0)+lk*.04);
+ const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
+ const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
+ const lag=clamp((hs.dy-hs0.dy)/dt_/1400,-1,1),air=clamp(-hs.dy/140,0,1);
+ const ph2=t*TAU*1.7+seed,BTm=st.bt??t,bp=st.beat?TAU*BTm/st.beat:t*TAU*1.6;
+ let dy=hs.dy,sq=hs.sq,tilt=0,sway=0,fc=st.face||1,spinX=1;
+ if(!JUMPY.includes(action)){sq=1+Math.sin(t*2.6+seed)*.022;sway=Math.sin(t*.9+seed)*5}
+ if(walk){dy=-Math.abs(Math.sin(ph2))*18;sq=1-Math.abs(Math.cos(ph2))*.04;tilt=.06;sway=0}
+ const gest=action==='idle'?(MOOD_GEST[mood]||'idle'):action;
+ if(gest==='fists')dy-=Math.max(0,Math.sin(t*7+seed))*6;
+ if(mood==='laugh')dy-=Math.abs(Math.sin(t*9+seed))*12;
+ if(action==='spin'){const per=st.beat?st.beat*4:1.6,u=(((BTm/per)%1)+1)%1,cz=Math.cos(u*TAU);fc*=cz>=0?1:-1;spinX=Math.max(.22,Math.abs(cz))}
+ const speak=st.speaking?1:0,listen=st.listening&&!speak?1:0;
+ const go={t,bp,beat:st.beat,walk,ph2,air},enter=easeOutBack(clamp((t-.05)/.45));
+ const hands=[-1,1].map(sx=>{let g_=gest;if(sx>0&&st.hold&&!['wave','point','clap','arms_up','hug','spin','cheer'].includes(gest))g_='hold';
+  const r=handTarget('idle',sx,go),tg=handTarget(g_,sx,go);let hx=r[0]+(tg[0]-r[0])*enter,hy=r[1]+(tg[1]-r[1])*enter;
+  if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
+  return[hx,hy]});
+ if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy:JUMPY.includes(action)?hs.dy:0,sq,speak,listen});return}
+ const [light,dark,inner]=LOOK[c.kind]||LOOK.rabbit,ol=OUT[c.kind]||'#555',arm=ARM[c.kind]||light;
+ el(x+sway*s,y+8,120*s*(1+dy/500),24*s,'rgba(0,0,0,.2)');
+ g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);g.lineJoin='round';g.lineCap='round';
+ const blob=(bx,by,rx,ry,rot=0,fill)=>{g.beginPath();g.ellipse(bx,by,rx,ry,rot,0,TAU);g.fillStyle=fill||rad(bx,by,Math.max(rx,ry),light,dark);g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke()};
+ const shade=(bx,by,rx,ry)=>{g.save();g.beginPath();g.ellipse(bx,by,rx,ry,0,0,TAU);g.clip();el(bx+rx*.4,by+ry*.5,rx,ry*.8,'rgba(70,30,90,.12)');el(bx-rx*.38,by-ry*.48,rx*.3,ry*.17,'rgba(255,255,255,.5)',-.55);g.restore()};
+ const hose=(sx,h)=>{const S=[sx*66,-152],H_=[sx*h[0],h[1]],dx=H_[0]-S[0],dy_=H_[1]-S[1],L=Math.hypot(dx,dy_)||1,bend=(gest==='akimbo'?62:gest==='fists'?30:20)+Math.max(0,120-L)*.25;
+  const n1=[-dy_/L,dx/L],n=(n1[0]*sx+n1[1]*.35)>=0?n1:[-n1[0],-n1[1]];  // المرفق دائماً إلى الخارج والأسفل
+  const C=[(S[0]+H_[0])/2+n[0]*bend,(S[1]+H_[1])/2+n[1]*bend];
+  for(const [w,col] of [[48,ol],[34,arm]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(S[0],S[1]);g.quadraticCurveTo(C[0],C[1],H_[0],H_[1]);g.stroke()}
+  const fist=gest==='fists';blob(H_[0],H_[1],fist?24:28,fist?22:25,0,rad(H_[0],H_[1],28,light,dark));
+  if(!fist&&c.kind!=='rabbit'){el(H_[0]+sx*6,H_[1]+4,9,7,inner)}};
+ // الذيل خلف الجسم
+ if(c.kind==='cat'){const tx=165+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-195+lag*70;
+  for(const [w,col] of [[44,ol],[32,dark]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(70,-62);g.quadraticCurveTo(195,-62,tx,ty);g.stroke()}
+  el(tx,ty,18,18,'#fff2dc')}
+ else if(c.kind==='rabbit')blob(-84,-58,26,24,0,'#ffffff');
+ // القدمان
+ let f1=[-50,-14],f2=[50,-14];
+ if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);f1=[-50+sw*34,-14-Math.max(0,cw)*26];f2=[50-sw*34,-14-Math.max(0,-cw)*26]}
+ for(const f of [f1,f2]){blob(f[0]+(c.kind==='rabbit'?10:0),f[1],c.kind==='rabbit'?60:50,28);if(c.kind!=='rabbit')for(let k=-1;k<=1;k++)el(f[0]+k*15+8,f[1]-6,6,6,inner)}
+ // الجسم والبطن
+ blob(0,-100,95,100);shade(0,-100,95,100);el(0,-82,60,68,c.kind==='rabbit'?'#fff':inner);
+ if(c.acc==='belly')el(0,-70,6,6,'rgba(90,55,30,.5)');
+ if(c.scarf){g.fillStyle=c.scarf;g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;g.beginPath();g.roundRect(-80,-190,160,38,19);g.fill();g.stroke();
+  g.beginPath();g.roundRect(26,-176,34,84+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke()}
+ const low=hands.map(h=>h[1]>-232);
+ [-1,1].forEach((sx,k)=>{if(low[k])hose(sx,hands[k])});
+ // الرأس
+ g.save();g.translate(0,-292);
+ const nod=speak*Math.sin(t*6.5+seed)*.035+listen*Math.max(0,Math.sin(t*2.4+seed))*.05;
+ g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04);
+ g.translate(0,nod*120);
  for(const sx of [-1,1]){
-  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);g.save();g.translate(sx*55,-90);g.rotate(a);ball(0,-100,38,125);el(0,-100,18,92,inner);g.restore()}
-  else if(c.kind==='cat'){g.beginPath();g.moveTo(sx*125,-30);g.lineTo(sx*115,-165);g.lineTo(sx*30,-110);g.fillStyle=dark;g.fill();g.beginPath();g.moveTo(sx*106,-60);g.lineTo(sx*102,-132);g.lineTo(sx*55,-103);g.fillStyle=inner;g.fill()}
-  else{ball(sx*98,-92,48,48);el(sx*98,-92,26,26,inner)}}
- ball(0,0,138,122);
- if(c.kind!=='rabbit')el(lk*22,45,62,44,inner);
- face(mood,t,talk,seed,lk,c.kind==='rabbit'?'#ff7ba5':'#4a2033',st.vis);
+  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);
+   g.save();g.translate(sx*55,-90);g.rotate(a);blob(0,-100,38,125);el(0,-96,18,92,inner);g.restore()}
+  else if(c.kind==='cat'){g.beginPath();g.moveTo(sx*125,-30);g.lineTo(sx*118,-168);g.lineTo(sx*30,-110);g.closePath();g.fillStyle=dark;g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke();
+   g.beginPath();g.moveTo(sx*106,-62);g.lineTo(sx*104,-134);g.lineTo(sx*56,-104);g.closePath();g.fillStyle=inner;g.fill()}
+  else{blob(sx*98,-92,48,48);el(sx*98,-92,26,26,inner)}}
+ blob(0,0,138,122);shade(0,0,138,122);
+ if(c.acc==='tuft'){g.strokeStyle=ol;g.lineWidth=7;for(const k of [-1,0,1]){g.beginPath();g.moveTo(k*14,-118);g.quadraticCurveTo(k*30+8,-150,k*22+16,-160);g.stroke()}}
+ if(c.kind==='bear'||c.kind==='cat')el(lk*22,45,c.kind==='bear'?70:62,c.kind==='bear'?50:44,inner);
+ face(mood,t,st.talk,seed,lk,c.kind==='rabbit'?'#ff7ba5':'#4a2033',st.vis,{lashes:c.acc==='lashes'||c.acc==='flower',kind:c.kind});
+ if(c.kind==='cat'){g.strokeStyle='rgba(90,40,10,.55)';g.lineWidth=4;for(const sx of [-1,1])for(const k of [-1,0,1]){g.beginPath();g.moveTo(lk*22+sx*70,40+k*10);g.lineTo(lk*22+sx*128,30+k*18);g.stroke()}}
+ if(c.acc==='flower'){g.save();g.translate(-78,-118);for(let k=0;k<5;k++){const a=k*TAU/5;el(Math.cos(a)*15,Math.sin(a)*15,12,12,'#ff8fc8')}el(0,0,10,10,'#ffd43b');g.restore()}
  if(mood==='sad'){const k=(t*.8+seed)%1;el(-62,25+k*55,8,12,'rgba(110,190,255,'+(1-k)+')')}
  g.restore();
+ [-1,1].forEach((sx,k)=>{if(!low[k])hose(sx,hands[k])});
+ g.restore();
+ const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*H1[1]];
 }
-
+// النجمتان: حدّ مزدوج، تظليل، ولمعة تلمع حولها نجوم صغيرة، وماما برموش
+function starChar(c,st,t,seed,o){
+ const {x,y,mood}=st,s=c.scale||1,fy=y-200+Math.sin(t*2+seed)*22+o.dy;
+ st.hand=[x+o.fc*150*s,fy+40*s];glow(x,fy,260*s,mood==='sad'?'rgba(190,200,255,.4)':'rgba(255,235,120,.75)');
+ g.save();g.translate(x,fy);g.scale(s*o.spinX*(2-o.sq),s*o.sq);g.rotate(Math.sin(t*1.7)*.09+(st.moving?o.fc*.18:0)+o.speak*Math.sin(t*6)*.04);
+ star(0,0,165,92);g.lineJoin='round';g.lineWidth=50;g.strokeStyle=OUT.star;g.stroke();g.lineWidth=36;g.strokeStyle='#ffcf33';g.stroke();g.fillStyle=rad(0,0,165,'#fff8b8','#ffcf33');g.fill();
+ g.save();star(0,0,165,92);g.clip();el(70,90,150,110,'rgba(230,140,0,.16)');el(-60,-70,40,22,'rgba(255,255,255,.55)',-.6);g.restore();
+ if(c.acc==='sparkle')for(let i=0;i<4;i++){const a=t*1.2+i*TAU/4,r=215;g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r*.6);star(0,0,16,6);g.fillStyle='#fff7b0';g.fill();g.restore()}
+ g.scale(.8,.8);face(mood,t,st.talk,seed,(st.look||0)*.6,null,st.vis,{lashes:c.acc==='lashes',kind:'star'});g.restore()}
 // ---------- الأغراض: طائرة ورقية، كرة، فانوس، فنجان، مظلة، فرشاة أسنان، بالون
 function prop(kind,x,y,s,t,o={}){
  g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';
@@ -374,7 +451,7 @@ function drawFrame(story,si,t){
   if(look==null){const sp=sc.lipsync&&Object.keys(sc.lipsync).find(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X');const tgt=sp&&acts.find(q=>q.a.who===sp);
    if(walking)look=fc*.75;else if(tgt)look=clamp((tgt.px-px)/450,-1,1)*.9;else{let best=null,bd=1e9;acts.forEach((q,j)=>{if(j!==i&&Math.abs(q.px-px)<bd){bd=Math.abs(q.px-px);best=q}});look=best?clamp((best.px-px)/450,-1,1)*.85:0}}
   const hold=(sc.props||[]).some(q=>q.held_by===a.who);
-  const st={x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t};
+  const st={x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))};
   character(c,st,t,i*1.7);o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
  drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي

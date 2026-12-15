@@ -309,3 +309,30 @@ def test_engine_vendor_assets_present():
     js = (eng / "engine.js").read_text()
     for needle in ("Baloo Bhaijaan 2", "function blurred", "soft-light", "hopDy"):
         assert needle in js
+
+
+def test_choreography_from_song_gestures(ep):
+    moves = director.choreography(ep)
+    assert moves[:3] == ["point_self", "point", "clap"]
+    assert set(moves) <= bible.ACTIONS
+    assert director.choreography({"song": {"gestures": ["شيء غير مفهوم"]}}) == list(bible.DANCE_ACTIONS)
+
+
+def test_song_dance_is_synchronised(ep):
+    story, _ = director.direct(ep)
+    synced = 0
+    for sc in story["scenes"]:
+        acts = {a.get("action") for a in sc.get("actors", []) if a.get("action") not in (None, "idle", "walk")}
+        if sc.get("beat") and acts & {"point_self", "clap", "arms_up", "spin"}:  # رقص song_b من حركات الأغنية
+            synced += 1
+            assert len(acts) == 1
+    assert synced >= 8
+
+
+def test_engine_draws_every_action_and_accessory():
+    js = (Path(director.__file__).parent / "engine" / "engine.js").read_text(encoding="utf-8")
+    for a in bible.ACTIONS - {"idle", "walk", "hop", "jump"}:
+        assert f"case '{a}'" in js, a
+    for c in bible.CHARACTERS.values():
+        assert c.get("acc") and f"'{c['acc']}'" in js
+    assert "function hopState" in js and "function handTarget" in js

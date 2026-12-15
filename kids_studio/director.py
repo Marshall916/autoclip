@@ -27,6 +27,8 @@ def characters() -> dict:
             d["scarf"] = c["scarf"]
         if c.get("scale", 1.0) != 1.0:
             d["scale"] = c["scale"]
+        if c.get("acc"):
+            d["acc"] = c["acc"]
         out[key] = d
     return out
 
@@ -94,6 +96,21 @@ def plan_shots(ep: dict) -> list[tuple[str, str | None]]:
     return out
 
 
+def choreography(ep: dict) -> list[str]:
+    """حركات الأغنية المكتوبة (song.gestures) بالترتيب ← حركات المحرك. بلا حركات مفهومة: رقص افتراضي."""
+    out = []
+    for text in (ep.get("song") or {}).get("gestures", []):
+        hits = []
+        for word, act in bible.GESTURE_WORDS:
+            i = text.find(word)
+            if i >= 0 and act not in [a for _, a in hits]:
+                hits.append((i, act))
+        out += [a for _, a in sorted(hits)]
+    # «الإشارة إلى النفس ثم إلى الصديق» تُطابق point مرتين بكلمتين؛ نحذف التكرار المتتالي
+    out = [a for k, a in enumerate(out) if k == 0 or a != out[k - 1]]
+    return out or list(bible.DANCE_ACTIONS)
+
+
 def song_beat(ep: dict) -> float:
     bpm = float(ep.get("song", {}).get("bpm", 108) or 108)
     return round(60.0 / max(60.0, min(180.0, bpm)), 4)
@@ -105,6 +122,7 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
     scenes = []
     prev_kind = None
     dance_i = 0
+    moves = choreography(ep)
     beat = song_beat(ep)
     seg_t = 0.0
     shots = plan_shots(ep)
@@ -150,10 +168,12 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             act = {k: v for k, v in a.items() if k in ACTOR_KEYS}
             if act.get("mood") == "thinking" and not act.get("bubble"):
                 act["bubble"] = "?"
+            # رقص متزامن: كل الشخصيات في اللقطة تؤدي حركة الأغنية نفسها (كما يقلّدها الطفل المشاهد)
             if spec.dance and act.get("action", "idle") == "idle":
-                act["action"] = bible.DANCE_ACTIONS[dance_i % len(bible.DANCE_ACTIONS)]
-                dance_i += 1
+                act["action"] = moves[dance_i % len(moves)]
             actors.append(act)
+        if spec.dance:
+            dance_i += 1
         sc["actors"] = actors
         if shot.get("props"):
             sc["props"] = [{k: v for k, v in p.items() if k in bible.PROP_KEYS} for p in shot["props"]]

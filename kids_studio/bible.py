@@ -7,27 +7,27 @@ SERIES_NAME = "حيّ الأصدقاء"
 # الشخصيات: الشكل للمحرك + الطبع والدور لكاتب القصة
 CHARACTERS: dict[str, dict] = {
     "nono": {
-        "name": "نونو", "kind": "rabbit", "scarf": "#ff4d6d", "scale": 1.0, "age": 4,
+        "name": "نونو", "kind": "rabbit", "scarf": "#ff4d6d", "scale": 1.0, "age": 4, "acc": "tuft",
         "traits": "فضولي، متحمس، متسرع",
         "role": "البطل. خطؤه أو سؤاله يبدأ المشكلة",
     },
     "mishmish": {
-        "name": "مشمش", "kind": "cat", "scarf": "#8338ec", "scale": 0.9, "age": 5,
+        "name": "مشمش", "kind": "cat", "scarf": "#8338ec", "scale": 0.9, "age": 5, "acc": "flower",
         "traits": "ذكية، مرتبة، خجولة أحياناً",
         "role": "صاحبة الفكرة. تتعلم الشجاعة الاجتماعية",
     },
     "dabdoub": {
-        "name": "دبدوب", "kind": "bear", "scarf": "#3a86ff", "scale": 1.0, "age": 4,
+        "name": "دبدوب", "kind": "bear", "scarf": "#3a86ff", "scale": 1.0, "age": 4, "acc": "belly",
         "traits": "طيب، بطيء، يحب الأكل والعناق، يخاف أحياناً",
         "role": "القلب العاطفي. قصص الخوف والشجاعة",
     },
     "lamaa": {
-        "name": "لمعة", "kind": "star", "scale": 0.85, "age": 2.5,
+        "name": "لمعة", "kind": "star", "scale": 0.85, "age": 2.5, "acc": "sparkle",
         "traits": "تقلد الكبار، كلماتها قليلة",
         "role": "مرآة الطفل المشاهد. تكرر الكلمة الجديدة",
     },
     "mama": {
-        "name": "ماما نجمة", "kind": "star", "scale": 1.15, "age": "بالغة",
+        "name": "ماما نجمة", "kind": "star", "scale": 1.15, "age": "بالغة", "acc": "lashes",
         "traits": "حنونة، صبورة",
         "role": "تسأل ولا تحل. تطرح السؤال الذي يقود الأطفال للحل",
     },
@@ -66,8 +66,17 @@ PROP_KEYS = {"kind", "x", "y", "from", "yfrom", "scale", "bounce", "held_by", "f
 # أحجام اللقطات: wide عام، medium متوسط، close قريب (يحتاج focus)
 SHOTS = {"wide", "medium", "close"}
 
-ACTIONS = {"idle", "hop", "walk", "wave", "jump"}
-DANCE_ACTIONS = ("hop", "wave", "jump")
+ACTIONS = {"idle", "hop", "walk", "wave", "jump",
+           # إيماءات (الإصدار 2): أذرع مطاطية بأيدٍ
+           "point", "point_self", "clap", "arms_up", "spin", "hug", "think", "cheer", "shy", "fists", "wipe"}
+DANCE_ACTIONS = ("hop", "wave", "jump", "clap", "arms_up", "spin", "cheer")
+# كلمات حركات الأغنية (song.gestures) ← حركات المحرك. الترتيب مهم: الأدق أولاً
+GESTURE_WORDS = (
+    ("إلى النفس", "point_self"), ("إلى الصديق", "point"), ("إشارة", "point"), ("الإشارة", "point"),
+    ("تصفيق", "clap"), ("صفق", "clap"), ("رفع اليدين", "arms_up"), ("يدين عالياً", "arms_up"),
+    ("دوران", "spin"), ("الدوران", "spin"), ("ندور", "spin"), ("قفز", "jump"), ("نقفز", "jump"),
+    ("تلويح", "wave"), ("لوّح", "wave"), ("عناق", "hug"), ("حضن", "hug"), ("هتاف", "cheer"),
+)
 BUBBLES = {"heart", "house", "sun", "moon", "note", "flower", "zzz", "gift", "cake", "rain", "star", "?", "!"}
 EFFECTS = {"fireflies", "sparkles", "hearts", "confetti", "rain", "rainbow"}
 ENGINE_MUSIC = {"happy", "calm", "sad", "party", "adventure", "mystery", "lullaby", "triumph"}
