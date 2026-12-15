@@ -1,7 +1,7 @@
 """فحص الفيديو النهائي وإصلاح العلو (KIDS_TOOL_DESIGN.md §8). يعتمد على ffmpeg/ffprobe فقط.
 
 - المدة:    ffprobe
-- القطع:    مرشح scene في ffmpeg ← طول اللقطات كما يراها المشاهد
+- القطع:    فرق السطوع بين الإطارات المتتالية ← دفقات قصيرة (قطع حاد أو انتقال ناعم) ← طول اللقطات
 - الوميض:   متوسط سطوع كل إطار (signalstats) ← تغيّرات متعاكسة كبيرة في نافذة ثانية واحدة
             (تقريب لمعيار WCAG 2.3.1: لا أكثر من 3 ومضات في الثانية)
 - العلو:    loudnorm (EBU R128) ← LUFS والذروة الحقيقية، والإصلاح بمرورين نحو ‎-14 LUFS
@@ -18,7 +18,8 @@ from statistics import mean
 from . import template as T
 from .script_qa import Report
 
-SCENE_THRESHOLD = 0.30
+CUT_LEVEL = 8.0      # فرق سطوع (0–255) بين إطارين متتاليين يُعد تغيراً كبيراً
+CUT_MAX_LEN = 1.2    # أطول انتقال ناعم يُعد قطعاً (ث)
 FLASH_DELTA = 25.0   # تغير في متوسط السطوع (0–255) يُعد نصف ومضة
 
 
@@ -36,10 +37,36 @@ def has_audio(path: str | Path) -> bool:
     return bool(p.stdout.strip())
 
 
-def scene_cuts(path: str | Path, threshold: float = SCENE_THRESHOLD) -> list[float]:
+def frame_diffs(path: str | Path) -> tuple[list[float], float]:
+    """متوسط الفرق المطلق في السطوع بين كل إطارين متتاليين (0–255)."""
     p = _run(["ffmpeg", "-hide_banner", "-i", str(path), "-an", "-vf",
-              f"scale=320:-2,select='gt(scene,{threshold})',showinfo", "-f", "null", "-"])
-    return [float(m) for m in re.findall(r"pts_time:([0-9.]+)", p.stderr)]
+              "scale=192:-2,tblend=all_mode=difference,signalstats,"
+              "metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"])
+    ds = [float(v) for v in re.findall(r"lavfi\.signalstats\.YAVG=([0-9.]+)", p.stdout)]
+    fps_m = re.search(r"([0-9.]+) fps", p.stderr)
+    return ds, float(fps_m.group(1)) if fps_m else 30.0
+
+
+def cuts_from_diffs(ds: list[float], fps: float, level: float = CUT_LEVEL, max_len: float = CUT_MAX_LEN) -> list[float]:
+    """القطع = دفقة قصيرة من التغير الكبير: إطار واحد (قطع حاد) أو أقل من max_len ث (انتقال ناعم).
+    الحركة المستمرة (مشي، تحريك كاميرا) تطول أكثر فلا تُعد قطعاً."""
+    cuts, i, n = [], 0, len(ds)
+    while i < n:
+        if ds[i] < level:
+            i += 1
+            continue
+        j = i
+        while j < n and (ds[j] >= level or (j + 2 < n and ds[j + 1] >= level)):
+            j += 1
+        if (j - i) <= max_len * fps:
+            cuts.append(round((i + 1) / fps, 3))  # tblend يبدأ من الإطار الثاني
+        i = j
+    return cuts
+
+
+def scene_cuts(path: str | Path) -> list[float]:
+    ds, fps = frame_diffs(path)
+    return cuts_from_diffs(ds, fps)
 
 
 def luma_series(path: str | Path) -> tuple[list[float], float]:
@@ -102,7 +129,8 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
     if abs(dur - target_seconds) > T.TOTAL_TOLERANCE:
         r.fail("duration", f"مدة الفيديو {dur:.1f}ث والمطلوب {target_seconds:g}ث ±{T.TOTAL_TOLERANCE:g}")
 
-    cuts = scene_cuts(path)
+    # نتجاهل ظهور الصورة في البداية واختفاءها في النهاية
+    cuts = [c for c in scene_cuts(path) if 0.5 < c < dur - 0.5]
     bounds = [0.0] + cuts + [dur]
     shots = [b - a for a, b in zip(bounds, bounds[1:]) if b - a > 0.05]
     r.metrics.update(cuts=len(cuts), mean_shot=round(mean(shots), 2), min_shot=round(min(shots), 2))
@@ -112,7 +140,7 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
     lo, hi = pace.mean_shot
     if not lo <= mean(shots) <= hi:
         r.warn("pacing", f"متوسط اللقطة المرئية {mean(shots):.1f}ث خارج {lo:g}–{hi:g}ث "
-                         "(قد يدمج الكاشف لقطات متشابهة الخلفية)")
+                         "(قد يفوت الكاشف قطعاً بين لقطتين متطابقتين تقريباً)")
 
     ys, fps = luma_series(path)
     fl = max_flashes_per_second(ys, fps)
