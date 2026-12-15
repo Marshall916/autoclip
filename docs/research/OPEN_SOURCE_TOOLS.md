@@ -210,7 +210,12 @@ story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خف
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | 56.1k | MIT | **فحص النطق آلياً**: نحوّل صوت الراوي إلى نص ونقارنه بالسيناريو، فنكتشف الكلمة التي نُطقت خطأ قبل النشر |
 | [CAMeL Tools](https://github.com/CAMeL-Lab/camel_tools) | 603 | MIT | تحليل صرفي للعربية: يفحص أن مفردات السيناريو بسيطة تناسب عمر 2–5 سنوات، ويحسّن التشكيل. يحتاج تنزيل بياناته |
 
-### 7.4 الترتيب المقترح
+### 7.4 ما استُورد فعلاً (ديسمبر 2026)
+- ✅ sfizz وVSCO-2-CE وVCSL وDragonfly Reverb (`kids_studio/orchestra.py`، الأمر `install-orchestra`). استبعدنا الكاليمبا التنزانية لأن قياس عيّناتها أظهر دوزاناً خارج السلم الغربي (حتى ±50 سنت)، فصار «صندوق الموسيقى» جلوكنشبيل.
+- ✅ flubber وculori (بفضاء OKLab لا OKLCH: الأخير يمرّ بالأخضر بين أزرق السماء وبرتقالي الأفق) وpoisson-disk-sampling، في `engine/vendor`، والتدريج اللوني بـ`lut3d`.
+- ✗ Paper.js: لم يلزم؛ الصورة الظلية الموحّدة متحققة بترتيب الرسم الحالي.
+
+### 7.5 الترتيب المقترح
 1. **فوراً، والأثر واضح للأذن:** sfizz مع VSCO-2-CE وVCSL، ثم Dragonfly Reverb عبر pedalboard.
 2. **فوراً للصورة:** flubber (فم وتعابير ناعمة)، وPaper.js (صورة ظلية متصلة)، وpoisson-disk وculori (خلفيات أغنى)، وتدريج `lut3d` النهائي.
 3. **بعد السماح بـhuggingface.co:** تجربة VoxCPM2 راوياً بديلاً عن kareem (أهم ترقية للصوت، ويحل مسألة الرخصة)، ثم whisper.cpp لفحص النطق.

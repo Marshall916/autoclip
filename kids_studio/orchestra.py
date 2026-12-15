@@ -484,6 +484,9 @@ def render(pm, sf2: str | None) -> np.ndarray:
 
 # ---------- الصدى
 
+_HALL = None
+
+
 def hall(audio: np.ndarray, sr: int, wet: float = .18, decay: float = 1.6) -> np.ndarray:
     """صدى قاعة Dragonfly على الموسيقى (يعطيها عمقاً كأنها في مسرح صغير). يعيد الصوت كما هو إن لم يتوفر."""
     plug = reverb_plugin("Hall")
@@ -493,7 +496,11 @@ def hall(audio: np.ndarray, sr: int, wet: float = .18, decay: float = 1.6) -> np
         import pedalboard as pb
     except ImportError:
         return audio
-    p = pb.load_plugin(str(plug))
+    global _HALL
+    if _HALL is None:
+        _HALL = pb.load_plugin(str(plug))
+    p = _HALL
+    p.reset()
     p.dry_level, p.early_level, p.late_level = 100.0, wet * 50, wet * 100
     p.decay_s, p.size_m, p.predelay_ms = decay, 22.0, 12.0
     p.low_cut_hz, p.high_cut_hz = 120.0, 9000.0

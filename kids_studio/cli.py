@@ -57,7 +57,9 @@ def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool)
         if ok:
             mt = music.build(ep, adir / "music.wav")
             audio["music"] = str(adir / "music.wav")
-            extra.append(f"موسيقى بآلات حقيقية (FluidSynth): {mt.bpm:g} نبضة/د، {len(mt.sung_notes)} نوتة غناء")
+            from . import orchestra
+            how = "أوركسترا مسجّلة sfizz + صدى Dragonfly" if orchestra.available()[0] else "FluidSynth"
+            extra.append(f"موسيقى بآلات حقيقية ({how}): {mt.bpm:g} نبضة/د، {len(mt.sung_notes)} نوتة غناء")
         else:
             extra.append("موسيقى المحرك المولّدة: " + why)
     vt = None
