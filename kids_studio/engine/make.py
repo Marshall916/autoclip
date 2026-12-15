@@ -262,6 +262,9 @@ def soundtrack(story, path):
 
 def main():
     story, out = load(sys.argv[1]), Path(sys.argv[2])
+    if "--audio-only" in sys.argv:   # الصوت وحده: لتبديل التعليق الصوتي دون إعادة رسم الإطارات
+        soundtrack(story, out)
+        return
     if "--preview" in sys.argv:
         out.mkdir(parents=True, exist_ok=True)
         with sync_playwright() as p:

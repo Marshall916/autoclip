@@ -183,6 +183,10 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             sc["speaker"] = speakers[0]
         if voice is not None and voice.lipsync.get(n):
             sc["lipsync"] = voice.lipsync[n]
+        if ep.get("voice_mode") == "narrator" and not spec.song:
+            sc["narrated"] = True   # لا حركة أفواه: الراوي وحده يتكلم
+            if voice is not None and voice.acting.get(n):
+                sc["acting"] = voice.acting[n]
         if shot.get("effects"):
             sc["effects"] = list(shot["effects"])
         sc["sounds"] = sorted({bible.SFX_MAP[s] for s in shot.get("sfx", [])})

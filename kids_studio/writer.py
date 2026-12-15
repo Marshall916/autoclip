@@ -85,10 +85,11 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
 - في song_b كل الشخصيات ترقص (action غير idle).
 - الإيماءات تجعل الشخصيات حيّة: point عند «أنت/هذه»، point_self عند «أنا»، think عند التفكير، shy وwipe وfists للمشاعر، hug للمصالحة، cheer للفرح بالنجاح. اترك action فارغة إن لم تكن هناك حاجة: المحرك يضيف حركة الكلام والاستماع تلقائياً.
 - طبقة فكاهة خفيفة يستمتع بها الأهل أيضاً.
+- راوٍ واحد (voice_mode "narrator"): الشخصيات لا تُسمع أصواتها. لكل لقطة غير غنائية فيها lines حقل narration: جملة يرويها الراوي بضمير الغائب بالفصحى المشكولة جزئياً، تقتبس كلام الشخصية («قال نونو: هذه لي!»)، وطولها لا يتجاوز 11 حرفاً لكل ثانية من مدة اللقطة. lines تبقى لوصف من يتكلم ومن يمثّل.
 
 {past}
 
-أعد كائن JSON واحداً بالحقول: id، title، age_band، language "ar-msa"، target_seconds {T.TARGET_SECONDS}، value، new_word، place، time، lead، summary، song، segments.
+أعد كائن JSON واحداً بالحقول: id، title، age_band، language "ar-msa"، target_seconds {T.TARGET_SECONDS}، voice_mode "narrator"، value، new_word، place، time، lead، summary، song، segments.
 شكل المقطع: {example}
 """
 

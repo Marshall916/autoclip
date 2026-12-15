@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from statistics import mean
 
-from . import bible
+from . import bible, narration
 from . import template as T
 from .episode import all_text, count_phrase, count_word, iter_lines, iter_shots, normalize, shot_seconds, words
 
@@ -245,3 +245,16 @@ def _check_shot(r: Report, ep: dict, shot: dict, kind: str, where: str, pace) ->
     secs = float(shot.get("seconds", 0))
     if need > secs + 0.5:
         r.fail("overfull", f"الأسطر تحتاج ~{need:.1f}ث واللقطة {secs:g}ث", where)
+    # وضع الراوي: كل لقطة فيها كلام تُروى، والرواية تتسع للقطة
+    if ep.get("voice_mode") == "narrator" and not T.SEGMENTS[kind].song:
+        text = shot.get("narration", "").strip()
+        spoken = [l for l in shot.get("lines", []) if l.get("kind") in ("say", "ask", "narrate")]
+        if spoken and not text:
+            r.warn("narration", "لقطة فيها كلام بلا narration (لن يُسمع شيء)", where)
+        if text:
+            room = max(secs, 4) - narration.START - narration.TAIL
+            est = len(text) / narration.CHARS_PER_SEC
+            if est > room * narration.MAX_SPEEDUP:
+                r.fail("narration_long", f"الرواية ~{est:.1f}ث واللقطة تتسع لـ{room:.1f}ث: اختصر «{text}»", where)
+            elif est > room:
+                r.warn("narration_long", f"الرواية ~{est:.1f}ث ستُسرَّع قليلاً لتتسع لـ{room:.1f}ث", where)

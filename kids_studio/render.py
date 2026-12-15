@@ -42,12 +42,23 @@ def _env() -> dict:
     return env
 
 
-def _run_make(story: dict, out: Path, preview: bool) -> None:
+def remix(story: dict, video: str | Path, out: str | Path) -> Path:
+    """يعيد بناء الصوت (موسيقى + راوٍ + مؤثرات) ويضعه على صورة فيديو موجود دون إعادة رسمه."""
+    out = Path(out)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / "a.wav"
+        _run_make(story, wav, preview=False, extra=["--audio-only"])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
+def _run_make(story: dict, out: Path, preview: bool, extra: list[str] | None = None) -> None:
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump(story, f, ensure_ascii=False)
         story_path = f.name
     try:
-        args = [sys.executable, str(engine_dir() / "make.py"), story_path, str(out)] + (["--preview"] if preview else [])
+        args = [sys.executable, str(engine_dir() / "make.py"), story_path, str(out)] + (["--preview"] if preview else []) + (extra or [])
         subprocess.run(args, check=True, env=_env())
     finally:
         os.unlink(story_path)

@@ -20,7 +20,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import director, ideas, media_qa, music, render, script_qa, voice, writer
+from . import director, ideas, media_qa, music, narration, render, script_qa, voice, writer
 from .episode import load, save
 
 EPISODES_DIR = Path(__file__).parent / "episodes"
@@ -56,7 +56,11 @@ def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool)
         else:
             extra.append("موسيقى المحرك المولّدة: " + why)
     vt = None
-    if use_voice:
+    if use_voice and narration.is_narrated(ep):
+        vt = narration.build(ep, adir / "voice.wav", mt.sung_notes if mt else None)
+        audio["voice"] = str(adir / "voice.wav")
+        extra += vt.warnings
+    elif use_voice:
         ok, why = voice.available()
         if ok:
             vt = voice.build(ep, adir / "voice.wav", mt.sung_notes if mt else None)
@@ -77,6 +81,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="kids_studio", description="أداة حلقات الأطفال (المرحلة 1)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ideas")
+    p = sub.add_parser("remix", help="تبديل الصوت (مثلاً بعد حفظ تسجيلات الراوي) على فيديو مرسوم دون إعادة رسمه")
+    p.add_argument("episode"); p.add_argument("video"); p.add_argument("-o", "--out", required=True); p.add_argument("--keep-audio")
+    p = sub.add_parser("voices", help="الأصوات المحفوظة، وما ينقص الحلقة من تسجيلات الراوي")
+    p.add_argument("episode", nargs="?"); p.add_argument("--voice"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("import-narration", help="حفظ تسجيلات الراوي من vidIQ (scriptLines) في voices/recordings")
+    p.add_argument("episode"); p.add_argument("lines", help="JSON: [{text, audioUrl|path}]"); p.add_argument("--voice")
     for name in ("skeleton", "prompt", "write"):
         p = sub.add_parser(name)
         p.add_argument("idea")
@@ -153,6 +163,36 @@ def main(argv: list[str] | None = None) -> int:
         rep = media_qa.check(a.video, a.target, a.age)
         _print(rep, a.json, "الفيديو")
         return 0 if rep.ok else 1
+    if a.cmd == "remix":
+        ep = load(a.episode)
+        with tempfile.TemporaryDirectory() as tmp:
+            adir = Path(a.keep_audio) if a.keep_audio else Path(tmp)
+            adir.mkdir(parents=True, exist_ok=True)
+            story, notes = _direct_with_audio(ep, adir, True, False)
+            for n in notes[:3]:
+                print("•", n)
+            raw = Path(tmp) / "remix.mp4"
+            render.remix(story, a.video, raw)
+            m = media_qa.fix_loudness(raw, a.out)
+        print(f"تم: {a.out} ({m['input_i']} LUFS)")
+        return 0
+    if a.cmd == "voices":
+        b = narration.bank()
+        for k, v in b["voices"].items():
+            print(f"{'★' if k == b['narrator'] else ' '} {k:9} {v['provider']:6} {v['name']} — {v['style']}")
+        if a.episode:
+            ep = load(a.episode)
+            miss = narration.missing(ep, a.voice)
+            print(f"\n{len(narration.script(ep))} جملة رواية، غير مسجلة بصوت {a.voice or b['narrator']}: {len(miss)} ({sum(map(len, miss))} حرفاً)")
+            if a.json:
+                print(json.dumps(miss, ensure_ascii=False))
+        return 0
+    if a.cmd == "import-narration":
+        ep = load(a.episode)
+        data = json.loads(Path(a.lines).read_text(encoding="utf-8"))
+        lines = data.get("lines", data) if isinstance(data, dict) else data
+        print("حُفظ", narration.import_lines(ep, a.voice or narration.bank()["narrator"], lines), "سطر")
+        return 0
     if a.cmd == "fetch-voice":
         voice.fetch()
         return 0

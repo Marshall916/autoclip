@@ -105,13 +105,43 @@ function handTarget(gs,sx,o){
   case 'hop':return[120,-92-air*90];
   case 'hug':return[196,-205];
   case 'spin':return[178,-215];
-  case 'think':return sx>0?[50,-206]:[36,-112];
+  case 'think':return sx>0?[44,-232]:[36,-112];
   case 'shy':return[22+Math.sin(t*4+sx)*6,-98];
   case 'fists':return[108,-56];
   case 'akimbo':return[80,-72];
   case 'wipe':return sx>0?[60,-292+Math.sin(t*5)*12]:rest;
   case 'cheeks':return[120,-252];
   default:return rest}}
+// ---------- اليدان: كف بثلاثة أصابع وإبهام (يد كرتونية)، بأوضاع: مفتوحة، إشارة، قبضة، ممسكة، استرخاء
+function handPose(gest,sx,holding,speak){
+ if(holding)return 'grip';
+ if(gest==='point')return sx>0?'point':'relax';
+ if(gest==='point_self')return sx>0?'point':'relax';
+ if(gest==='fists'||gest==='akimbo')return 'fist';
+ if(gest==='shy'||gest==='think')return 'grip';
+ if(gest==='idle')return speak&&sx>0?'open':'relax';
+ return 'open'}
+function hand(x,y,a,pose,sx,o){
+ const cap=(x0,y0,len,w,rot)=>{g.save();g.translate(x0,y0);g.rotate(rot);g.beginPath();g.roundRect(-w/2,-w/2,len+w/2,w,w/2);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();g.restore()};
+ g.save();g.translate(x,y);g.rotate(a);g.scale(1.3,1.3);const up=-sx; // الإبهام نحو الأعلى في الحالتين
+ if(pose==='point'){
+  cap(14,up*-2,38,14,0);                                   // السبابة ممدودة
+  g.beginPath();g.ellipse(10,0,22,20,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
+  cap(6,up*14,14,13,up*-.9);                               // الإبهام
+  g.lineWidth=4;g.beginPath();g.arc(18,up*-12,7,0,Math.PI);g.stroke()}
+ else if(pose==='fist'||pose==='grip'){
+  g.beginPath();g.ellipse(10,0,pose==='fist'?21:23,pose==='fist'?19:21,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
+  g.lineWidth=4;for(const k of [-8,2,12]){g.beginPath();g.moveTo(22,k*up*-1);g.lineTo(30,k*up*-1);g.stroke()}
+  cap(4,up*15,12,13,up*-.7)}
+ else{ // open / relax
+  const sp=pose==='open'?.42:.2,len=pose==='open'?20:13;
+  for(const k of [-1,0,1])cap(18,k*11,len+(k===0?4:0),15,k*sp);
+  g.beginPath();g.ellipse(8,0,21,22,0,0,TAU);g.fillStyle=o.fill;g.fill();g.lineWidth=5;g.strokeStyle=o.ol;g.stroke();
+  // يغطي جذور الأصابع حتى تبدو قطعة واحدة
+  g.beginPath();g.ellipse(12,0,15,18,0,0,TAU);g.fill();
+  cap(0,up*17,15,14,up*-(pose==='open'?1.1:.7));
+  if(o.paw&&pose==='open')el(10,0,8,7,o.inner)}
+ g.restore()}
 function character(c,st,t,seed){
  const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
  const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
@@ -136,12 +166,20 @@ function character(c,st,t,seed){
  g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);g.lineJoin='round';g.lineCap='round';
  const blob=(bx,by,rx,ry,rot=0,fill)=>{g.beginPath();g.ellipse(bx,by,rx,ry,rot,0,TAU);g.fillStyle=fill||rad(bx,by,Math.max(rx,ry),light,dark);g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke()};
  const shade=(bx,by,rx,ry)=>{g.save();g.beginPath();g.ellipse(bx,by,rx,ry,0,0,TAU);g.clip();el(bx+rx*.4,by+ry*.5,rx,ry*.8,'rgba(70,30,90,.12)');el(bx-rx*.38,by-ry*.48,rx*.3,ry*.17,'rgba(255,255,255,.5)',-.55);g.restore()};
- const hose=(sx,h)=>{const S=[sx*66,-152],H_=[sx*h[0],h[1]],dx=H_[0]-S[0],dy_=H_[1]-S[1],L=Math.hypot(dx,dy_)||1,bend=(gest==='akimbo'?62:gest==='fists'?30:20)+Math.max(0,120-L)*.25;
+ // الذراع: طرف مستدق (عريض عند الكتف، رفيع عند الرسغ، وانتفاخ خفيف في الساعد) لا أسطوانة، ثم يد بأصابع حسب الإيماءة
+ const hose=(sx,h)=>{const S=[sx*64,-150],H_=[sx*h[0],h[1]],dx=H_[0]-S[0],dy_=H_[1]-S[1],L=Math.hypot(dx,dy_)||1,bend=(gest==='akimbo'?62:gest==='fists'?30:22)+Math.max(0,120-L)*.25;
   const n1=[-dy_/L,dx/L],n=(n1[0]*sx+n1[1]*.35)>=0?n1:[-n1[0],-n1[1]];  // المرفق دائماً إلى الخارج والأسفل
   const C=[(S[0]+H_[0])/2+n[0]*bend,(S[1]+H_[1])/2+n[1]*bend];
-  for(const [w,col] of [[48,ol],[34,arm]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(S[0],S[1]);g.quadraticCurveTo(C[0],C[1],H_[0],H_[1]);g.stroke()}
-  const fist=gest==='fists';blob(H_[0],H_[1],fist?24:28,fist?22:25,0,rad(H_[0],H_[1],28,light,dark));
-  if(!fist&&c.kind!=='rabbit'){el(H_[0]+sx*6,H_[1]+4,9,7,inner)}};
+  const P=u=>[(1-u)*(1-u)*S[0]+2*u*(1-u)*C[0]+u*u*H_[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*C[1]+u*u*H_[1]];
+  const T_=u=>{const x=2*(1-u)*(C[0]-S[0])+2*u*(H_[0]-C[0]),y=2*(1-u)*(C[1]-S[1])+2*u*(H_[1]-C[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
+  const W_=u=>(c.kind==='bear'?21:18)*(1-u*.42)+Math.sin(u*Math.PI)*3.5,A=[],B=[];
+  for(let k=0;k<=16;k++){const u=k/16,p_=P(u),t_=T_(u),w=W_(u);A.push([p_[0]-t_[1]*w,p_[1]+t_[0]*w]);B.push([p_[0]+t_[1]*w,p_[1]-t_[0]*w])}
+  g.beginPath();g.moveTo(A[0][0],A[0][1]);A.forEach(q=>g.lineTo(q[0],q[1]));for(let k=B.length-1;k>=0;k--)g.lineTo(B[k][0],B[k][1]);g.closePath();
+  g.fillStyle=arm;g.fill();g.lineWidth=6;g.strokeStyle=ol;g.stroke();
+  // ظل خفيف على الجهة السفلى من الذراع
+  g.save();g.clip();g.lineWidth=12;g.strokeStyle='rgba(70,30,90,.12)';g.beginPath();B.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();
+  const d=T_(1),pose=handPose(gest,sx,!!st.hold&&sx>0,speak);
+  hand(H_[0],H_[1],Math.atan2(d[1],d[0]),pose,sx,{fill:arm,ol,inner,paw:c.kind!=='rabbit'})};
  // الذيل خلف الجسم
  if(c.kind==='cat'){const tx=165+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-195+lag*70;
   for(const [w,col] of [[44,ol],[32,dark]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(70,-62);g.quadraticCurveTo(195,-62,tx,ty);g.stroke()}
@@ -446,12 +484,13 @@ function drawFrame(story,si,t){
  if(dof)blurred(bgDraw,dof);else bgDraw();
  acts.forEach((o,i)=>{const {a,c,from,move,px,ay,moving}=o;
   const vis=sc.lipsync?cueAt(sc.lipsync[a.who],t):null;
-  const talking=!sc.lipsync&&sc.speaker===a.who&&t>.6&&t<sc.duration-1.2;
+  const talking=!sc.lipsync&&!sc.narrated&&sc.speaker===a.who&&t>.6&&t<sc.duration-1.2;
+  const acting=(sc.acting||[]).some(q=>q[0]===a.who&&t>=q[1]&&t<q[2]);
   const walking=moving||a.action==='walk';let fc=a.face??(a.action==='walk'?1:(from!==a.x?Math.sign(a.x-from):1)),look=a.look;
   if(look==null){const sp=sc.lipsync&&Object.keys(sc.lipsync).find(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X');const tgt=sp&&acts.find(q=>q.a.who===sp);
    if(walking)look=fc*.75;else if(tgt)look=clamp((tgt.px-px)/450,-1,1)*.9;else{let best=null,bd=1e9;acts.forEach((q,j)=>{if(j!==i&&Math.abs(q.px-px)<bd){bd=Math.abs(q.px-px);best=q}});look=best?clamp((best.px-px)/450,-1,1)*.85:0}}
   const hold=(sc.props||[]).some(q=>q.held_by===a.who);
-  const st={x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))};
+  const st={x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
   character(c,st,t,i*1.7);o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
  drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي

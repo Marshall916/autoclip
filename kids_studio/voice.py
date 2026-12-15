@@ -121,6 +121,7 @@ class VoiceTrack:
     lipsync: dict[int, dict[str, list[list]]] = field(default_factory=dict)   # رقم اللقطة ← {من: [[t0، t1، شكل]]}
     lines: int = 0
     warnings: list[str] = field(default_factory=list)
+    acting: dict[int, list[list]] = field(default_factory=dict)   # وضع الراوي: رقم اللقطة ← [[من، t0، t1]]
 
 
 def prepare_text(text: str) -> str:

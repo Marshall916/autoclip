@@ -52,7 +52,14 @@ def _split(text: str, hint_map: dict) -> tuple[str, list[str]]:
             pending = ""
     chars.pop()
     diacs.pop(0)
-    diacs = [d if d in hint_map else NORMALIZED.get(d, "") for d in diacs]
+    def fit(d: str) -> str:
+        if d in hint_map:
+            return d
+        if d[::-1] in hint_map:   # الشدة قبل الحركة أو بعدها: الترتيب لا يغيّر النطق
+            return d[::-1]
+        d = NORMALIZED.get(d, "")
+        return d if d in hint_map else ""
+    diacs = [fit(d) for d in diacs]
     return "".join(chars), diacs
 
 

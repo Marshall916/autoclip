@@ -336,3 +336,39 @@ def test_engine_draws_every_action_and_accessory():
     for c in bible.CHARACTERS.values():
         assert c.get("acc") and f"'{c['acc']}'" in js
     assert "function hopState" in js and "function handTarget" in js
+
+
+# ---------- وضع الراوي
+from kids_studio import narration  # noqa: E402
+
+
+def test_narrator_script_and_saved_voices(ep):
+    lines = narration.script(ep)
+    assert len(lines) >= 30 and all(t for _, t in lines)
+    b = narration.bank()
+    assert b["narrator"] in b["voices"] and b["voices"]["kareem"]["provider"] == "local"
+    assert all(v.get("voice_id") for v in b["voices"].values() if v["provider"] == "vidiq")
+    assert narration.key(" نص ") == narration.key("نص")
+
+
+def test_import_narration_saves_by_text(ep, tmp_path, monkeypatch):
+    monkeypatch.setattr(narration, "RECORDINGS", tmp_path)
+    mp3 = tmp_path / "x.mp3"; mp3.write_bytes(b"ID3")
+    text = narration.script(ep)[0][1]
+    assert narration.import_lines(ep, "sara", [{"text": text, "path": str(mp3)}]) == 1
+    assert narration.key(text) in narration.saved(ep, "sara")
+    assert text not in narration.missing(ep, "sara") and len(narration.missing(ep, "sara")) == len(narration.script(ep)) - 1
+
+
+def test_narrated_scenes_have_no_mouths_and_act(ep):
+    from kids_studio.voice import VoiceTrack
+    vt = VoiceTrack(None, acting={0: [["nono", 0.35, 3.0]]})
+    story, _ = director.direct(ep, voice=vt)
+    assert story["scenes"][0]["narrated"] and story["scenes"][0]["acting"] == [["nono", 0.35, 3.0]]
+    assert not any(sc.get("narrated") for sc in story["scenes"] if sc.get("beat"))
+
+
+def test_qa_flags_long_narration(ep):
+    bad = copy.deepcopy(ep)
+    bad["segments"][0]["shots"][0]["narration"] = "كلام طويل جداً " * 12
+    assert "narration_long" in {f.code for f in script_qa.check(bad).findings if f.level == "fail"}

@@ -1,0 +1,16 @@
+{
+ "_note": "الأصوات المحفوظة للاستخدام في أي حلقة. vidIQ: أصوات عربية أصلية (ElevenLabs) مدفوعة بالرصيد؛ local: Piper مجاني بلا إنترنت.",
+ "narrator": "sara",
+ "voices": {
+  "sara": {"provider": "vidiq", "voice_id": "XTa3iQyMA6f1qrI4F6kZ", "name": "Sara", "gender": "female", "accent": "فصحى",
+           "style": "دافئة ومعبّرة، للحكايات", "preview": "https://api.us.elevenlabs.io/v1/voices/XTa3iQyMA6f1qrI4F6kZ/previews/audio"},
+  "ghizlane": {"provider": "vidiq", "voice_id": "u0TsaWvt0v8migutHM3M", "name": "Ghizlane", "gender": "female", "accent": "فصحى",
+               "style": "هادئة وناعمة، لحلقات النوم والهدوء", "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/9d530b09b66f4290825f6a875bf94588/voices/u0TsaWvt0v8migutHM3M/oxi7BOeX3pB7YElCrYvu.mp3"},
+  "mazen": {"provider": "vidiq", "voice_id": "rPNcQ53R703tTmtue1AT", "name": "Mazen Lawand", "gender": "male", "accent": "فصحى",
+            "style": "عميق ودافئ، راوٍ رجالي", "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/4acdacdfb7724a85a991004c4b2907e3/voices/rPNcQ53R703tTmtue1AT/mcHBML9LE3BlDH6Bc51u.mp3"},
+  "haytham": {"provider": "vidiq", "voice_id": "IES4nrmZdUBHByLBde0P", "name": "Haytham", "gender": "male", "accent": "مصرية",
+              "style": "حيوي ومرح", "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/a2bfb04e0f004a808d30b9b123c4092f/voices/IES4nrmZdUBHByLBde0P/Y8RuRq66G8IOa64qczlV.mp3"},
+  "kareem": {"provider": "local", "model": "ar_JO-kareem-medium", "name": "Kareem (Piper)", "gender": "male", "accent": "أردنية/فصحى",
+             "style": "مجاني بلا إنترنت؛ احتياطي حين لا يوجد تسجيل محفوظ", "length": 1.04}
+ }
+}
