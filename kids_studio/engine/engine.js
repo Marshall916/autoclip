@@ -161,45 +161,72 @@ function character(c,st,t,seed){
   if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
   return[hx,hy]});
  if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy:JUMPY.includes(action)?hs.dy:0,sq,speak,listen});return}
- const [light,dark,inner]=LOOK[c.kind]||LOOK.rabbit,ol=OUT[c.kind]||'#555',arm=ARM[c.kind]||light;
- el(x+sway*s,y+8,120*s*(1+dy/500),24*s,'rgba(0,0,0,.2)');
+ const [light,dark,inner]=LOOK[c.kind]||LOOK.rabbit,ol=OUT[c.kind]||'#555';
+ const LEG=c.kind==='bear'?22:26;   // ساقان قصيرتان ظاهرتان (نِسب طفل صغير)
+ el(x+sway*s,y+8,120*s*(1+Math.min(0,dy)/500),24*s,'rgba(0,0,0,.2)');
  g.save();g.translate(x+sway*s,y+dy*s);g.scale(fc*spinX,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);g.lineJoin='round';g.lineCap='round';
+ const skin=()=>rad(-28,-150-LEG,190,light,dark);   // تدرج واحد للجسد والأطراف: تبدو قطعة واحدة
  const blob=(bx,by,rx,ry,rot=0,fill)=>{g.beginPath();g.ellipse(bx,by,rx,ry,rot,0,TAU);g.fillStyle=fill||rad(bx,by,Math.max(rx,ry),light,dark);g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke()};
  const shade=(bx,by,rx,ry)=>{g.save();g.beginPath();g.ellipse(bx,by,rx,ry,0,0,TAU);g.clip();el(bx+rx*.4,by+ry*.5,rx,ry*.8,'rgba(70,30,90,.12)');el(bx-rx*.38,by-ry*.48,rx*.3,ry*.17,'rgba(255,255,255,.5)',-.55);g.restore()};
- // الذراع: طرف مستدق (عريض عند الكتف، رفيع عند الرسغ، وانتفاخ خفيف في الساعد) لا أسطوانة، ثم يد بأصابع حسب الإيماءة
- const hose=(sx,h)=>{const S=[sx*64,-150],H_=[sx*h[0],h[1]],dx=H_[0]-S[0],dy_=H_[1]-S[1],L=Math.hypot(dx,dy_)||1,bend=(gest==='akimbo'?62:gest==='fists'?30:22)+Math.max(0,120-L)*.25;
-  const n1=[-dy_/L,dx/L],n=(n1[0]*sx+n1[1]*.35)>=0?n1:[-n1[0],-n1[1]];  // المرفق دائماً إلى الخارج والأسفل
-  const C=[(S[0]+H_[0])/2+n[0]*bend,(S[1]+H_[1])/2+n[1]*bend];
-  const P=u=>[(1-u)*(1-u)*S[0]+2*u*(1-u)*C[0]+u*u*H_[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*C[1]+u*u*H_[1]];
-  const T_=u=>{const x=2*(1-u)*(C[0]-S[0])+2*u*(H_[0]-C[0]),y=2*(1-u)*(C[1]-S[1])+2*u*(H_[1]-C[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
-  const W_=u=>(c.kind==='bear'?21:18)*(1-u*.42)+Math.sin(u*Math.PI)*3.5,A=[],B=[];
-  for(let k=0;k<=16;k++){const u=k/16,p_=P(u),t_=T_(u),w=W_(u);A.push([p_[0]-t_[1]*w,p_[1]+t_[0]*w]);B.push([p_[0]+t_[1]*w,p_[1]-t_[0]*w])}
-  g.beginPath();g.moveTo(A[0][0],A[0][1]);A.forEach(q=>g.lineTo(q[0],q[1]));for(let k=B.length-1;k>=0;k--)g.lineTo(B[k][0],B[k][1]);g.closePath();
-  g.fillStyle=arm;g.fill();g.lineWidth=6;g.strokeStyle=ol;g.stroke();
-  // ظل خفيف على الجهة السفلى من الذراع
-  g.save();g.clip();g.lineWidth=12;g.strokeStyle='rgba(70,30,90,.12)';g.beginPath();B.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();
-  const d=T_(1),pose=handPose(gest,sx,!!st.hold&&sx>0,speak);
-  hand(H_[0],H_[1],Math.atan2(d[1],d[0]),pose,sx,{fill:arm,ol,inner,paw:c.kind!=='rabbit'})};
- // الذيل خلف الجسم
+ // الجذع: شكل كمثرى (أضيق عند الكتفين، أعرض عند الوركين) بدل البيضة
+ const torso=()=>{g.beginPath();g.moveTo(0,-196);g.bezierCurveTo(58,-196,84,-156,92,-104);g.bezierCurveTo(101,-46,72,-4,0,-4);g.bezierCurveTo(-72,-4,-101,-46,-92,-104);g.bezierCurveTo(-84,-156,-58,-196,0,-196);g.closePath()};
+ // طرف عام مستدق بمفصل (مرفق/ركبة) ينثني نحو dir، يعيد اتجاه نهايته
+ const limb=(S,E,dir,bend,w0,w1,join)=>{const dx=E[0]-S[0],dy_=E[1]-S[1],L=Math.hypot(dx,dy_)||1;
+  const n1=[-dy_/L,dx/L],n=(n1[0]*dir[0]+n1[1]*dir[1])>=0?n1:[-n1[0],-n1[1]],bb=bend+Math.max(0,110-L)*.25;
+  const C=[(S[0]+E[0])/2+n[0]*bb,(S[1]+E[1])/2+n[1]*bb];
+  const P=u=>[(1-u)*(1-u)*S[0]+2*u*(1-u)*C[0]+u*u*E[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*C[1]+u*u*E[1]];
+  const T_=u=>{const x=2*(1-u)*(C[0]-S[0])+2*u*(E[0]-C[0]),y=2*(1-u)*(C[1]-S[1])+2*u*(E[1]-C[1]),l=Math.hypot(x,y)||1;return[x/l,y/l]};
+  const W_=u=>w0+(w1-w0)*u+Math.sin(u*Math.PI)*3,A=[],B=[];
+  for(let k=0;k<=18;k++){const u=k/18,p_=P(u),t_=T_(u),w=W_(u);A.push([p_[0]-t_[1]*w,p_[1]+t_[0]*w]);B.push([p_[0]+t_[1]*w,p_[1]-t_[0]*w])}
+  const path=()=>{g.beginPath();g.moveTo(A[0][0],A[0][1]);A.forEach(q=>g.lineTo(q[0],q[1]));for(let k=B.length-1;k>=0;k--)g.lineTo(B[k][0],B[k][1]);g.closePath()};
+  path();g.fillStyle=skin();g.fill();
+  g.save();path();g.clip();g.lineWidth=14;g.strokeStyle='rgba(70,30,90,.13)';g.beginPath();B.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();
+  // الحدّ الخارجي: لا خط عند المفصل داخل الجسد، فيخرج الطرف من الجسد بلا درز
+  g.lineWidth=6;g.strokeStyle=ol;
+  if(join){for(const clipOut of [()=>{torso()},()=>{g.beginPath();g.arc(S[0],S[1],w0+16,0,TAU)}]){
+    g.save();g.beginPath();g.rect(-700,-900,1400,1200);clipOut();g.clip('evenodd');path();g.stroke();g.restore()}
+   // نصف الكتف الملاصق للجسد بلون الجسد نفسه
+  }else{path();g.stroke()}
+  return T_(1)};
+ // ---- الساقان والقدمان: القدم تثبت على الأرض حين ينخفض الجسد (تحضير القفز والمشي) وتتدلى في الهواء
+ const ground=dy>=0||walk,baseY=dy>=0?-dy/sq:Math.min(10,-dy/sq*.06)+8*air;
+ let f1=[-46,baseY],f2=[46,baseY],lift=[0,0];
+ if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);lift=[Math.max(0,cw)*26,Math.max(0,-cw)*26];f1=[-46+sw*30,baseY-lift[0]];f2=[46-sw*30,baseY-lift[1]]}
+ if(gest==='spin'){f1[1]-=Math.max(0,Math.sin(bp*2))*10}
+ // الذيل خلف كل شيء
+ g.save();g.translate(0,-LEG);
  if(c.kind==='cat'){const tx=165+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,ty=-195+lag*70;
   for(const [w,col] of [[44,ol],[32,dark]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(70,-62);g.quadraticCurveTo(195,-62,tx,ty);g.stroke()}
+  for(const k of [.45,.7]){g.strokeStyle='rgba(150,70,10,.35)';g.lineWidth=8;const qx=(1-k)*(1-k)*70+2*k*(1-k)*195+k*k*tx,qy=(1-k)*(1-k)*-62+2*k*(1-k)*-62+k*k*ty;g.beginPath();g.arc(qx,qy,13,0,Math.PI);g.stroke()}
   el(tx,ty,18,18,'#fff2dc')}
- else if(c.kind==='rabbit')blob(-84,-58,26,24,0,'#ffffff');
- // القدمان
- let f1=[-50,-14],f2=[50,-14];
- if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);f1=[-50+sw*34,-14-Math.max(0,cw)*26];f2=[50-sw*34,-14-Math.max(0,-cw)*26]}
- for(const f of [f1,f2]){blob(f[0]+(c.kind==='rabbit'?10:0),f[1],c.kind==='rabbit'?60:50,28);if(c.kind!=='rabbit')for(let k=-1;k<=1;k++)el(f[0]+k*15+8,f[1]-6,6,6,inner)}
- // الجسم والبطن
- blob(0,-100,95,100);shade(0,-100,95,100);el(0,-82,60,68,c.kind==='rabbit'?'#fff':inner);
+ g.restore();
+ [[f1,-1,lift[0]],[f2,1,lift[1]]].forEach(([f,sx,lf])=>{
+  const hip=[sx*40,-34-LEG],foot=[f[0],f[1]-24];
+  limb(hip,foot,[sx,0],10,c.kind==='bear'?30:26,c.kind==='bear'?24:20,false);
+  g.save();g.translate(f[0]+(c.kind==='rabbit'?12:8),f[1]-16);g.rotate(-lf/26*.35);
+  blob(0,0,c.kind==='rabbit'?56:46,24,0,skin());el(-10,-10,c.kind==='rabbit'?26:20,7,'rgba(255,255,255,.35)');
+  if(c.kind!=='rabbit')for(let k=-1;k<=1;k++)el(k*14+10,-4,6,6,inner);else el(16,2,14,9,inner);
+  g.restore()});
+ // ---- الجسد (مرفوع بطول الساقين)
+ g.translate(0,-LEG);
+ if(c.kind==='rabbit')blob(-86,-56,26,24,0,'#ffffff');
+ torso();g.fillStyle=skin();g.fill();g.lineWidth=7;g.strokeStyle=ol;g.stroke();
+ g.save();torso();g.clip();el(46,-40,100,90,'rgba(70,30,90,.11)');el(-42,-150,22,34,'rgba(255,255,255,.45)',.35);g.restore();
+ el(0,-80,58,66,c.kind==='rabbit'?'#fff':inner);
  if(c.acc==='belly')el(0,-70,6,6,'rgba(90,55,30,.5)');
- if(c.scarf){g.fillStyle=c.scarf;g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;g.beginPath();g.roundRect(-80,-190,160,38,19);g.fill();g.stroke();
-  g.beginPath();g.roundRect(26,-176,34,84+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke()}
- const low=hands.map(h=>h[1]>-232);
- [-1,1].forEach((sx,k)=>{if(low[k])hose(sx,hands[k])});
+ if(c.scarf){g.fillStyle=c.scarf;g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;g.beginPath();g.roundRect(-76,-198,152,36,18);g.fill();g.stroke();
+  g.beginPath();g.roundRect(24,-184,32,80+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill();g.stroke()}
+ // ---- الذراعان: الكتف يرتفع مع رفع اليد، واليد تتأخر قليلاً عن حركة الجسد (متابعة)
+ const arm=(sx,h)=>{const hx=sx*(h[0]),hy=h[1]+lag*46,raise=clamp((-h[1]-180)/160,0,1),S=[sx*(66+raise*4),-152-raise*16];
+  const d=limb(S,[hx,hy],[sx,.35],(gest==='akimbo'?58:gest==='fists'?28:20),c.kind==='bear'?21:18,c.kind==='bear'?14:12,true);
+  hand(hx,hy,Math.atan2(d[1],d[0]),handPose(gest,sx,!!st.hold&&sx>0,speak),sx,{fill:skin(),ol,inner,paw:c.kind!=='rabbit'})};
+ // الذراعان خلف الرأس إلا حين تلمس اليد الوجه أو تصفق أمامه
+ const front=['think','wipe','cheeks','clap'].includes(gest),low=hands.map(()=>!front);
+ [-1,1].forEach((sx,k)=>{if(low[k])arm(sx,hands[k])});
  // الرأس
  g.save();g.translate(0,-292);
  const nod=speak*Math.sin(t*6.5+seed)*.035+listen*Math.max(0,Math.sin(t*2.4+seed))*.05;
- g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04);
+ g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04-lag*.06);
  g.translate(0,nod*120);
  for(const sx of [-1,1]){
   if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);
@@ -215,9 +242,9 @@ function character(c,st,t,seed){
  if(c.acc==='flower'){g.save();g.translate(-78,-118);for(let k=0;k<5;k++){const a=k*TAU/5;el(Math.cos(a)*15,Math.sin(a)*15,12,12,'#ff8fc8')}el(0,0,10,10,'#ffd43b');g.restore()}
  if(mood==='sad'){const k=(t*.8+seed)%1;el(-62,25+k*55,8,12,'rgba(110,190,255,'+(1-k)+')')}
  g.restore();
- [-1,1].forEach((sx,k)=>{if(!low[k])hose(sx,hands[k])});
+ [-1,1].forEach((sx,k)=>{if(!low[k])arm(sx,hands[k])});
  g.restore();
- const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*H1[1]];
+ const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*(H1[1]+lag*46-LEG)];
 }
 // النجمتان: حدّ مزدوج، تظليل، ولمعة تلمع حولها نجوم صغيرة، وماما برموش
 function starChar(c,st,t,seed,o){
