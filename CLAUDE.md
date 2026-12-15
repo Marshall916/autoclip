@@ -11,6 +11,6 @@
 
 ## Kids Studio（儿童动画工具）
 - 视频默认做成 YouTube Shorts（竖屏 1080×1920，≤3 分钟），见 `kids_studio/README.md`。
-- 每次做完一个 Shorts，交付视频后必须同时给出**阿拉伯语**的 YouTube 标题和简介（描述），并存到
-  `kids_studio/episodes/<id>.youtube.md`。标题 ≤100 字符、关键词靠前、带一个 emoji；简介包含：故事钩子、孩子学到什么、给家长的一句互动建议、适合年龄、末尾 3–7 个阿拉伯语话题标签和 `#Shorts`。
+- 每次做完一个 Shorts，交付视频后必须同时给出：**阿拉伯语标题**（只要标题，不要简介/描述）、**缩略图**（竖屏 1080×1920）和**优质标签**（Tags）。
+  数据写在剧集 JSON 的 `youtube` 字段（title、tags、thumbnail），用 `python -m kids_studio youtube <ep.json> -o <dir>` 生成（`make` 对 Shorts 会自动生成）。标题 ≤100 字符、关键词靠前、带一个 emoji；标签 15–20 个、总长 ≤500 字符，以阿拉伯语为主，少量英文。缩略图：角色大而清楚、表情鲜明、阿拉伯语大字标题（2–4 个词）加一个对话气泡，不遮挡角色的脸。
 - 提醒用户在上传时把视频设置为「面向儿童」（Made for Kids）。

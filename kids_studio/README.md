@@ -30,6 +30,7 @@ python -m kids_studio preview episodes/ep003.json -o shots/   # صورة لكل 
 python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)
 python -m kids_studio fetch-voice                    # مرة واحدة: صوت Piper العربي وRhubarb من GitHub
 python -m kids_studio make episodes/ep003.json -o ep003.mp4 --voice   # مع تعليق صوتي ومزامنة شفاه
+python -m kids_studio youtube episodes/ep004.json -o out/   # عنوان + صورة مصغّرة 1080×1920 + وسوم (تلقائي بعد make للشورتس)
 python -m kids_studio qa video.mp4                   # فحص أي فيديو جاهز (--format shorts|episode)
 python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 ```

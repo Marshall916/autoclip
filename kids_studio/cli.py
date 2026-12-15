@@ -105,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--keep-audio", help="مجلد يُحفظ فيه music.wav وvoice.wav")
     sub.add_parser("fetch-voice")
     sub.add_parser("install-iris", help="بناء IRIS (EA) لفحص الصرع الضوئي")
+    p = sub.add_parser("youtube", help="عنوان يوتيوب وصورة مصغّرة ووسوم الشورتس من الحلقة"); p.add_argument("episode"); p.add_argument("-o", "--out", default=".")
     p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float); p.add_argument("--format", choices=sorted(T.FORMATS), default=T.DEFAULT_FORMAT); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
     a = ap.parse_args(argv)
@@ -161,9 +162,28 @@ def main(argv: list[str] | None = None) -> int:
             print(f"العلو بعد الإصلاح: {m['input_i']} LUFS، الذروة {m['input_tp']} dBTP")
         vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"), fmt=T.fmt(ep).name)
         print(vrep.text("الفيديو"))
+        if T.fmt(ep).name == "shorts":   # كل شورتس: عنوان وصورة مصغّرة ووسوم بجانب الفيديو
+            from . import thumbnail
+            bad = thumbnail.problems(ep)
+            if bad:
+                print("! بيانات يوتيوب ناقصة: " + "؛ ".join(bad))
+            else:
+                img, md = thumbnail.publish(ep, out.parent)
+                print(f"• يوتيوب: {md.name} و{img.name}")
         (out.with_suffix(".qa.json")).write_text(json.dumps({"script": rep.to_dict(), "video": vrep.to_dict(), "notes": notes},
                                                             ensure_ascii=False, indent=1), encoding="utf-8")
         return 0 if vrep.ok else 1
+    if a.cmd == "youtube":
+        from . import thumbnail
+        ep = load(a.episode)
+        bad = thumbnail.problems(ep)
+        if bad:
+            print("✗ بيانات يوتيوب ناقصة: " + "؛ ".join(bad))
+            return 1
+        img, md = thumbnail.publish(ep, a.out)
+        print(md.read_text(encoding="utf-8"))
+        print(f"الصورة المصغّرة: {img}")
+        return 0
     if a.cmd == "qa":
         rep = media_qa.check(a.video, a.target or T.fmt(a.format).target_seconds, a.age, fmt=a.format)
         _print(rep, a.json, "الفيديو")

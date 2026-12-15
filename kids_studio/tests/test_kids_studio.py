@@ -475,3 +475,27 @@ def test_camera_keys_outside_camera_warn(ep):
     bad["segments"][2]["shots"][0]["shot"] = "wide"
     assert "camera_keys" in codes(script_qa.check(bad), "warn")
     assert "camera_keys" not in codes(script_qa.check(ep), "warn")
+
+
+# ---------- بيانات يوتيوب لكل شورتس: عنوان وصورة مصغّرة ووسوم
+@pytest.mark.parametrize("name", ["ep003s.json", "ep004.json"])
+def test_shorts_have_youtube_metadata(name):
+    from kids_studio import thumbnail
+    ep = load(EP.with_name(name))
+    assert thumbnail.problems(ep) == []
+    assert thumbnail.tags_length(ep["youtube"]["tags"]) <= 500
+
+
+def test_tags_length_counts_quotes_and_commas():
+    from kids_studio import thumbnail
+    assert thumbnail.tags_length(["أ", "ب ج"]) == 1 + 5 + 1
+
+
+def test_thumbnail_is_vertical_jpeg(tmp_path):
+    from PIL import Image
+    from kids_studio import thumbnail
+    img, md = thumbnail.publish(load(EP.with_name("ep004.json")), tmp_path)
+    im = Image.open(img)
+    assert im.format == "JPEG" and im.size == (1080, 1920) and img.stat().st_size < 2_000_000
+    text = md.read_text(encoding="utf-8")
+    assert "العنوان" in text and "الوسوم" in text and "الشرح" not in text
