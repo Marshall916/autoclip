@@ -1,4 +1,4 @@
-const W=1920,H=1080,cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1920,H=1080,cv=document.getElementById('c');let g=cv.getContext('2d'); // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
 const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
@@ -72,8 +72,13 @@ function mouthShape(v){
 }
 const LOOK={rabbit:['#ffffff','#d9d2ee','#ffa8c5'],cat:['#ffc36b','#ee8a2f','#ffd9b0'],bear:['#c98d5c','#8f5a35','#f2d2ae']};
 function star(x,y,R,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
+// ارتفاع القفزة في لحظة ما (نفس معادلة character) لحساب السرعة والحركة الثانوية
+function hopDy(action,st,t,seed){const BT=st.bt??t,ph=st.beat?Math.PI*BT/st.beat:t*TAU*1.5+seed;
+ if(action==='hop'||action==='jump'){const h=Math.abs(Math.sin(ph*(action==='jump'?(st.beat?.5:.65):1)));return -h*(action==='jump'?150:75)}return 0}
 function character(c,st,t,seed){
  const {x,y,mood,action,talk}=st,s=c.scale||1,fc=st.face||1,lk=(st.look||0)*fc;let dy=0,sq=1,tilt=0;
+ // سرعة عمودية تقريبية (بكسل/ث): سالبة عند الصعود. الأذنان والذيل يتأخران عن الجسم (follow-through)
+ const dt_=.07,st0={...st,bt:st.bt!=null?st.bt-dt_:undefined},vy=(hopDy(action,st,t,seed)-hopDy(action,st0,t-dt_,seed))/dt_,lag=clamp(vy/1400,-1,1);
  // الرقص على الإيقاع: قفزة لكل نبضة (hop) أو كل نبضتين (jump) على شبكة زمنية مطلقة
  const BT=st.bt??t,ph=st.beat?Math.PI*BT/st.beat:t*TAU*1.5+seed,ph2=t*TAU*1.7+seed,walk=action==='walk';
  if(action==='hop'||action==='jump'){const h=Math.abs(Math.sin(ph*(action==='jump'?(st.beat?.5:.65):1)));dy=-h*(action==='jump'?150:75);sq=.9+.14*h}
@@ -87,7 +92,7 @@ function character(c,st,t,seed){
  el(x,y+8,120*s*(1+dy/500),24*s,'rgba(0,0,0,.2)');
  g.save();g.translate(x,y+dy*s);g.scale(fc,1);g.scale(s*(2-sq),s*sq);g.rotate(tilt);
  const ball=(bx,by,rx,ry,rot=0)=>el(bx,by,rx,ry,rad(bx,by,Math.max(rx,ry),light,dark),rot);
- if(c.kind==='cat'){g.strokeStyle=dark;g.lineWidth=34;g.lineCap='round';g.beginPath();g.moveTo(70,-60);g.quadraticCurveTo(190,-60,160+Math.sin(t*(walk?6:3))*(walk?40:30),-190);g.stroke()}
+ if(c.kind==='cat'){g.strokeStyle=dark;g.lineWidth=34;g.lineCap='round';g.beginPath();g.moveTo(70,-60);g.quadraticCurveTo(190,-60,160+Math.sin(t*(walk?6:3))*(walk?40:30)+lag*30,-190+lag*70);g.stroke()}
  let f1=[-52,-14],f2=[52,-14];
  if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);f1=[-52+sw*34,-14-Math.max(0,cw)*24];f2=[52-sw*34,-14-Math.max(0,-cw)*24]}
  ball(f1[0],f1[1],52,28);ball(f2[0],f2[1],52,28);
@@ -95,10 +100,10 @@ function character(c,st,t,seed){
  const wave=action==='wave'?-2.1+Math.sin(st.beat?ph*2:t*11)*.4:action==='jump'?-2.3:st.hold?-.6:.45;
  st.hand=[x+fc*s*(78+90*Math.cos(wave)),y+dy*s+s*(-135+90*Math.sin(wave))];
  for(const sx of [-1,1]){let a=(sx>0?wave:(action==='jump'?-2.3:.45));if(walk&&a===.45)a=.45+Math.sin(ph2+(sx>0?0:Math.PI))*.55;g.save();g.translate(sx*78,-135);g.scale(sx,1);g.rotate(a);ball(38,0,52,26);g.restore()}
- if(c.scarf){g.fillStyle=c.scarf;g.beginPath();g.roundRect(-78,-188,156,36,18);g.fill();g.beginPath();g.roundRect(28,-175,34,82+Math.sin(t*(walk?9:4))*(walk?16:6),14);g.fill()}
+ if(c.scarf){g.fillStyle=c.scarf;g.beginPath();g.roundRect(-78,-188,156,36,18);g.fill();g.beginPath();g.roundRect(28,-175,34,82+Math.sin(t*(walk?9:4))*(walk?16:6)-lag*22,14);g.fill()}
  g.translate(0,-292);g.rotate(Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(mood==='thinking'?.12*Math.sin(t*1.2):0)+lk*.04);
  for(const sx of [-1,1]){
-  if(c.kind==='rabbit'){const droop=mood==='sad'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05));g.save();g.translate(sx*55,-90);g.rotate(a);ball(0,-100,38,125);el(0,-100,18,92,inner);g.restore()}
+  if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45);g.save();g.translate(sx*55,-90);g.rotate(a);ball(0,-100,38,125);el(0,-100,18,92,inner);g.restore()}
   else if(c.kind==='cat'){g.beginPath();g.moveTo(sx*125,-30);g.lineTo(sx*115,-165);g.lineTo(sx*30,-110);g.fillStyle=dark;g.fill();g.beginPath();g.moveTo(sx*106,-60);g.lineTo(sx*102,-132);g.lineTo(sx*55,-103);g.fillStyle=inner;g.fill()}
   else{ball(sx*98,-92,48,48);el(sx*98,-92,26,26,inner)}}
  ball(0,0,138,122);
@@ -152,7 +157,7 @@ function effects(list,t){
   if(f==='confetti')for(let i=0;i<150;i++){const y=((rnd(i)*1300+t*(150+rnd(i+1)*170))%1300)-100,x=rnd(i+2)*W+Math.sin(t*2+i)*40;g.save();g.translate(x,y);g.rotate(t*3+i);g.fillStyle=`hsl(${i*47%360},90%,60%)`;g.fillRect(-10,-6,20,12*Math.abs(Math.sin(t*4+i))+2);g.restore()}
  }
 }
-const FONT='"DejaVu Sans", sans-serif';
+const FONT='"Baloo Bhaijaan 2", "DejaVu Sans", sans-serif'; // Baloo Bhaijaan 2 (OFL) يُحمَّل من vendor/fonts في make.py
 function wrap(text,max){const out=[];let line=[];for(const w of text.split(' ')){if(g.measureText([...line,w].join(' ')).width>max&&line.length){out.push(line);line=[w]}else line.push(w)}if(line.length)out.push(line);return out}
 function caption(sc,t){
  if(!sc.text)return;g.save();g.direction='rtl';g.font='bold 52px '+FONT;g.textBaseline='middle';
@@ -320,6 +325,32 @@ function foreground(bg,t){
 let TOD='day';
 function cueAt(list,t){if(!list)return null;for(const c of list)if(t>=c[0]&&t<c[1])return c[2];return 'X'}
 const SHOTZ={wide:1,medium:1.38,close:1.85};
+// عمق الميدان بسرعة: نرسم في لوحة جانبية بنفس الكاميرا، ثم نصغّرها ونكبّرها (تنعيم = تضبيب).
+// مرشح blur في Canvas بطيء جداً بلا بطاقة رسومات (~10ث للإطار)، وهذه الطريقة ~15ms.
+const BL={};
+function blurred(fn,amount,keepAlpha){
+ const main=g,T=main.getTransform();
+ if(!BL.full){BL.full=document.createElement('canvas');BL.full.width=W;BL.full.height=H;BL.small=document.createElement('canvas')}
+ const ox=BL.full.getContext('2d');ox.setTransform(1,0,0,1,0,0);ox.clearRect(0,0,W,H);ox.setTransform(T);
+ g=ox;try{fn()}finally{g=main}
+ const k=Math.max(2,Math.round(amount)),sw=Math.round(W/k),sh=Math.round(H/k);
+ BL.small.width=sw;BL.small.height=sh;const sx=BL.small.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(BL.full,0,0,sw,sh);
+ main.save();main.setTransform(1,0,0,1,0,0);main.imageSmoothingQuality='high';main.drawImage(BL.small,0,0,W,H);main.restore()}
+// ---------- اللمسة النهائية: ملمس ورق رسم (simplex-noise، MIT) وتظليل خفيف للأطراف
+let PAPER=null;
+function paper(){
+ if(PAPER!==null)return PAPER;PAPER=false;
+ if(typeof SimplexNoise==='undefined')return PAPER;
+ const w=640,h=360,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),n=new SimplexNoise('hay-al-asdiqaa');
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const v=.5+.22*n.noise2D(x/120,y/120)+.12*n.noise2D(x/30,y/30)+.08*n.noise2D(x/4,y/4),k=(y*w+x)*4,c=Math.round(clamp(v)*255);
+  im.data[k]=c;im.data[k+1]=c;im.data[k+2]=c;im.data[k+3]=255}
+ cx.putImageData(im,0,0);PAPER=cv;return PAPER}
+function look(sc){
+ const pp=paper();
+ if(pp){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.24;g.drawImage(pp,0,0,W,H);g.restore()}
+ const v=g.createRadialGradient(W/2,H*.55,H*.45,W/2,H*.55,W*.72);v.addColorStop(0,'rgba(40,20,60,0)');v.addColorStop(1,'rgba(40,20,60,.22)');
+ g.fillStyle=v;g.fillRect(0,0,W,H)}
 function drawFrame(story,si,t){
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';
  const acts=(sc.actors||[]).map(a=>{const from=a.from??a.x,move=ease(t/(sc.duration*.55));const c=story.characters[a.who];
@@ -332,8 +363,10 @@ function drawFrame(story,si,t){
  else{let fx=W/2,fy=H*.62;if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?280:200)*sc_}
   fx=clamp(fx,W/(2*z),W-W/(2*z));fy=clamp(fy,H/(2*z),H-H/(2*z));g.translate(W/2,H/2);g.scale(z,z);g.translate(-fx,-fy)}
  PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;
- background(sc.background,t);
- if((sc.effects||[]).includes('rainbow'))rainbow(t);
+ // عمق الميدان: الخلفية تضبب قليلاً في اللقطة المتوسطة والقريبة فتبرز الشخصية
+ const dof=sc.shot==='close'?5:sc.shot==='medium'?3:0;
+ const bgDraw=()=>{background(sc.background,t);if((sc.effects||[]).includes('rainbow'))rainbow(t)};
+ if(dof)blurred(bgDraw,dof);else bgDraw();
  acts.forEach((o,i)=>{const {a,c,from,move,px,ay,moving}=o;
   const vis=sc.lipsync?cueAt(sc.lipsync[a.who],t):null;
   const talking=!sc.lipsync&&sc.speaker===a.who&&t>.6&&t<sc.duration-1.2;
@@ -345,8 +378,9 @@ function drawFrame(story,si,t){
   character(c,st,t,i*1.7);o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
  drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي
- if(!sc.nofg)foreground(sc.background,t);
+ if(!sc.nofg){if(dof)blurred(()=>foreground(sc.background,t),dof*1.6,true);else foreground(sc.background,t)}
  effects(sc.effects,t);g.restore();
+ look(sc);
  if(sc.title){const k=ease(t/.8),b=1+Math.sin(k*Math.PI)*.18;g.save();g.translate(W/2,150);g.scale(k*b,k*b);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font='bold 128px '+FONT;g.lineJoin='round';
   g.lineWidth=34;g.strokeStyle='#3b1d6e';g.strokeText(sc.title,0,0);g.lineWidth=14;g.strokeStyle='#fff';g.strokeText(sc.title,0,0);g.fillStyle=lin(-70,70,'#ffe44d','#ff6b35');g.fillText(sc.title,0,0);g.restore()}
  caption(sc,t);

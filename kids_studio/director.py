@@ -124,6 +124,11 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             sc["tod"] = tod
         if spec.theme and kind != prev_kind:
             sc["theme"] = True
+        # بطاقات العنوان بخط Baloo Bhaijaan 2: اسم السلسلة ثم اسم الحلقة في الشارة
+        if kind == "intro" and i == 0:
+            sc["title"] = bible.SERIES_NAME
+        elif kind == "intro" and i == 1 and ep.get("title"):
+            sc["title"] = ep["title"]
         size, focus = shots[n]
         if size != "wide":
             sc["shot"] = size

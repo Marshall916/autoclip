@@ -4,6 +4,8 @@
 - Piper TTS (piper-tts على PyPI، GPL-3.0، OHF-Voice/piper1-gpl): يُستدعى كمكتبة منفصلة لتحويل النص العربي إلى كلام.
   الصوت: ar_JO-kareem-medium (من إصدار tts-models في k2-fsa/sherpa-onnx). صوت رجل بالغ أردني،
   فنرفع طبقته لكل شخصية بمرشح rubberband في ffmpeg.
+- libtashkeel (MIT): تشكيل النص آلياً قبل القراءة (tashkeel.py).
+- pedalboard (Spotify، GPL-3.0): تنظيف الصوت وغرفة صغيرة.
 - Rhubarb Lip Sync (DanielSWolf، رخصة MIT مع مكونات أخرى): يُستدعى كبرنامج خارجي، يحلل الصوت (-r phonetic
   لأنه لا يعرف العربية) ويعطي أشكال الفم A–H وX، ويرسمها المحرك (mouthShape).
 
@@ -106,7 +108,11 @@ def fetch(log=print) -> None:
             with zipfile.ZipFile(arc) as z:
                 z.extractall(CACHE)
         os.chmod(CACHE / "Rhubarb-Lip-Sync-1.14.0-Linux" / "rhubarb", 0o755)
-    log(f"جاهز: {voice_model()} و{rhubarb_bin()}")
+    from .music import GENERALUSER, GENERALUSER_URL
+    if not GENERALUSER.is_file():
+        log("تنزيل SoundFont GeneralUser GS…")
+        urllib.request.urlretrieve(GENERALUSER_URL, GENERALUSER)
+    log(f"جاهز: {voice_model()} و{rhubarb_bin()} و{GENERALUSER}")
 
 
 @dataclass
@@ -115,6 +121,30 @@ class VoiceTrack:
     lipsync: dict[int, dict[str, list[list]]] = field(default_factory=dict)   # رقم اللقطة ← {من: [[t0، t1، شكل]]}
     lines: int = 0
     warnings: list[str] = field(default_factory=list)
+
+
+def prepare_text(text: str) -> str:
+    """تشكيل آلي (libtashkeel) يحفظ تشكيل المؤلف ويكمله، فينطق Piper الحركات وأواخر الكلمات."""
+    from . import tashkeel
+    return tashkeel.tashkeel(text) if tashkeel.available() else text
+
+
+def polish(sig: np.ndarray, who: str) -> np.ndarray:
+    """تنظيف الصوت بـpedalboard (Spotify، GPL-3.0) إن وُجد: إزالة الهدير، وحضور أوضح، وضغط لطيف، وغرفة صغيرة."""
+    try:
+        import pedalboard as pb
+    except ImportError:
+        return sig
+    room = 0.10 if who != "narrator" else 0.05
+    board = pb.Pedalboard([
+        pb.HighpassFilter(cutoff_frequency_hz=100),
+        pb.PeakFilter(cutoff_frequency_hz=300, gain_db=-2.0, q=1.0),     # أقل «علبية»
+        pb.PeakFilter(cutoff_frequency_hz=3200, gain_db=3.0, q=0.9),     # وضوح الحروف
+        pb.HighShelfFilter(cutoff_frequency_hz=9000, gain_db=-3.0),      # أقل صفيراً بعد رفع الطبقة
+        pb.Compressor(threshold_db=-20, ratio=3, attack_ms=5, release_ms=90),
+        pb.Reverb(room_size=0.18, damping=0.6, wet_level=room, dry_level=1.0, width=0.6),
+    ])
+    return board(sig.astype(np.float32)[None, :], SR)[0].astype(np.float64)
 
 
 def _tts(voice, cfg_cls, text: str, length: float, out: Path) -> None:
@@ -177,7 +207,7 @@ def build(ep: dict, out: Path, sung_notes: list[tuple[float, float]] | None = No
                 who = line.get("who") if line.get("kind") != "narrate" else "narrator"
                 v = VOICES.get(who, VOICES["narrator"])
                 raw = tmp / f"{n}_{j}_raw.wav"
-                _tts(voice, Cfg, line["text"], v["length"], raw)
+                _tts(voice, Cfg, prepare_text(line["text"]), v["length"], raw)
                 clips.append((line, who, v, raw, _dur(raw)))
             need = sum(c[4] for c in clips) + GAP * max(0, len(clips) - 1) + sum(float(c[0].get("pause_after", 0)) for c in clips[:-1])
             room = (b - a) - START - TAIL
@@ -190,8 +220,8 @@ def build(ep: dict, out: Path, sung_notes: list[tuple[float, float]] | None = No
                 tempo = tmp / f"{raw.stem}_t.wav"
                 _ff(raw, tempo, f"atempo={speed:.3f}" if speed != 1.0 else "anull")
                 formant = ":formant=preserved" if v["formant"] else ""
-                _ff(tempo, fin, f"rubberband=pitch={v['pitch']}{formant},highpass=f=90,acompressor=threshold=0.2:ratio=3:attack=5:release=80")
-                sig = read_wav(fin).mean(1)
+                _ff(tempo, fin, f"rubberband=pitch={v['pitch']}{formant}")
+                sig = polish(read_wav(fin).mean(1), who)
                 at = a + t
                 room_left = int((b - TAIL - at) * SR)
                 sig = sig[:max(0, room_left)]

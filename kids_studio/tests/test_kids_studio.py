@@ -276,3 +276,36 @@ def test_media_check_and_fix(tmp_path):
     m = media_qa.fix_loudness(src, fixed)
     assert abs(float(m["input_i"]) - T.LOUDNESS_TARGET) <= T.LOUDNESS_TOL
     assert "loudness" not in codes(media_qa.check(fixed, target_seconds=8))
+
+
+# ---------- أدوات مفتوحة المصدر: التشكيل والعناوين والخط
+
+@pytest.mark.skipif(not __import__("kids_studio.tashkeel", fromlist=["available"]).available(), reason="onnxruntime غير متاح")
+def test_tashkeel_matches_upstream_and_keeps_author_marks():
+    from kids_studio.tashkeel import tashkeel
+    # نفس اختبار libtashkeel الأصلي
+    import unicodedata
+    nfc = lambda x: unicodedata.normalize("NFC", x)   # ترتيب الشدة والفتحة لا يهم
+    assert nfc(tashkeel("بسم الله الرحمن الرحيم")) == nfc("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم")
+    out = tashkeel("هذه طائرتي! لن أعطيها لأحد 3 مرات")
+    assert normalize(out) == normalize("هذه طائرتي! لن أعطيها لأحد 3 مرات")   # الحروف لم تتغير
+    assert "!" in out and "3" in out
+    assert out.count("َ") + out.count("ِ") + out.count("ُ") >= 8
+    assert tashkeel("") == ""
+
+
+def test_director_adds_title_cards(ep):
+    story, _ = director.direct(ep)
+    assert story["scenes"][2]["title"] == bible.SERIES_NAME
+    assert story["scenes"][3]["title"] == ep["title"]
+    assert sum(1 for s in story["scenes"] if s.get("title")) == 2
+
+
+def test_engine_vendor_assets_present():
+    eng = Path(director.__file__).resolve().parent / "engine"
+    assert (eng / "vendor" / "fonts" / "BalooBhaijaan2.ttf").stat().st_size > 100_000
+    assert (eng / "vendor" / "fonts" / "OFL-BalooBhaijaan2.txt").is_file()
+    assert "SimplexNoise" in (eng / "vendor" / "simplex-noise.js").read_text()
+    js = (eng / "engine.js").read_text()
+    for needle in ("Baloo Bhaijaan 2", "function blurred", "soft-light", "hopDy"):
+        assert needle in js

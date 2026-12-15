@@ -15,11 +15,27 @@
 | [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) | 2.9k | MIT (والمكونات BSD/MIT) | برنامج خارجي `-r phonetic` | الفم كان يتحرك بموجة عشوائية؛ الآن أشكال A–H مطابقة للصوت |
 | ffmpeg `rubberband` | — | (مضمّن في ffmpeg) | رفع طبقة الصوت لكل شخصية | صوت رجل بالغ واحد ← 6 أصوات (نونو، مشمش، دبدوب، لمعة، ماما، الراوي) |
 
+### الجولة الثانية: الجودة والشخصيات والتصميم
+
+| الأداة | النجوم | الرخصة | كيف نستعملها | المشكلة التي تحلها |
+|---|---|---|---|---|
+| [libtashkeel](https://github.com/mush42/libtashkeel) (نموذج Hareef) | 55 | MIT | النموذج `model.onnx` وجداول الرموز منسوخة في `kids_studio/third_party/libtashkeel`، والمنطق منقول إلى Python في `tashkeel.py` (onnxruntime) | Piper كان يقرأ النص غير المشكول بتخمين. الآن كل سطر يُشكَّل قبل القراءة، مع الحفاظ على تشكيل المؤلف |
+| [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) | 244 | رخصة حرة تسمح بالاستعمال التجاري | SoundFont يُنزَّل بـ`fetch-voice` ويُفضَّل على FluidR3 تلقائياً | آلات أنعم وأدق (الجلوكنشبيل والجيتار والأصوات البشرية) |
+| [pedalboard](https://github.com/spotify/pedalboard) (Spotify) | 6.6k | GPL-3.0 | مكتبة في `voice.polish`: مرشح هدير، وتوازن ترددي، وضاغط، وغرفة صغيرة | صوت TTS جاف و«علبي» بعد رفع الطبقة، فصار أوضح وأقرب لعالم الحلقة |
+| [Baloo Bhaijaan 2](https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2) (google/fonts) | 20.9k (المستودع) | SIL OFL 1.1 | مضمّن في `engine/vendor/fonts`، ويُحمَّل في صفحة المحرك | بطاقة عنوان السلسلة والحلقة، واللافتات والترجمة، بخط عربي مدوّر طفولي بدل DejaVu |
+| [simplex-noise.js](https://github.com/jwagner/simplex-noise.js) 2.4.0 | 1.9k | MIT | `engine/vendor/simplex-noise.js` | ملمس ورق رسم ناعم يعطي الإطار مظهر كتاب قصص بدل الرسم الرقمي المسطح |
+
+وإضافات في المحرك نفسه، بلا مكتبات:
+- **عمق الميدان:** الخلفية تُضبَّب في اللقطات المتوسطة والقريبة فتبرز الشخصية. مرشح `blur` في Canvas يأخذ ~10ث للإطار بلا بطاقة رسومات، فنرسم في لوحة جانبية ونصغّرها ونكبّرها (~15ms).
+- **الحركة الثانوية:** الأذنان وذيل القطة والوشاح تتأخر عن الجسم في القفز (follow-through)، محسوبة من سرعة القفزة.
+- **تظليل الأطراف (vignette)** خفيف يركز النظر في الوسط.
+- **الترميز:** x264 بإعداد `-tune animation` وCRF 18 بدل 19/veryfast، فتبقى الحواف والمساحات اللونية نظيفة.
+
 ### كيف ترتبط ببعضها
 
 ```
-episode.json ─► music.py ─(pretty_midi → MIDI → FluidSynth + FluidR3)─► music.wav  + أزمنة نوتات الغناء
-            └─► voice.py ─(Piper → rubberband → Rhubarb)──────────────► voice.wav  + أشكال الفم لكل لقطة
+episode.json ─► music.py ─(pretty_midi → MIDI → FluidSynth + GeneralUser GS)─► music.wav  + أزمنة نوتات الغناء
+            └─► voice.py ─(libtashkeel → Piper → rubberband → pedalboard → Rhubarb)─► voice.wav  + أشكال الفم
             └─► director.py ─(أحجام لقطات، أدوات، نبض، lipsync)─► story.json
 story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خفض الموسيقى تحت الكلام) ─► media_qa (‎-14 LUFS)
 ```
@@ -35,6 +51,10 @@ story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خف
 - **صوت kareem**: مستودع بيانات التدريب بلا رخصة معلنة. **لا تنشر تجارياً بهذا الصوت قبل التأكد**، أو استبدله بصوت مسجّل أو مرخّص (الخطوة 2.2 أدناه).
 - **FluidSynth (LGPL)**: برنامج خارجي، لا قيود على الصوت الناتج.
 - **FluidR3_GM (MIT)** و**Rhubarb (MIT)**: مسموح تجارياً، والناتج ملكنا.
+- **libtashkeel (MIT)** و**simplex-noise (MIT)**: منسوخان مع رخصتيهما (`third_party/libtashkeel/LICENSE`، `engine/vendor/LICENSE-simplex-noise`).
+- **Baloo Bhaijaan 2 (OFL)**: مسموح تضمينه واستعماله في الفيديو، والرخصة بجانبه. لا يُباع الخط منفرداً.
+- **GeneralUser GS**: يسمح بالاستعمال التجاري للموسيقى الناتجة. المؤلف لا يضمن 100% مصدر كل عينة، ولم تُسجَّل شكوى منذ 2000.
+- **pedalboard (GPL-3.0)**: مثل Piper، مكتبة تُستدعى أثناء الإنتاج.
 
 ## 2. المرشحون للمرحلة التالية (لم تُستورد بعد)
 

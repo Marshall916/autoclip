@@ -21,11 +21,26 @@ def load(path):
             assert a["who"] in s["characters"], f"مشهد {i}: شخصية غير معرّفة {a['who']}"
     return s
 
+# المحرك يُقرأ مرة واحدة عند بدء الإخراج، فلا يتغير شكل الحلقة إن عُدّل الملف أثناء الإخراج
+ENGINE_JS = Path(os.environ.get("STUDIO_ENGINE", HERE / "engine.js")).read_text(encoding="utf-8")
+
+def font_faces():
+    """خطوط vendor/fonts (OFL) مضمّنة في الصفحة: Baloo Bhaijaan 2 للعناوين واللافتات."""
+    css = ""
+    f = HERE / "vendor" / "fonts" / "BalooBhaijaan2.ttf"
+    if f.is_file():
+        css += "@font-face{font-family:'Baloo Bhaijaan 2';font-weight:400 800;src:url(data:font/ttf;base64," + base64.b64encode(f.read_bytes()).decode() + ")}"
+    return css
+
 def open_page(p, mode="2d"):
     b = p.chromium.launch()
     pg = b.new_page()
-    pg.set_content('<meta charset="utf-8"><canvas id="c" width="1920" height="1080"></canvas>')
-    pg.add_script_tag(content=Path(os.environ.get("STUDIO_ENGINE", HERE / "engine.js")).read_text(encoding="utf-8"))
+    pg.set_content('<meta charset="utf-8"><style>' + font_faces() + '</style><canvas id="c" width="1920" height="1080"></canvas>')
+    noise = HERE / "vendor" / "simplex-noise.js"
+    if noise.is_file():
+        pg.add_script_tag(content=noise.read_text(encoding="utf-8"))
+    pg.add_script_tag(content=ENGINE_JS)
+    pg.evaluate("document.fonts.load('bold 80px \"Baloo Bhaijaan 2\"').then(()=>document.fonts.ready).then(()=>true)")
     if mode == "3d":
         pg.add_script_tag(content=(HERE / "engine3d.js").read_text(encoding="utf-8"))
     return b, pg
@@ -37,7 +52,7 @@ def render_scene(job):
     story, i, out = job
     n = round(story["scenes"][i]["duration"] * FPS)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",
-        "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", out], stdin=subprocess.PIPE)
+        "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-tune", "animation", out], stdin=subprocess.PIPE)
     with sync_playwright() as p:
         b, pg = open_page(p, story.get("mode", "2d"))
         for f in range(n):

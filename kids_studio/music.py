@@ -3,7 +3,8 @@
 مستورد من المصادر المفتوحة:
 - pretty_midi (MIT) لكتابة النوتة MIDI.
 - FluidSynth (LGPL-2.1) يُستدعى كبرنامج خارجي لتحويل MIDI إلى صوت.
-- SoundFont FluidR3_GM (MIT) لأصوات الآلات (حزمة fluid-soundfont-gm).
+- SoundFont GeneralUser GS (mrbumpy409، رخصة حرة تسمح بالاستعمال التجاري) إن نُزّل بـ fetch-voice،
+  وإلا FluidR3_GM (MIT) من حزمة fluid-soundfont-gm.
 
 ما يفعله:
 - لحن للأغنية خاص بكل حلقة (البذرة = رقم الحلقة): مقطع (verse) ولازمة (chorus) قصيرة تتكرر بنفس اللحن،
@@ -60,8 +61,13 @@ STYLES: dict[str, dict] = {
 KEYS = (60, 62, 65, 67)  # دو، ري، فا، صول: مدى مريح لصوت طفل
 
 
+GENERALUSER_URL = "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/main/GeneralUser-GS.sf2"
+GENERALUSER = Path(os.environ.get("KIDS_STUDIO_CACHE", Path.home() / ".cache" / "kids_studio")) / "GeneralUser-GS.sf2"
+
+
 def soundfont() -> str | None:
-    for p in (os.environ.get("KIDS_STUDIO_SF2"), *SF2_CANDIDATES):
+    """أفضل SoundFont متاح: GeneralUser GS (آلات أنعم وأدق، حر للاستعمال التجاري) ثم FluidR3_GM."""
+    for p in (os.environ.get("KIDS_STUDIO_SF2"), GENERALUSER, *SF2_CANDIDATES):
         if p and Path(p).is_file():
             return p
     return None

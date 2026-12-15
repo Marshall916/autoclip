@@ -27,4 +27,4 @@ include = ["backend", "backend.*", "kids_studio", "kids_studio.*"]
 
 [tool.setuptools.package-data]
 backend = ["prompt/*.txt", "prompt/**/*.txt"]
-kids_studio = ["episodes/*.json", "engine/*.js", "engine/*.py"]
+kids_studio = ["episodes/*.json", "engine/*.js", "engine/*.py", "engine/vendor/*", "engine/vendor/fonts/*", "third_party/libtashkeel/*"]

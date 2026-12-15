@@ -36,7 +36,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 - Python 3.10+، وffmpeg/ffprobe (مع مرشح rubberband للصوت).
 - للإخراج: المحرك المضمّن `kids_studio/engine/` (أو `KIDS_STUDIO_ENGINE=/path`) مع `numpy` و`playwright` (Chromium).
 - للموسيقى: `apt install fluidsynth fluid-soundfont-gm` و`pip install pretty_midi` (وإلا تُستعمل موسيقى المحرك المولّدة).
-- للصوت: `pip install piper-tts` ثم `python -m kids_studio fetch-voice`.
+- للصوت: `pip install piper-tts pedalboard onnxruntime` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
 - الاختبارات: `python -m pytest kids_studio/tests -q`
 
 ## الملفات
@@ -50,7 +50,9 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `writer.py` | الهيكل، والموجّه، والكتابة مع الإصلاح |
 | `director.py` | التحويل لصيغة المحرك: أحجام اللقطات تلقائياً (عامة/متوسطة/قريبة)، والأدوات، ووقت اليوم، والرقص على النبض، ومزامنة الشفاه |
 | `music.py` | لحن الأغنية الخاص بالحلقة وموسيقى المقاطع بآلات حقيقية (pretty_midi + FluidSynth + FluidR3_GM) |
-| `voice.py` | تعليق صوتي بـPiper لكل شخصية، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
+| `voice.py` | تعليق صوتي بـPiper لكل شخصية (مع تشكيل آلي وتنظيف بـpedalboard)، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
+| `tashkeel.py` | تشكيل النص العربي آلياً (نموذج libtashkeel، MIT) |
+| `third_party/`، `engine/vendor/` | نماذج وخطوط ومكتبات مستوردة مع رخصها (انظر `docs/research/OPEN_SOURCE_TOOLS.md`) |
 | `engine/` | المحرك المضمّن (مطوَّر من cartoon-studio): التعابير والأماكن والأدوات والكاميرا والمزج |
 | `media_qa.py` | فحص الفيديو وإصلاح العلو |
 | `render.py` | تشغيل المحرك |
@@ -60,7 +62,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 
 - **الصوت واحد مرفوع الطبقة:** Piper فيه صوت عربي واحد (رجل بالغ أردني). نرفع طبقته لكل شخصية، فالأصوات كرتونية وليست أطفالاً حقيقيين.
   بيانات تدريبه بلا رخصة معلنة: **لا تنشر تجارياً بهذا الصوت قبل التأكد** (انظر `docs/research/OPEN_SOURCE_TOOLS.md`).
-- **التشكيل:** Piper ينطق النص غير المشكول بتخمين. شكّل أسطر الكلام في الحلقة.
+- **التشكيل الآلي جيد لا كامل:** libtashkeel يشكّل كل سطر قبل القراءة، لكنه يخطئ أحياناً (مثل «يَحِبُّ» بدل «يُحِبُّ»). شكّل الكلمات المهمة بنفسك فيحترمها.
 - **الغناء بلا كلمات:** اللحن تعزفه أصوات بشرية «أوو» وتتحرك الأفواه على النوتات. الغناء بالكلمات يحتاج مغنياً أو نموذج غناء.
 - **أقصر لقطة 4 ثوانٍ** لأن المحرك يفرض ذلك (المواصفات تسمح بـ 2ث).
 - **كاشف القطع تقريبي:** يعتمد على اندفاعات الفرق بين الإطارات. المقياس الدقيق هو فحص السيناريو.
