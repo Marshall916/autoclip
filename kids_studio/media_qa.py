@@ -1,7 +1,7 @@
 """فحص الفيديو النهائي وإصلاح العلو (KIDS_TOOL_DESIGN.md §8). يعتمد على ffmpeg/ffprobe فقط.
 
 - المدة:    ffprobe
-- القطع:    فرق السطوع بين الإطارات المتتالية ← دفقات قصيرة (قطع حاد أو انتقال ناعم) ← طول اللقطات
+- القطع:    فرق السطوع في معظم خلايا الصورة بين الإطارات المتتالية ← دفقات قصيرة (قطع حاد أو انتقال ناعم) ← طول اللقطات
 - الوميض:   متوسط سطوع كل إطار (signalstats) ← تغيّرات متعاكسة كبيرة في نافذة ثانية واحدة
             (تقريب لمعيار WCAG 2.3.1: لا أكثر من 3 ومضات في الثانية)
 - العلو:    loudnorm (EBU R128) ← LUFS والذروة الحقيقية، والإصلاح بمرورين نحو ‎-14 LUFS
@@ -37,14 +37,20 @@ def has_audio(path: str | Path) -> bool:
     return bool(p.stdout.strip())
 
 
-def frame_diffs(path: str | Path) -> tuple[list[float], float]:
-    """متوسط الفرق المطلق في السطوع بين كل إطارين متتاليين (0–255)."""
-    p = _run(["ffmpeg", "-hide_banner", "-i", str(path), "-an", "-vf",
-              "scale=192:-2,tblend=all_mode=difference,signalstats,"
-              "metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"])
-    ds = [float(v) for v in re.findall(r"lavfi\.signalstats\.YAVG=([0-9.]+)", p.stdout)]
-    fps_m = re.search(r"([0-9.]+) fps", p.stderr)
-    return ds, float(fps_m.group(1)) if fps_m else 30.0
+def frame_diffs(path: str | Path, cells: tuple[int, int] = (32, 18), share: float = 0.6) -> tuple[list[float], float]:
+    """تغيّر الصورة بين كل إطارين متتاليين (0–255): الفرق الذي تتجاوزه نسبة share من خلايا شبكة صغيرة.
+    القطع والتلاشي يغيّران الصورة كلها، أما حركة الشخصيات (قفز جماعي مثلاً) فتغيّر جزءاً منها فقط،
+    فلا تُحسب قطعاً كما كان يحدث مع متوسط الفرق على الإطار كله."""
+    import numpy as np
+    w, h = cells
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-an", "-vf", f"scale={w}:{h}:flags=area,format=gray",
+                        "-f", "rawvideo", "-"], capture_output=True, check=False)
+    fr = np.frombuffer(p.stdout, dtype=np.uint8)
+    fr = fr[: len(fr) // (w * h) * (w * h)].reshape(-1, w * h).astype(np.int16)
+    d = np.abs(np.diff(fr, axis=0))
+    ds = np.quantile(d, 1 - share, axis=1).tolist() if len(d) else []
+    fps_m = re.search(r"([0-9.]+) fps", p.stderr.decode("utf-8", "replace"))
+    return [float(v) for v in ds], float(fps_m.group(1)) if fps_m else 30.0
 
 
 def cuts_from_diffs(ds: list[float], fps: float, level: float = CUT_LEVEL, max_len: float = CUT_MAX_LEN) -> list[float]:
@@ -106,6 +112,9 @@ def loudness(path: str | Path) -> dict:
     return json.loads(m.group(0))
 
 
+TRANSITION = 0.4
+
+
 def fix_loudness(src: str | Path, dst: str | Path) -> dict:
     """إصلاح بمرورين: يضبط العلو على ‎-14 LUFS والذروة ≤ ‎-1.5 dBTP، والفيديو ينسخ كما هو."""
     m = loudness(src)
@@ -116,7 +125,16 @@ def fix_loudness(src: str | Path, dst: str | Path) -> dict:
               "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)])
     if p.returncode != 0:
         raise RuntimeError("فشل إصلاح العلو: " + p.stderr[-400:])
-    return loudness(dst)
+    out = loudness(dst)
+    if float(out["input_tp"]) > T.TRUE_PEAK_MAX:
+        # الوضع الخطي لا يحدّ الذروات (ضربات الموسيقى): نعيد بالوضع الديناميكي بمحدِّد الذروة الحقيقية
+        p = _run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:v", "copy", "-af",
+                  f"loudnorm=I={T.LOUDNESS_TARGET}:TP={tp - 0.5}:LRA=11", "-ar", "48000",
+                  "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)])
+        if p.returncode != 0:
+            raise RuntimeError("فشل إصلاح العلو: " + p.stderr[-400:])
+        out = loudness(dst)
+    return out
 
 
 def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5") -> Report:
@@ -130,9 +148,13 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
         r.fail("duration", f"مدة الفيديو {dur:.1f}ث والمطلوب {target_seconds:g}ث ±{T.TOTAL_TOLERANCE:g}")
 
     # نتجاهل ظهور الصورة في البداية واختفاءها في النهاية
-    cuts = [c for c in scene_cuts(path) if 0.5 < c < dur - 0.5]
+    cuts = [c for c in scene_cuts(path) if 0.5 < c < dur - 1.0]
     bounds = [0.0] + cuts + [dur]
-    shots = [b - a for a, b in zip(bounds, bounds[1:]) if b - a > 0.05]
+    # مقطع أقصر من الانتقال (تلاشٍ 0.35ث بين المشهدين) ليس لقطة: الكاشف يلتقط بداية التلاشي ونهايته قطعين
+    trans = [b - a for a, b in zip(bounds, bounds[1:]) if 0.05 < b - a < TRANSITION]
+    if trans:
+        r.warn("transition", f"{len(trans)} مقطع انتقال قصير (<{TRANSITION:g}ث) عُدّ تلاشياً لا لقطة")
+    shots = [b - a for a, b in zip(bounds, bounds[1:]) if b - a >= TRANSITION]
     r.metrics.update(cuts=len(cuts), mean_shot=round(mean(shots), 2), min_shot=round(min(shots), 2))
     if min(shots) < pace.min_shot:
         at = bounds[[b - a for a, b in zip(bounds, bounds[1:])].index(min(shots))]
