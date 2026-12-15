@@ -208,6 +208,24 @@ def _check_shot(r: Report, ep: dict, shot: dict, kind: str, where: str, pace) ->
             r.fail("sfx", f"مؤثر صوتي غير معروف: {s}", where)
     if shot.get("music") and shot["music"] not in bible.ENGINE_MUSIC:
         r.fail("music", f"موسيقى غير معروفة: {shot['music']}", where)
+    present = {a.get("who") for a in shot.get("actors", [])}
+    for p in shot.get("props", []):
+        if p.get("kind") not in bible.PROPS:
+            r.fail("prop", f"أداة غير معروفة: {p.get('kind')}", where)
+        extra = set(p) - bible.PROP_KEYS
+        if extra:
+            r.warn("prop_keys", f"حقول أداة غير مدعومة: {sorted(extra)}", where)
+        if p.get("held_by") and p["held_by"] not in present:
+            r.fail("prop_holder", f"{p['held_by']} يمسك {p.get('kind')} وهو ليس في اللقطة", where)
+        if not p.get("held_by") and "x" not in p:
+            r.warn("prop_place", f"أداة {p.get('kind')} بلا x ولا held_by", where)
+    cam = shot.get("camera", {})
+    if cam.get("shot") and cam["shot"] not in bible.SHOTS:
+        r.fail("shot", f"حجم لقطة غير معروف: {cam['shot']}", where)
+    if cam.get("shot") == "close" and not cam.get("focus"):
+        r.fail("shot_focus", "لقطة قريبة بلا focus", where)
+    if cam.get("focus") and cam["focus"] not in present:
+        r.fail("shot_focus", f"focus على {cam['focus']} وهو ليس في اللقطة", where)
 
     # الأسطر: طول الجملة وهل تتسع لها اللقطة بكلام بطيء
     need = 0.0

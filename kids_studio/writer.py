@@ -73,7 +73,8 @@ def build_prompt(idea: dict, history: list[dict] | None = None) -> str:
 - actors: who، x بين 0.1 و0.9، from (اختياري، نقطة الدخول)، mood من {sorted(bible.MOODS)}، action من {sorted(bible.ACTIONS)}، bubble (اختياري) من {sorted(bible.BUBBLES)}.
 - lines: who، kind من say|sing|ask|narrate، text، pause_after (ثوانٍ). المتحدث يجب أن يكون في اللقطة.
 - effects من {sorted(bible.EFFECTS)}، sfx من {sorted(bible.SFX_MAP)}، music (اختياري) من {sorted(bible.ENGINE_MUSIC)}.
-- camera: zoom [من، إلى] بين 1 و1.25، pan [من، إلى] بالبكسل للمشي. note: وصف قصير لما يحدث.
+- camera: zoom [من، إلى] بين 1 و1.25، pan [من، إلى] بالبكسل للمشي. shot (اختياري) من {sorted(bible.SHOTS)} مع focus (who) للقريبة؛ إن تُرك يختار المخرج الحجم تلقائياً. note: وصف قصير لما يحدث.
+- props (اختياري): أدوات القصة مرئية على الشاشة: kind من {sorted(bible.PROPS)}، إما held_by (شخصية في اللقطة) أو x وy، وbounce للكرة، fly للطائرة الورقية. كل شيء تدور حوله القصة يجب أن يُرى.
 
 قواعد القصة:
 - قيمة واحدة تُعرض بالفعل، وتقولها ماما نجمة مرة واحدة في مقطع calm.

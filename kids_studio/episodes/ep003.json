@@ -64,7 +64,13 @@
        1.0,
        1.12
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ]
     },
     {
      "seconds": 5,
@@ -231,7 +237,15 @@
        1.0,
        1.15
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.62,
+       "y": 0.84,
+       "scale": 0.9
+      }
+     ]
     },
     {
      "seconds": 6,
@@ -260,6 +274,12 @@
        "who": "mishmish",
        "kind": "say",
        "text": "نونو! ماذا وجدت؟"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
       }
      ]
     },
@@ -294,6 +314,12 @@
        "who": "mishmish",
        "kind": "say",
        "text": "وبعدك يأتي دَوْري!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
       }
      ]
     },
@@ -331,7 +357,13 @@
        1.0,
        1.1
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ]
     },
     {
      "seconds": 6,
@@ -358,6 +390,12 @@
      "lines": [],
      "sfx": [
       "whoosh"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
      ]
     },
     {
@@ -386,7 +424,16 @@
        1.05,
        1.0
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.64,
+       "yfrom": 0.28,
+       "y": 0.84,
+       "scale": 0.9
+      }
+     ]
     },
     {
      "seconds": 6,
@@ -411,7 +458,15 @@
        1.0,
        1.12
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.66,
+       "y": 0.86,
+       "scale": 0.85
+      }
+     ]
     }
    ]
   },
@@ -451,6 +506,14 @@
        "kind": "sing",
        "text": "دَوْري ودَوْرُكَ، نلعبُ معاً"
       }
+     ],
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.43,
+       "y": 0.88,
+       "bounce": true
+      }
      ]
     },
     {
@@ -482,6 +545,14 @@
      ],
      "sfx": [
       "boing"
+     ],
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.45,
+       "y": 0.88,
+       "bounce": true
+      }
      ]
     },
     {
@@ -539,6 +610,12 @@
        "kind": "sing",
        "text": "الفرحةُ أكبر حين نلعبُ معاً"
       }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
      ]
     },
     {
@@ -567,6 +644,14 @@
        "who": "dabdoub",
        "kind": "sing",
        "text": "واحد، اثنان، ثلاثة، هيّا!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.6,
+       "y": 0.9,
+       "bounce": true
       }
      ]
     },
@@ -627,6 +712,12 @@
        "kind": "sing",
        "text": "تعالَ يا صديقي، العبْ معنا"
       }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
      ]
     }
    ]
@@ -654,6 +745,15 @@
      ],
      "sfx": [
       "boing"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.62,
+       "yfrom": 0.28,
+       "y": 0.85,
+       "scale": 0.9
+      }
      ]
     },
     {
@@ -685,6 +785,14 @@
      ],
      "sfx": [
       "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.55,
+       "y": 0.87,
+       "scale": 0.85
+      }
      ]
     },
     {
@@ -707,6 +815,14 @@
        "who": "nono",
        "kind": "say",
        "text": "الطائرة لا تطير وحدها."
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.55,
+       "y": 0.87,
+       "scale": 0.85
       }
      ]
     },
@@ -739,7 +855,15 @@
        1.0,
        1.15
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.4,
+       "y": 0.87,
+       "scale": 0.85
+      }
+     ]
     },
     {
      "seconds": 6,
@@ -767,6 +891,12 @@
        "who": "mishmish",
        "kind": "say",
        "text": "الطائرة تحتاج من يركض بها!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
       }
      ]
     },
@@ -799,6 +929,12 @@
        "who": "nono",
        "kind": "say",
        "text": "لكني... أريدها لي."
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
       }
      ]
     },
@@ -858,6 +994,12 @@
      ],
      "sfx": [
       "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
      ]
     },
     {
@@ -889,6 +1031,12 @@
      ],
      "effects": [
       "hearts"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
      ]
     },
     {
@@ -919,7 +1067,13 @@
        "text": "لنلعبْ بالدور. دَوْري ثم دَوْرُك!"
       }
      ],
-     "music": "happy"
+     "music": "happy",
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ]
     }
    ]
   },
@@ -948,6 +1102,15 @@
        "kind": "say",
        "text": "أخافُ أن تسقط!"
       }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "dabdoub",
+       "fly": true,
+       "x": 0.72,
+       "y": 0.42
+      }
      ]
     },
     {
@@ -974,6 +1137,15 @@
      ],
      "effects": [
       "hearts"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "dabdoub",
+       "fly": true,
+       "x": 0.82,
+       "y": 0.3
+      }
      ]
     },
     {
@@ -1011,7 +1183,16 @@
        0,
        800
       ]
-     }
+     },
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "mishmish",
+       "fly": true,
+       "x": 0.8,
+       "y": 0.25
+      }
+     ]
     },
     {
      "seconds": 5,
@@ -1048,6 +1229,15 @@
      ],
      "sfx": [
       "chime"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.62,
+       "y": 0.17
+      }
      ]
     },
     {
@@ -1078,6 +1268,15 @@
        "kind": "say",
        "text": "دَوْري!"
       }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "dabdoub",
+       "fly": true,
+       "x": 0.68,
+       "y": 0.2
+      }
      ]
     },
     {
@@ -1102,6 +1301,15 @@
        "who": "mishmish",
        "kind": "say",
        "text": "الآن دَوْرُكِ يا لمعة!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "lamaa",
+       "fly": true,
+       "x": 0.78,
+       "y": 0.2
       }
      ]
     },
@@ -1140,6 +1348,15 @@
      ],
      "effects": [
       "rainbow"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.5,
+       "y": 0.15
+      }
      ]
     }
    ]
@@ -1321,6 +1538,15 @@
      ],
      "sfx": [
       "whoosh"
+     ],
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.72,
+       "y": 0.2
+      }
      ]
     },
     {
@@ -1441,7 +1667,21 @@
      "effects": [
       "confetti"
      ],
-     "music": "triumph"
+     "music": "triumph",
+     "props": [
+      {
+       "kind": "balloon",
+       "x": 0.1,
+       "y": 0.32,
+       "color": "#ff4d6d"
+      },
+      {
+       "kind": "balloon",
+       "x": 0.92,
+       "y": 0.28,
+       "color": "#3a86ff"
+      }
+     ]
     }
    ]
   },
@@ -1557,7 +1797,16 @@
        "text": "العبوا معاً بالدور!"
       }
      ],
-     "time": "evening"
+     "time": "evening",
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono",
+       "fly": true,
+       "x": 0.55,
+       "y": 0.2
+      }
+     ]
     },
     {
      "seconds": 7,

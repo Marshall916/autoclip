@@ -1,6 +1,7 @@
 """تشغيل محرك cartoon-studio (make.py) لمعاينة أو إخراج قصة المخرج.
 
-مكان المحرك: متغير البيئة KIDS_STUDIO_ENGINE (مجلد scripts فيه make.py)، وإلا يُبحث عنه في إضافات Claude.
+المحرك المطوّر مضمّن في kids_studio/engine (منسوخ من cartoon-studio ومطوّر في المرحلة 2).
+يمكن تجاوزه بمتغير البيئة KIDS_STUDIO_ENGINE (مجلد فيه make.py).
 يحتاج: python مع numpy وplaywright (Chromium)، وffmpeg.
 """
 from __future__ import annotations
@@ -24,6 +25,9 @@ def engine_dir() -> Path:
     env = os.environ.get("KIDS_STUDIO_ENGINE")
     if env and (Path(env) / "make.py").exists():
         return Path(env)
+    bundled = Path(__file__).parent / "engine"
+    if (bundled / "make.py").exists():
+        return bundled
     for pat in _SEARCH:
         for d in sorted(glob.glob(os.path.expanduser(pat))):
             if (Path(d) / "make.py").exists():

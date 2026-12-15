@@ -33,24 +33,38 @@ CHARACTERS: dict[str, dict] = {
     },
 }
 
-# الأماكن ← خلفيات المحرك حسب وقت اليوم. approx=True يعني أن المكان بلا خلفية خاصة بعد (المرحلة 2)
+# الأماكن ← خلفيات المحرك. bg إما قاموس حسب وقت اليوم، أو اسم خلفية واحدة يرسمها المحرك بأوقات اليوم (tod)
 TIMES = ("morning", "day", "evening", "night")
 PLACES: dict[str, dict] = {
-    "home":         {"name": "بيت نونو", "bg": {"morning": "dawn", "day": "village", "evening": "sunset", "night": "night"}, "approx": False},
-    "garden":       {"name": "الحديقة", "bg": {"morning": "dawn", "day": "day", "evening": "sunset", "night": "night"}, "approx": False},
-    "market":       {"name": "السوق", "bg": {"morning": "village", "day": "village", "evening": "sunset", "night": "night"}, "approx": True},
-    "kindergarten": {"name": "الروضة", "bg": {"morning": "dawn", "day": "day", "evening": "sunset", "night": "night"}, "approx": True},
-    "grandma":      {"name": "بيت الجدة", "bg": {"morning": "village", "day": "village", "evening": "sunset", "night": "night"}, "approx": True},
-    "beach":        {"name": "الشاطئ", "bg": {"morning": "beach", "day": "beach", "evening": "sunset", "night": "night"}, "approx": False},
-    "forest":       {"name": "الغابة", "bg": {"morning": "forest", "day": "forest", "evening": "sunset", "night": "night"}, "approx": False},
-    "night_sky":    {"name": "السماء ليلاً", "bg": {"morning": "night", "day": "night", "evening": "night", "night": "night"}, "approx": False},
-    "snow":         {"name": "الثلج", "bg": {"morning": "snow", "day": "snow", "evening": "snow", "night": "night"}, "approx": False},
+    "home":         {"name": "بيت نونو", "bg": "room"},
+    "garden":       {"name": "الحديقة", "bg": {"morning": "dawn", "day": "day", "evening": "sunset", "night": "night"}},
+    "market":       {"name": "السوق", "bg": "market"},
+    "kindergarten": {"name": "الروضة", "bg": "kindergarten"},
+    "grandma":      {"name": "بيت الجدة", "bg": "majlis"},
+    "village":      {"name": "الحيّ", "bg": {"morning": "village", "day": "village", "evening": "sunset", "night": "night"}},
+    "beach":        {"name": "الشاطئ", "bg": {"morning": "beach", "day": "beach", "evening": "sunset", "night": "night"}},
+    "forest":       {"name": "الغابة", "bg": {"morning": "forest", "day": "forest", "evening": "sunset", "night": "night"}},
+    "night_sky":    {"name": "السماء ليلاً", "bg": {"morning": "night", "day": "night", "evening": "night", "night": "night"}},
+    "snow":         {"name": "الثلج", "bg": {"morning": "snow", "day": "snow", "evening": "snow", "night": "night"}},
 }
 
-# التعابير: ما يدعمه المحرك الآن، وما نقربه حتى المرحلة 2
-ENGINE_MOODS = {"happy", "sad", "surprised", "sleepy", "laugh", "worried", "shy"}
-MOOD_FALLBACK = {"angry": "worried", "proud": "happy", "thinking": "surprised"}
-MOODS = ENGINE_MOODS | set(MOOD_FALLBACK)
+
+def place_background(place: str, time: str) -> tuple[str, str | None]:
+    """(خلفية المحرك، وقت اليوم للخلفيات التي ترسم الوقت بنفسها أو None)."""
+    bg = PLACES[place]["bg"]
+    return (bg, time) if isinstance(bg, str) else (bg[time], None)
+
+
+# التعابير: كلها مرسومة في المحرك المضمّن (kids_studio/engine)
+MOODS = {"happy", "sad", "surprised", "sleepy", "laugh", "worried", "shy", "angry", "proud", "thinking", "crying"}
+EMOTIONAL_MOODS = {"sad", "surprised", "worried", "shy", "angry", "proud", "thinking", "crying"}
+
+# الأدوات: ترسم بعد الشخصيات. held_by يضعها في يد شخصية، fly للطائرة الورقية
+PROPS = {"kite", "ball", "lantern", "cup", "umbrella", "toothbrush", "balloon"}
+PROP_KEYS = {"kind", "x", "y", "from", "yfrom", "scale", "bounce", "held_by", "fly", "brush", "color"}
+
+# أحجام اللقطات: wide عام، medium متوسط، close قريب (يحتاج focus)
+SHOTS = {"wide", "medium", "close"}
 
 ACTIONS = {"idle", "hop", "walk", "wave", "jump"}
 DANCE_ACTIONS = ("hop", "wave", "jump")

@@ -130,25 +130,100 @@ def test_director_maps_episode(ep):
     assert sum(s["duration"] for s in scenes) == pytest.approx(300)
     assert set(story["characters"]) == set(bible.CHARACTERS)
     assert scenes[0].get("theme") and scenes[2].get("theme") and not scenes[1].get("theme")
+    engine_bgs = {"day", "dawn", "sunset", "night", "village", "beach", "forest", "snow", "space",
+                  "market", "kindergarten", "majlis", "room"}
     for s in scenes:
-        assert s["background"] in {"day", "dawn", "sunset", "night", "village", "beach", "forest", "snow", "space"}
+        assert s["background"] in engine_bgs
         assert s["music"] in bible.ENGINE_MUSIC
         assert set(s["sounds"]) <= {"chime", "boing", "whoosh", "rain"}
+        assert s.get("shot", "wide") in bible.SHOTS
         for a in s["actors"]:
-            assert a.get("mood", "happy") in bible.ENGINE_MOODS
-    # كل الممثلين يرقصون في song_b (اللقطات 37–46)
+            assert a.get("mood", "happy") in bible.MOODS
+    # كل الممثلين يرقصون في song_b (اللقطات 37–46)، على نبض الأغنية
+    beat = 60 / ep["song"]["bpm"]
     for s in scenes[36:46]:
         assert all(a["action"] != "idle" for a in s["actors"])
-    assert any("thinking" in n for n in notes)
+        assert s["beat"] == pytest.approx(beat, abs=1e-3)
+    assert scenes[36]["t0"] == 0 and scenes[37]["t0"] == pytest.approx(6)
+    # الطائرة الورقية مرئية، والطائرة في الجو تُصوَّر بلقطة عامة
+    kites = [s for s in scenes if any(p["kind"] == "kite" for p in s.get("props", []))]
+    assert len(kites) >= 20
+    for s in scenes:
+        if any(p.get("fly") or not p.get("held_by") for p in s.get("props", [])):
+            assert s.get("shot", "wide") == "wide"
+    assert any("أحجام اللقطات" in n for n in notes)
 
 
-def test_director_thinking_gets_question_bubble(ep):
+def test_director_shot_variety(ep):
+    plan = director.plan_shots(ep)
+    sizes = [s for s, _ in plan]
+    assert {"wide", "medium", "close"} <= set(sizes)
+    run = best = 1
+    for x, y in zip(sizes, sizes[1:]):
+        run = run + 1 if x == y and x == "close" else 1
+        best = max(best, run)
+    assert best <= director.MAX_CLOSE_RUN
+    for (size, focus), (_, _, shot) in zip(plan, __import__("kids_studio.episode", fromlist=["iter_shots"]).iter_shots(ep)):
+        if size != "wide":
+            assert focus in {a["who"] for a in shot["actors"]}
+
+
+def test_director_close_up_for_emotion_and_ask(ep):
+    shot = ep["segments"][4]["shots"][6]       # ماما نجمة تسأل الطفل مرة ثانية
+    assert any(l["kind"] == "ask" for l in shot["lines"])
+    size, focus = director.choose_shot(shot, "act2", first_in_segment=False)
+    assert size == "close" and focus == "mama"
+    forced = {**shot, "camera": {"shot": "medium", "focus": "nono"}}
+    assert director.choose_shot(forced, "act2", False) == ("medium", "nono")
+
+
+def test_director_new_places_and_moods(ep):
     shot = ep["segments"][2]["shots"][0]
+    shot.update(place="grandma", time="evening")
     shot["actors"][0].update(mood="thinking")
     shot["actors"][0].pop("bubble", None)
     story, _ = director.direct(ep)
-    a = story["scenes"][4]["actors"][0]
-    assert a["mood"] == "surprised" and a["bubble"] == "?"
+    sc = story["scenes"][4]
+    assert sc["background"] == "majlis" and sc["tod"] == "evening"
+    assert sc["actors"][0]["mood"] == "thinking" and sc["actors"][0]["bubble"] == "?"
+
+
+def test_script_qa_checks_props_and_shots(ep):
+    shot = ep["segments"][2]["shots"][1]
+    shot["props"] = [{"kind": "spaceship", "x": .5}, {"kind": "kite", "held_by": "mama"}]
+    shot["camera"] = {"shot": "close"}
+    r = script_qa.check(ep)
+    assert {"prop", "prop_holder", "shot_focus"} <= codes(r)
+
+
+def test_sung_lipsync_follows_melody():
+    from kids_studio import voice
+    shot = {"lines": [{"who": "nono", "kind": "sing", "text": "أ"}, {"who": "mishmish", "kind": "sing", "text": "ب"}]}
+    notes = [(10.5, 11.0), (11.2, 11.4), (13.1, 13.6)]
+    lips = voice.sung_lipsync(shot, 10.0, 14.0, notes)
+    assert [c[2] for c in lips["nono"]] == ["D", "B", "C", "B"]
+    assert lips["mishmish"][0][0] == pytest.approx(3.1)
+
+
+def test_song_composition_is_stable_and_structured(ep):
+    from kids_studio import music
+    a, b = music.compose_song(ep), music.compose_song(ep)
+    assert a.chorus == b.chorus and a.root in music.KEYS and a.bpm == ep["song"]["bpm"]
+    assert sum(1 for x in music._song_sections(27, "song_b") if x == "C") >= 3
+    assert a.chorus[-1][2] % 12 == a.root % 12       # اللازمة تنتهي على القرار
+    runs = music.plan_runs(ep)
+    assert runs[0].start == 0 and runs[-1].end == pytest.approx(300)
+    assert [r.kind for r in runs if r.song] == ["song_a", "song_b"]
+
+
+@pytest.mark.skipif(not __import__("kids_studio.music", fromlist=["available"]).available()[0], reason="FluidSynth غير متاح")
+def test_music_renders_full_length(ep, tmp_path):
+    from kids_studio import music
+    t = music.build(ep, tmp_path / "m.wav", log=lambda *_: None)
+    a = music.read_wav(t.path)
+    assert len(a) / music.SR == pytest.approx(300, abs=0.05)
+    assert 0.5 < abs(a).max() <= 1.0
+    assert len(t.sung_notes) > 50
 
 
 # ---------- الكاتب

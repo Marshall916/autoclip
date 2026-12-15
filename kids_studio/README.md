@@ -1,11 +1,13 @@
-# Kids Studio — المرحلة 1
+# Kids Studio — المرحلتان 1 و2، والصوت بأدوات مفتوحة
 
 أداة تحوّل فكرة إلى حلقة أطفال من **5 دقائق** وتتحقق من جودتها آلياً، وفق
 `docs/research/KIDS_VIDEO_STUDY.md` (الدراسة) و`docs/research/KIDS_TOOL_DESIGN.md` (المواصفات).
 
 ```
-فكرة ─▶ كاتب الحلقة ─▶ episode.json ─▶ فحص السيناريو ─▶ المخرج ─▶ محرك cartoon-studio ─▶ إصلاح العلو ─▶ فحص الفيديو
-         (LLM + إصلاح)                  (القواعد §8)       (story.json)                       (‎-14 LUFS)     (مدة، قطع، وميض، علو)
+فكرة ─▶ كاتب الحلقة ─▶ episode.json ─▶ فحص السيناريو ─┬▶ music.py (FluidSynth) ─┐
+         (LLM + إصلاح)                  (القواعد §8)     ├▶ voice.py (Piper+Rhubarb)├▶ المخرج ─▶ engine/ ─▶ إصلاح العلو ─▶ فحص الفيديو
+                                                          └──────────────────────────┘  (لقطات،     (رسم+مزج)  (‎-14 LUFS)    (مدة، قطع، وميض، علو)
+                                                                                         أدوات، نبض)
 ```
 
 ## الأوامر
@@ -17,7 +19,9 @@ python -m kids_studio prompt ep004                   # موجّه الكاتب �
 python -m kids_studio write ep004                    # كتابة بـ LLM مع حلقة إصلاح ← episodes/ep004.json
 python -m kids_studio check episodes/ep003.json      # فحص السيناريو
 python -m kids_studio preview episodes/ep003.json -o shots/   # صورة لكل لقطة + shots/sheet.jpg
-python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص
+python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)
+python -m kids_studio fetch-voice                    # مرة واحدة: صوت Piper العربي وRhubarb من GitHub
+python -m kids_studio make episodes/ep003.json -o ep003.mp4 --voice   # مع تعليق صوتي ومزامنة شفاه
 python -m kids_studio qa video.mp4                   # فحص أي فيديو جاهز
 python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 ```
@@ -29,9 +33,10 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 
 ## المتطلبات
 
-- Python 3.10+، وffmpeg/ffprobe.
-- للإخراج: محرك cartoon-studio (يُكتشف تلقائياً في إضافات Claude، أو `KIDS_STUDIO_ENGINE=/path/to/scripts`)
-  مع `numpy` و`playwright` (Chromium).
+- Python 3.10+، وffmpeg/ffprobe (مع مرشح rubberband للصوت).
+- للإخراج: المحرك المضمّن `kids_studio/engine/` (أو `KIDS_STUDIO_ENGINE=/path`) مع `numpy` و`playwright` (Chromium).
+- للموسيقى: `apt install fluidsynth fluid-soundfont-gm` و`pip install pretty_midi` (وإلا تُستعمل موسيقى المحرك المولّدة).
+- للصوت: `pip install piper-tts` ثم `python -m kids_studio fetch-voice`.
 - الاختبارات: `python -m pytest kids_studio/tests -q`
 
 ## الملفات
@@ -43,14 +48,19 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `episode.py` | صيغة الحلقة، وتطبيع النص العربي وعدّ الكلمات مع السوابق واللواحق |
 | `script_qa.py` | فحص السيناريو |
 | `writer.py` | الهيكل، والموجّه، والكتابة مع الإصلاح |
-| `director.py` | التحويل لصيغة المحرك (تقريب التعابير والأماكن، والرقص، ولحن القناة) |
+| `director.py` | التحويل لصيغة المحرك: أحجام اللقطات تلقائياً (عامة/متوسطة/قريبة)، والأدوات، ووقت اليوم، والرقص على النبض، ومزامنة الشفاه |
+| `music.py` | لحن الأغنية الخاص بالحلقة وموسيقى المقاطع بآلات حقيقية (pretty_midi + FluidSynth + FluidR3_GM) |
+| `voice.py` | تعليق صوتي بـPiper لكل شخصية، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
+| `engine/` | المحرك المضمّن (مطوَّر من cartoon-studio): التعابير والأماكن والأدوات والكاميرا والمزج |
 | `media_qa.py` | فحص الفيديو وإصلاح العلو |
 | `render.py` | تشغيل المحرك |
 | `episodes/ep003.json` | أول حلقة كاملة: «لعبة واحدة وثلاثة أصدقاء» |
 
-## حدود المرحلة 1 (معروفة ومقصودة)
+## الحدود الحالية
 
-- **لا صوت بشري:** لا تعليق ولا غناء بعد. الأسطر والأغنية محفوظة في الحلقة للمرحلة 3. الموسيقى آلية من المحرك.
-- **أقصر لقطة 4 ثوانٍ** لأن المحرك الحالي يفرض ذلك (المواصفات تسمح بـ 2ث).
-- **تعابير وأماكن مقرّبة:** «غاضب، فخور، مفكر» وأماكن «السوق، الروضة، بيت الجدة» تُرسم في المرحلة 2.
-- **كاشف القطع يعتمد على السطوع:** لقطتان متتاليتان بنفس الخلفية قد تُحسبان لقطة واحدة، فمتوسط اللقطة المقيس في الفيديو تقريبي (تنبيه فقط). المقياس الدقيق هو فحص السيناريو.
+- **الصوت واحد مرفوع الطبقة:** Piper فيه صوت عربي واحد (رجل بالغ أردني). نرفع طبقته لكل شخصية، فالأصوات كرتونية وليست أطفالاً حقيقيين.
+  بيانات تدريبه بلا رخصة معلنة: **لا تنشر تجارياً بهذا الصوت قبل التأكد** (انظر `docs/research/OPEN_SOURCE_TOOLS.md`).
+- **التشكيل:** Piper ينطق النص غير المشكول بتخمين. شكّل أسطر الكلام في الحلقة.
+- **الغناء بلا كلمات:** اللحن تعزفه أصوات بشرية «أوو» وتتحرك الأفواه على النوتات. الغناء بالكلمات يحتاج مغنياً أو نموذج غناء.
+- **أقصر لقطة 4 ثوانٍ** لأن المحرك يفرض ذلك (المواصفات تسمح بـ 2ث).
+- **كاشف القطع تقريبي:** يعتمد على اندفاعات الفرق بين الإطارات. المقياس الدقيق هو فحص السيناريو.

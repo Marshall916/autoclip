@@ -7,7 +7,8 @@
   check ep.json                      فحص السيناريو
   direct ep.json -o story.json       تحويل لصيغة محرك cartoon-studio
   preview ep.json -o shots/          صورة لكل لقطة + لوحة مصغرات
-  make ep.json -o out.mp4            فحص ← إخراج ← إصلاح العلو ← فحص الفيديو
+  make ep.json -o out.mp4 [--voice]  فحص ← موسيقى ← صوت ← إخراج ← إصلاح العلو ← فحص الفيديو
+  fetch-voice                        تنزيل صوت Piper العربي وRhubarb من GitHub
   qa video.mp4                       فحص فيديو جاهز
   fix-audio in.mp4 out.mp4           ضبط العلو على ‎-14 LUFS
 """
@@ -19,7 +20,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import director, ideas, media_qa, render, script_qa, writer
+from . import director, ideas, media_qa, music, render, script_qa, voice, writer
 from .episode import load, save
 
 EPISODES_DIR = Path(__file__).parent / "episodes"
@@ -41,6 +42,37 @@ def _print(report, as_json: bool, label: str) -> None:
     print(json.dumps(report.to_dict(), ensure_ascii=False, indent=1) if as_json else report.text(label))
 
 
+def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool) -> tuple[dict, list[str]]:
+    """الموسيقى (FluidSynth) ثم الصوت (Piper + Rhubarb) ثم الإخراج مع مزامنة الشفاه."""
+    audio: dict = {}
+    extra: list[str] = []
+    mt = None
+    if not synth_music:
+        ok, why = music.available()
+        if ok:
+            mt = music.build(ep, adir / "music.wav")
+            audio["music"] = str(adir / "music.wav")
+            extra.append(f"موسيقى بآلات حقيقية (FluidSynth): {mt.bpm:g} نبضة/د، {len(mt.sung_notes)} نوتة غناء")
+        else:
+            extra.append("موسيقى المحرك المولّدة: " + why)
+    vt = None
+    if use_voice:
+        ok, why = voice.available()
+        if ok:
+            vt = voice.build(ep, adir / "voice.wav", mt.sung_notes if mt else None)
+            audio["voice"] = str(adir / "voice.wav")
+            extra.append(f"تعليق صوتي: {vt.lines} سطر بصوت Piper، ومزامنة شفاه Rhubarb في {len(vt.lipsync)} لقطة")
+            extra += vt.warnings
+        else:
+            extra.append("بلا تعليق صوتي: " + why)
+    if vt is None and mt is not None:
+        vt = voice.lipsync_only(ep, mt.sung_notes)
+    story, notes = director.direct(ep, voice=vt)
+    if audio:
+        story["audio"] = audio
+    return story, extra + notes
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="kids_studio", description="أداة حلقات الأطفال (المرحلة 1)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -54,6 +86,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("direct"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
     p = sub.add_parser("preview"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
     p = sub.add_parser("make"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--history"); p.add_argument("--force", action="store_true")
+    p.add_argument("--voice", action="store_true", help="تعليق صوتي بـPiper ومزامنة شفاه بـRhubarb (يحتاج fetch-voice)")
+    p.add_argument("--synth-music", action="store_true", help="موسيقى المحرك المولّدة بدل FluidSynth")
+    p.add_argument("--keep-audio", help="مجلد يُحفظ فيه music.wav وvoice.wav")
+    sub.add_parser("fetch-voice")
     p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float, default=300); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
     a = ap.parse_args(argv)
@@ -97,11 +133,13 @@ def main(argv: list[str] | None = None) -> int:
         if not rep.ok and not a.force:
             print("أوقفت الإخراج: أصلح أخطاء السيناريو أو استعمل --force")
             return 1
-        story, notes = director.direct(ep)
-        for n in notes:
-            print("•", n)
         out = Path(a.out)
         with tempfile.TemporaryDirectory() as tmp:
+            adir = Path(a.keep_audio) if a.keep_audio else Path(tmp)
+            adir.mkdir(parents=True, exist_ok=True)
+            story, notes = _direct_with_audio(ep, adir, a.voice, a.synth_music)
+            for n in notes:
+                print("•", n)
             raw = Path(tmp) / "raw.mp4"
             render.render(story, raw)
             m = media_qa.fix_loudness(raw, out)
@@ -115,6 +153,9 @@ def main(argv: list[str] | None = None) -> int:
         rep = media_qa.check(a.video, a.target, a.age)
         _print(rep, a.json, "الفيديو")
         return 0 if rep.ok else 1
+    if a.cmd == "fetch-voice":
+        voice.fetch()
+        return 0
     if a.cmd == "fix-audio":
         m = media_qa.fix_loudness(a.src, a.dst)
         print(f"تم: {m['input_i']} LUFS، الذروة {m['input_tp']} dBTP")

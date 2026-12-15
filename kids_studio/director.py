@@ -1,16 +1,22 @@
-"""المخرج: يحوّل episode.json إلى قصة بصيغة محرك cartoon-studio.
+"""المخرج: يحوّل episode.json إلى قصة بصيغة المحرك المضمّن (kids_studio/engine).
 
-يطبق قواعد التصميم التي لا يدعمها المحرك مباشرة:
-- تعابير جديدة (غاضب، فخور، مفكر) تُقرّب إلى أقرب تعبير متاح، و«مفكر» يأخذ فقاعة «؟».
+ما يضيفه فوق نقل الحقول:
+- أحجام اللقطات تلقائياً (wide/medium/close) مع focus على المتحدث، وقاعدة تنويع.
+- الأدوات (props) كما كتبها الكاتب، ووقت اليوم (tod) للخلفيات التي ترسمه.
+- رقص على النبض: في المقاطع الغنائية beat = 60/bpm وt0 = موضع اللقطة داخل الأغنية.
 - مقاطع الرقص: كل ممثل بلا حركة يأخذ حركة رقص متناوبة.
 - لحن القناة في الخطّاف والشارة والخاتمة.
-- الأماكن التي ليس لها خلفية خاصة بعد تُقرّب وتُسجَّل في الملاحظات.
+- مزامنة الشفاه إن وُجد تعليق صوتي (voice.VoiceTrack).
 """
 from __future__ import annotations
 
 from . import bible
 from . import template as T
 from .episode import iter_shots
+
+ACTOR_KEYS = ("who", "x", "y", "from", "yfrom", "mood", "action", "bubble", "bubbleAt", "look", "face", "side")
+MAX_SAME_SHOT = 3      # أطول سلسلة متتالية بنفس الحجم
+MAX_CLOSE_RUN = 2      # لا أكثر من لقطتين قريبتين متتاليتين
 
 
 def characters() -> dict:
@@ -25,28 +31,104 @@ def characters() -> dict:
     return out
 
 
-def direct(ep: dict, captions: bool = False) -> tuple[dict, list[str]]:
-    """يعيد (قصة المحرك، ملاحظات التقريب)."""
+def _speakers(shot: dict) -> list[str]:
+    out: list[str] = []
+    for l in shot.get("lines", []):
+        w = l.get("who")
+        if l.get("kind") != "narrate" and w and w not in out:
+            out.append(w)
+    return out
+
+
+def _loose_prop(shot: dict) -> bool:
+    """أداة طائرة أو موضوعة على الأرض هي غالباً محور اللقطة: تبقى ظاهرة في لقطة عامة."""
+    return any(p.get("fly") or not p.get("held_by") for p in shot.get("props", []))
+
+
+def choose_shot(shot: dict, kind: str, first_in_segment: bool) -> tuple[str, str | None]:
+    """حجم اللقطة المقترح وعلى من تتركز، بقواعد الدراسة:
+    عام للحركة والمجموعة والغناء والافتتاح، قريب للمشاعر والسؤال الموجه للطفل، متوسط للحوار الفردي."""
+    cam = shot.get("camera", {})
+    if cam.get("shot"):
+        return cam["shot"], cam.get("focus")
+    spec = T.SEGMENTS[kind]
+    actors = shot.get("actors", [])
+    speakers = _speakers(shot)
+    moving = any("from" in a and a.get("from") != a.get("x") for a in actors) or any(a.get("action") == "walk" for a in actors)
+    if first_in_segment or spec.dance or moving or _loose_prop(shot) or cam.get("pan") or not speakers or len(speakers) > 1:
+        return "wide", None
+    who = speakers[0]
+    me = next((a for a in actors if a.get("who") == who), None)
+    if me is None:
+        return "wide", None
+    asks = any(l.get("kind") == "ask" and l.get("who") == who for l in shot.get("lines", []))
+    if asks or me.get("mood") in bible.EMOTIONAL_MOODS or len(actors) == 1:
+        return "close", who
+    if spec.song:
+        return "wide", None
+    return "medium", who
+
+
+def plan_shots(ep: dict) -> list[tuple[str, str | None]]:
+    """أحجام كل اللقطات بالترتيب، بعد قاعدة التنويع."""
+    plan, prev = [], None
+    for kind, i, shot in iter_shots(ep):
+        plan.append((*choose_shot(shot, kind, kind != prev), shot, kind))
+        prev = kind
+    out: list[tuple[str, str | None]] = []
+    run_size, run = None, 0
+    for size, focus, shot, kind in plan:
+        forced = bool(shot.get("camera", {}).get("shot"))
+        sp = _speakers(shot)
+        if not forced and size == run_size:
+            if size == "close" and run >= MAX_CLOSE_RUN:
+                size = "medium"
+            elif size == "wide" and run >= MAX_SAME_SHOT and len(sp) == 1 and not T.SEGMENTS[kind].dance and not _loose_prop(shot) \
+                    and not shot.get("camera", {}).get("pan") and any(a.get("who") == sp[0] for a in shot.get("actors", [])):
+                size, focus = "medium", sp[0]
+            elif size == "medium" and run >= MAX_SAME_SHOT:
+                size, focus = ("close", focus) if focus else ("wide", None)
+        run = run + 1 if size == run_size else 1
+        run_size = size
+        out.append((size, focus))
+    return out
+
+
+def song_beat(ep: dict) -> float:
+    bpm = float(ep.get("song", {}).get("bpm", 108) or 108)
+    return round(60.0 / max(60.0, min(180.0, bpm)), 4)
+
+
+def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str]]:
+    """يعيد (قصة المحرك، ملاحظات). voice: VoiceTrack اختياري من voice.py لمزامنة الشفاه."""
     notes: list[str] = []
-    approx_places: set[str] = set()
-    approx_moods: set[str] = set()
     scenes = []
     prev_kind = None
     dance_i = 0
-    for kind, i, shot in iter_shots(ep):
+    beat = song_beat(ep)
+    seg_t = 0.0
+    shots = plan_shots(ep)
+    for n, (kind, i, shot) in enumerate(iter_shots(ep)):
         spec = T.SEGMENTS[kind]
+        if kind != prev_kind:
+            seg_t = 0.0
         place = shot.get("place", ep.get("place", "garden"))
         time = shot.get("time", ep.get("time", "day"))
-        p = bible.PLACES[place]
-        if p["approx"]:
-            approx_places.add(p["name"])
+        bg, tod = bible.place_background(place, time)
         sc: dict = {
-            "background": p["bg"][time],
+            "background": bg,
             "duration": float(shot["seconds"]),
             "music": shot.get("music", spec.music),
         }
+        if tod:
+            sc["tod"] = tod
         if spec.theme and kind != prev_kind:
             sc["theme"] = True
+        size, focus = shots[n]
+        if size != "wide":
+            sc["shot"] = size
+            if focus:
+                sc["focus"] = focus
         cam = shot.get("camera", {})
         if cam.get("zoom"):
             sc["zoom"] = list(cam["zoom"])
@@ -54,25 +136,28 @@ def direct(ep: dict, captions: bool = False) -> tuple[dict, list[str]]:
             sc["pan"] = list(cam["pan"])
         if cam.get("nofg"):
             sc["nofg"] = True
+        if spec.song:
+            sc["beat"] = beat
+            sc["t0"] = round(seg_t, 3)
 
         actors = []
         for a in shot.get("actors", []):
-            act = {k: v for k, v in a.items() if k in ("who", "x", "y", "from", "yfrom", "mood", "action", "bubble", "bubbleAt", "look", "face", "side")}
-            mood = act.get("mood")
-            if mood in bible.MOOD_FALLBACK:
-                approx_moods.add(mood)
-                act["mood"] = bible.MOOD_FALLBACK[mood]
-                if mood == "thinking" and not act.get("bubble"):
-                    act["bubble"] = "?"
+            act = {k: v for k, v in a.items() if k in ACTOR_KEYS}
+            if act.get("mood") == "thinking" and not act.get("bubble"):
+                act["bubble"] = "?"
             if spec.dance and act.get("action", "idle") == "idle":
                 act["action"] = bible.DANCE_ACTIONS[dance_i % len(bible.DANCE_ACTIONS)]
                 dance_i += 1
             actors.append(act)
         sc["actors"] = actors
+        if shot.get("props"):
+            sc["props"] = [{k: v for k, v in p.items() if k in bible.PROP_KEYS} for p in shot["props"]]
 
-        speakers = [l.get("who") for l in shot.get("lines", []) if l.get("kind") != "narrate" and l.get("who")]
+        speakers = _speakers(shot)
         if speakers:
             sc["speaker"] = speakers[0]
+        if voice is not None and voice.lipsync.get(n):
+            sc["lipsync"] = voice.lipsync[n]
         if shot.get("effects"):
             sc["effects"] = list(shot["effects"])
         sc["sounds"] = sorted({bible.SFX_MAP[s] for s in shot.get("sfx", [])})
@@ -80,14 +165,14 @@ def direct(ep: dict, captions: bool = False) -> tuple[dict, list[str]]:
             sc["text"] = " ".join(l.get("text", "") for l in shot["lines"])
         scenes.append(sc)
         prev_kind = kind
+        seg_t += float(shot["seconds"])
 
-    if approx_places:
-        notes.append("أماكن بلا خلفية خاصة بعد (المرحلة 2)، استُعملت خلفية قريبة: " + "، ".join(sorted(approx_places)))
-    if approx_moods:
-        notes.append("تعابير قُرّبت حتى تُرسم في المرحلة 2: " + "، ".join(f"{m}←{bible.MOOD_FALLBACK[m]}" for m in sorted(approx_moods)))
+    sizes = [s for s, _ in shots]
+    notes.append("أحجام اللقطات: " + "، ".join(f"{k} {sizes.count(k)}" for k in ("wide", "medium", "close")))
     if captions:
         notes.append("الترجمة النصية مفعّلة للمراجعة فقط: المحرك يطيل المشهد ليتسع للنص، فقد تتغير المدة")
-    notes.append("لا تعليق صوتي ولا غناء بعد (المرحلة 3): الأسطر محفوظة في الحلقة وتُستعمل لاحقاً")
+    if voice is None or voice.path is None:
+        notes.append("بلا تعليق صوتي: الأسطر محفوظة في الحلقة، والفم يتحرك بإيقاع عام (استعمل --voice)")
     story = {"characters": characters(), "scenes": scenes,
              "meta": {"episode": ep.get("id"), "title": ep.get("title"), "series": bible.SERIES}}
     return story, notes
