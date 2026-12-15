@@ -10,6 +10,7 @@
   make ep.json -o out.mp4 [--voice]  فحص ← موسيقى ← صوت ← إخراج ← إصلاح العلو ← فحص الفيديو
   fetch-voice                        تنزيل صوت Piper العربي وRhubarb من GitHub
   install-iris                       بناء IRIS من EA لفحص الصرع الضوئي (يُشغَّل مع qa وmake تلقائياً)
+  install-orchestra                  آلات أوركسترا حقيقية (sfizz + عيّنات CC0) وصدى Dragonfly للموسيقى
   qa video.mp4                       فحص فيديو جاهز
   fix-audio in.mp4 out.mp4           ضبط العلو على ‎-14 LUFS
 """
@@ -105,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--keep-audio", help="مجلد يُحفظ فيه music.wav وvoice.wav")
     sub.add_parser("fetch-voice")
     sub.add_parser("install-iris", help="بناء IRIS (EA) لفحص الصرع الضوئي")
+    sub.add_parser("install-orchestra", help="sfizz وعيّنات VSCO-2-CE وVCSL (CC0) وصدى Dragonfly")
     p = sub.add_parser("youtube", help="عنوان يوتيوب وصورة مصغّرة ووسوم الشورتس من الحلقة"); p.add_argument("episode"); p.add_argument("-o", "--out", default=".")
     p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float); p.add_argument("--format", choices=sorted(T.FORMATS), default=T.DEFAULT_FORMAT); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
@@ -221,6 +223,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "install-iris":
         from . import iris
         iris.install()
+        return 0
+    if a.cmd == "install-orchestra":
+        from . import orchestra
+        orchestra.install()
+        print(orchestra.status())
         return 0
     if a.cmd == "fetch-voice":
         voice.fetch()

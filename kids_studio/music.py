@@ -5,6 +5,7 @@
 - FluidSynth (LGPL-2.1) يُستدعى كبرنامج خارجي لتحويل MIDI إلى صوت.
 - SoundFont GeneralUser GS (mrbumpy409، رخصة حرة تسمح بالاستعمال التجاري) إن نُزّل بـ fetch-voice،
   وإلا FluidR3_GM (MIT) من حزمة fluid-soundfont-gm.
+- orchestra.py: آلات مسجّلة حقيقية (sfizz + VSCO-2-CE وVCSL بـCC0) وصدى Dragonfly، بعد install-orchestra.
 
 ما يفعله:
 - لحن للأغنية خاص بكل حلقة (البذرة = رقم الحلقة): مقطع (verse) ولازمة (chorus) قصيرة تتكرر بنفس اللحن،
@@ -318,14 +319,21 @@ def _song(m: _Midi, song: Song, kind: str, start: float, end: float) -> list[tup
 
 # ---------- التحويل إلى صوت
 
+def _fluid(mid: Path, wav: Path, sf2: str) -> np.ndarray:
+    subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(SR), "-F", str(wav), "-T", "wav", sf2, str(mid)],
+                   check=True, capture_output=True)
+    return read_wav(wav)
+
+
 def _render_midi(m: _Midi, out: Path, sf2: str) -> np.ndarray:
+    """آلات الأوركسترا الحقيقية (orchestra: sfizz + عيّنات CC0) إن ثُبّتت، وإلا SoundFont كله."""
+    from . import orchestra
+    if orchestra.available()[0]:
+        return orchestra.render(m.pm, sf2)
     with tempfile.TemporaryDirectory() as tmp:
         mid = Path(tmp) / "m.mid"
         m.pm.write(str(mid))
-        wav = Path(tmp) / "m.wav"
-        subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(SR), "-F", str(wav), "-T", "wav", sf2, str(mid)],
-                       check=True, capture_output=True)
-        return read_wav(wav)
+        return _fluid(mid, Path(tmp) / "m.wav", sf2)
 
 
 def read_wav(path: Path) -> np.ndarray:
@@ -386,6 +394,8 @@ def build(ep: dict, out: Path, log=print) -> MusicTrack:
         n = min(len(audio), len(mix) - a0)
         mix[a0:a0 + n] += audio[:n]
         log(f"  موسيقى {run.kind} ({run.music}) {run.start:.1f}–{run.end:.1f}ث")
+    from . import orchestra
+    mix = orchestra.hall(mix, SR)  # صدى قاعة Dragonfly إن بُني
     mix = mix[: int(total * SR)]
     pk = np.abs(mix).max() or 1.0
     mix *= .89 / pk

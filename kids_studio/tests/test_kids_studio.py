@@ -499,3 +499,40 @@ def test_thumbnail_is_vertical_jpeg(tmp_path):
     assert im.format == "JPEG" and im.size == (1080, 1920) and img.stat().st_size < 2_000_000
     text = md.read_text(encoding="utf-8")
     assert "العنوان" in text and "الوسوم" in text and "الشرح" not in text
+
+
+def test_sample_names_and_layers_parse():
+    from kids_studio import orchestra as O
+    assert O.note_of("VlnEns_susVib_A#2_v1") == 46 and O.note_of("KSHarp_C5_mf1") == 72
+    assert O.note_of("Clap_rr1") is None
+    assert O.LAYER_RE.search("Marimba_hit_Outrigger_B2_loud_01")[1] == "loud"
+
+
+def test_orchestra_split_routes_programs(monkeypatch):
+    import pretty_midi
+    from kids_studio import orchestra as O
+    monkeypatch.setattr(O, "manifest", lambda: {"instruments": {"harp": {"sfz": "/x/harp.sfz", "programs": [46]},
+                                                                "glock": {"sfz": "/x/g.sfz", "programs": [9], "shift": 12}},
+                                                "drums": "/x/kit.sfz", "drum_keys": [39, 42]})
+    pm = pretty_midi.PrettyMIDI()
+    for prog in (24, 46, 9):
+        ins = pretty_midi.Instrument(program=prog)
+        ins.notes.append(pretty_midi.Note(80, 72, 0, 1))
+        pm.instruments.append(ins)
+    d = pretty_midi.Instrument(program=0, is_drum=True)
+    d.notes += [pretty_midi.Note(80, 36, 0, .1), pretty_midi.Note(80, 42, 0, .1)]
+    pm.instruments.append(d)
+    real, gm, channels, drums = O.split(pm)
+    assert sorted(i.program for i in gm.instruments) == [0, 24]          # الجيتار والطبل الكبير يبقيان GM
+    assert [n.pitch for i in gm.instruments if i.is_drum for n in i.notes] == [36]
+    assert channels == {0: "/x/harp.sfz", 1: "/x/g.sfz"} and drums == "/x/kit.sfz"
+    assert [n.pitch for n in real.instruments[1].notes] == [84]           # الجلوكنشبيل أوكتافاً أعلى
+
+
+@pytest.mark.skipif(not __import__("kids_studio.orchestra", fromlist=["x"]).available()[0], reason="install-orchestra")
+def test_orchestra_renders_real_instruments():
+    import numpy as np
+    from kids_studio import orchestra as O
+    pm = O._probe_midi(46, [60, 67])
+    a = O.render(pm, None)
+    assert len(a) > 44100 and np.abs(a).max() > .01
