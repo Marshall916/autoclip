@@ -749,6 +749,10 @@ function drawFrame(story,si,t){
  // الكاميرا: wide كما كان، medium/close تقترب وتتبع الشخصية المحددة في focus
  const Z=SHOTZ[sc.shot||'wide']||1,[z0,z1]=sc.zoom||(sc.shot&&sc.shot!=='wide'?[1,1.04]:[1,1.07]),z=Z*(z0+(z1-z0)*ease(p));
  const fo=sc.focus&&acts.find(o=>o.a.who===sc.focus);g.save();
+ // كاميرا حية (computeBeatCamera من explainer-video، MIT): انجراف يدوي خفيف جداً وميلان ضئيل يتغيران ببطء،
+ // فلا تبدو اللقطة صورة ثابتة. بلا «ضربة» عند القطع ولا اهتزاز (هدوء لعين الطفل)، والدفع للأمام موجود أصلاً في z0→z1
+ if(typeof EXV!=='undefined'&&!sc.still){const cam=EXV.computeBeatCamera(t,[],{baseZoom:1,pushZoom:0,punchZoom:0,punchShake:0,driftX:7,driftY:5,seed:31*si+7});
+  g.translate(VW/2,VH/2);g.rotate(cam.angle);g.scale(1.012,1.012);g.translate(-VW/2+cam.x,-VH/2+cam.y)}
  if(VERT){let base=SHOTV[sc.shot||'wide']||1.08,fx=W/2,fy=H*.62;
   // اللقطة الواسعة تتسع لكل من على الأرض وتقترب حين يقلّ عددهم
   if(!fo){const xs=acts.filter(o=>o.a.x>=0&&o.a.x<=1).map(o=>o.a.x*W);if(xs.length){const lo=Math.min(...xs),hi=Math.max(...xs);fx=(lo+hi)/2;if((sc.shot||'wide')==='wide')base=clamp(VW/(hi-lo+360),.9,1.3)}}
@@ -784,6 +788,9 @@ function drawFrame(story,si,t){
  drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي
  if(!sc.nofg){if(dof)blurred(()=>foreground(sc.background,t),dof*1.6,true);else foreground(sc.background,t)}
  effects(sc.effects,t);g.restore();
+ // غبار ضوئي عائم بثلاث طبقات عمق (drawBokehDust من explainer-video، MIT) في الأغاني والليل: يتلألأ ببطء (لا ومضات)
+ if(typeof EXV!=='undefined'&&(sc.beat||TOD==='night')){const night=TOD==='night';
+  EXV.drawBokehDust(g,VW,VH,(sc.t0||0)+t,{count:VERT?40:34,color:night?'#cfe0ff':'#fff4d6',accent:'#ffd56b',alpha:night?.38:.26,seed:900+(sc.beat?1:2)})}
  look(sc);
  if(sc.title){const k=ease(t/.8),b=1+Math.sin(k*Math.PI)*.18;g.save();g.translate(VW/2,VERT?VH*.17:150);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font='bold 128px '+FONT;g.lineJoin='round';
   const fit=Math.min(1,(VW*.86)/(g.measureText(sc.title).width+40));g.scale(k*b*fit,k*b*fit);

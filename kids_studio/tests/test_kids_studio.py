@@ -389,7 +389,7 @@ def test_vendor_libraries_load_in_page():
     from playwright.sync_api import sync_playwright
     from kids_studio.engine import make
     eng = Path(make.__file__).parent / "vendor"
-    for lib in ("perfect-freehand", "wobble", "zzfx", "flubber", "culori", "poisson-disk-sampling"):
+    for lib in ("perfect-freehand", "wobble", "zzfx", "flubber", "culori", "poisson-disk-sampling", "explainer-video"):
         assert (eng / f"LICENSE-{lib}").is_file(), lib
     with sync_playwright() as p:
         b, pg = make.open_page(p)
@@ -548,6 +548,29 @@ def test_graphics_libraries_drive_the_engine():
                   pts:scatter(5,0,0,1000,400,90,40).length, same:JSON.stringify(scatter(5,0,0,1000,400,90,40))===JSON.stringify(SCAT['5:0:0:1000:400:90'])}}""")
         b.close()
     assert r["m"] == ["A", "D", True] and r["stops"] == 9 and 20 <= r["pts"] <= 40 and r["same"]
+
+
+def test_explainer_camera_and_dust_are_calm():
+    """كاميرا explainer-video حية لكن هادئة وحتمية، والغبار لا يومض (سلامة عين الطفل)."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        r = pg.evaluate("""()=>{const o={baseZoom:1,pushZoom:0,punchZoom:0,punchShake:0,driftX:7,driftY:5,seed:38};
+          const cs=[];for(let i=0;i<300;i++)cs.push(EXV.computeBeatCamera(i/30,[],o));
+          const a=EXV.computeBeatCamera(2.5,[],o),b2=EXV.computeBeatCamera(2.5,[],o);
+          const step=Math.max(...cs.slice(1).map((c,i)=>Math.hypot(c.x-cs[i].x,c.y-cs[i].y)));
+          const c=document.createElement('canvas');c.width=200;c.height=200;const x=c.getContext('2d');
+          const lum=t=>{x.clearRect(0,0,200,200);EXV.drawBokehDust(x,200,200,t,{count:30,alpha:.3,seed:900});
+            const d=x.getImageData(0,0,200,200).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i];return s/(d.length/4)/255};
+          const L=[];for(let i=0;i<60;i++)L.push(lum(i/30));
+          return {same:JSON.stringify(a)===JSON.stringify(b2), maxX:Math.max(...cs.map(c=>Math.abs(c.x))),
+                  maxA:Math.max(...cs.map(c=>Math.abs(c.angle))), zoom:cs.every(c=>Math.abs(c.zoom-1)<1e-9), step,
+                  flick:Math.max(...L.slice(1).map((v,i)=>Math.abs(v-L[i])))}}""")
+        b.close()
+    assert r["same"] and r["zoom"]
+    assert r["maxX"] <= 8 and r["maxA"] < .01 and r["step"] < 1.5     # انجراف بضعة بكسلات، ميلان < نصف درجة، بلا قفزات
+    assert r["flick"] < .01                                              # لا تغيّر مفاجئ في الإضاءة بين إطارين
 
 
 def test_storybook_look_is_gentle(tmp_path, monkeypatch):

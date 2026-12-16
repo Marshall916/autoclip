@@ -46,7 +46,8 @@ def _vendor_js() -> list[str]:
                    .replace("export class", "class"))
     for name in ("flubber.min.js",                  # MIT: تحويل شكل إلى شكل (أشكال الفم) — يعرّف flubber
                  "culori.min.js",                   # MIT: ألوان OKLCH (تدرّج السماء وألوان الوقت) — يعرّف culori
-                 "poisson-disk-sampling.min.js"):   # MIT: توزيع طبيعي للأزهار والحصى — يعرّف PoissonDiskSampling
+                 "poisson-disk-sampling.min.js",    # MIT: توزيع طبيعي للأزهار والحصى — يعرّف PoissonDiskSampling
+                 "explainer-fx.min.js"):            # MIT (explainer-video): كاميرا حية وغبار ضوئي — يعرّف EXV
         if (v / name).is_file():
             out.append((v / name).read_text(encoding="utf-8").replace("//# sourceMappingURL", "//"))
     return out
