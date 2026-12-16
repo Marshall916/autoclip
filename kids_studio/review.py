@@ -67,7 +67,8 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
             elif body_blocked(f, p):
                 out.append(Issue(shot, t, "blocked", f["who"], f"الغرض «{p['kind']}» يحجب جسد {name}"))
     for p in lay["props"]:                 # درس ep007: كومة البذرة نصفها خارج الإطار العمودي (x=.75 في الشورتس)
-        if not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
+        tall = p.get("held_by") and p["kind"] == "umbrella" and 0 <= p["x"] <= W and p["y"] - p["r"] * .6 < 0   # قبة المظلة فوق الإطار
+        if tall or not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
             out.append(Issue(shot, t, "prop_cut", p["kind"], f"الغرض «{p['kind']}» مقطوع عند حافة الإطار"))
     for i, a in enumerate(faces):
         for b in faces[i + 1:]:

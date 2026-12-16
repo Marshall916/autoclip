@@ -1071,3 +1071,12 @@ def test_script_duration_keeps_render_margin():
     longer["segments"][1]["shots"][0]["seconds"] += 1            # 171ث: ضمن ±1 لكن الإخراج يزيد 0.1ث فيُرفض الفيديو
     r = script_qa.check(longer)
     assert not r.ok and any("حافة" in m for m in r.text("x").splitlines())
+
+
+def test_no_close_up_on_umbrella_holder():
+    from kids_studio import review
+    shot = {"actors": [{"who": "mishmish", "x": .5, "mood": "thinking"}], "props": [{"kind": "umbrella", "held_by": "mishmish"}],
+            "lines": [{"who": "mishmish", "kind": "say", "text": "إذن أنتظر"}]}
+    assert director.choose_shot(shot, "act2", False) == ("medium", "mishmish")
+    lay = {"W": 1920, "H": 1080, "faces": [], "props": [{"kind": "umbrella", "held_by": "mishmish", "x": 900, "y": 60, "r": 250}]}
+    assert [i.kind for i in review.frame_issues(lay, 0, 1)] == ["prop_cut"]

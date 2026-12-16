@@ -47,6 +47,9 @@ def _loose_prop(shot: dict) -> bool:
     return any(p.get("fly") or not p.get("held_by") for p in shot.get("props", []))
 
 
+TALL_HELD = {"umbrella"}   # أغراض محمولة تعلو الرأس: لا تتسع لها اللقطة القريبة
+
+
 def _others_acting(shot: dict, who: str) -> bool:
     """في اللقطة شخصية غير المتكلم أعطاها المؤلف حركة: اللقطة المتوسطة أو القريبة على المتكلم ستخرجها."""
     return any(a.get("action") not in (None, "idle") for a in shot.get("actors", []) if a.get("who") != who)
@@ -74,6 +77,9 @@ def choose_shot(shot: dict, kind: str, first_in_segment: bool) -> tuple[str, str
     if not asks and _others_acting(shot, who):
         return "wide", None
     if asks or me.get("mood") in bible.EMOTIONAL_MOODS or len(actors) == 1:
+        # درس ep007: لقطة قريبة على من يحمل مظلة تقطع قبتها فوق الإطار وتضع فقاعة التفكير على عصاها
+        if any(p.get("held_by") == who and p.get("kind") in TALL_HELD for p in shot.get("props", [])):
+            return "medium", who
         return "close", who
     if spec.song:
         return "wide", None
