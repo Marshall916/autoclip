@@ -1,0 +1,1037 @@
+{
+  "id": "ep005",
+  "title": "ألوان السوق",
+  "series": "hay-al-asdiqaa",
+  "format": "shorts",
+  "age_band": "2-5",
+  "language": "ar-msa",
+  "target_seconds": 170,
+  "voice_mode": "narrator",
+  "value": "طلب الإذن",
+  "new_word": "أحمر",
+  "place": "market",
+  "time": "day",
+  "lead": "nono",
+  "summary": "نونو يأخذ تفاحة حمراء من بسطة مشمش دون أن يسأل فتتدحرج الفواكه، ويتعلم أن يقول: هل لي، من فضلك؟",
+  "song": {
+    "title": "أحمرُ أحمر",
+    "hook": "أحمرُ أحمرُ، هل لي تفاحة؟",
+    "bpm": 106,
+    "key": "major",
+    "gestures": [
+      "الإشارة إلى الصديق",
+      "تصفيق",
+      "رفع اليدين عالياً",
+      "الدوران"
+    ]
+  },
+  "segments": [
+    {
+      "kind": "hook",
+      "shots": [
+        {
+          "seconds": 6,
+          "note": "نونو يقفز نحو تفاحة حمراء على البسطة ويمد يده",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "from": 0.1,
+              "mood": "surprised",
+              "action": "jump",
+              "bubble": "!"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "x": 0.68,
+              "y": 0.8
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "تفاحةٌ حمراء! لي!"
+            }
+          ],
+          "narration": "تفاحةٌ حمراءُ في السوق... ونونو يمدُّ يدَه!",
+          "sfx": [
+            "boing"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "act1",
+      "shots": [
+        {
+          "seconds": 6,
+          "note": "في البيت صباحاً: ماما نجمة تدعو نونو إلى السوق",
+          "place": "home",
+          "time": "morning",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.38,
+              "action": "hop",
+              "mood": "laugh"
+            },
+            {
+              "who": "mama",
+              "x": 0.66,
+              "y": 0.42,
+              "mood": "happy"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mama",
+              "kind": "say",
+              "text": "هيّا إلى السوق يا نونو!"
+            }
+          ],
+          "narration": "في الصباح قالت ماما نجمة: هيّا إلى السوق!"
+        },
+        {
+          "seconds": 6,
+          "note": "نونو يدخل السوق مع ماما ويرى الألوان",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.42,
+              "from": 0.1,
+              "mood": "surprised"
+            },
+            {
+              "who": "mama",
+              "x": 0.7,
+              "y": 0.42,
+              "from": 0.4
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "واااو! ألوانٌ كثيرة!"
+            }
+          ],
+          "narration": "دخلَ نونو السوق، فرأى ألواناً كثيرة!",
+          "effects": [
+            "sparkles"
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "مشمش ترتب الفواكه على بسطة جدتها وتعلّم نونو اللون",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.62,
+              "mood": "proud",
+              "action": "point"
+            },
+            {
+              "who": "nono",
+              "x": 0.34
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "x": 0.46,
+              "y": 0.8
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "ما هذا اللون؟"
+            },
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "هذا لونٌ أحمر!"
+            }
+          ],
+          "narration": "سألَ نونو: ما هذا اللون؟ قالت مشمش: أحمر!"
+        },
+        {
+          "seconds": 6,
+          "note": "نونو يأخذ التفاحة بسرعة دون أن يسأل، ومشمش مندهشة",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "action": "jump",
+              "mood": "laugh"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.68,
+              "mood": "surprised",
+              "bubble": "!"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "held_by": "nono"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "هذه لي!"
+            }
+          ],
+          "narration": "أخذَ نونو التفاحةَ بسرعة... ولم يسأل!",
+          "sfx": [
+            "whoosh"
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "تتدحرج الفواكه من البسطة، ومشمش حزينة",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.6,
+              "mood": "sad",
+              "action": "wipe"
+            },
+            {
+              "who": "nono",
+              "x": 0.32,
+              "mood": "worried"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "from": 0.4,
+              "x": 0.5800000000000001,
+              "y": 0.9,
+              "bounce": true,
+              "scale": 0.8,
+              "color": "#e03131"
+            },
+            {
+              "kind": "apple",
+              "from": 0.45,
+              "x": 0.28,
+              "y": 0.92,
+              "bounce": true,
+              "scale": 0.75,
+              "color": "#fab005"
+            },
+            {
+              "kind": "apple",
+              "from": 0.5,
+              "x": 0.7,
+              "y": 0.91,
+              "bounce": true,
+              "scale": 0.7,
+              "color": "#40c057"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "ترتيبي! وقعت الفواكه!"
+            }
+          ],
+          "narration": "تدحرجتِ الفواكه! وقالت مشمش: ترتيبي!",
+          "sfx": [
+            "bounce"
+          ],
+          "music": "sad"
+        }
+      ]
+    },
+    {
+      "kind": "song_a",
+      "shots": [
+        {
+          "seconds": 7,
+          "note": "دبدوب ولمعة يغنيان أغنية الألوان عند البسطة",
+          "actors": [
+            {
+              "who": "dabdoub",
+              "x": 0.36,
+              "action": "clap"
+            },
+            {
+              "who": "lamaa",
+              "x": 0.64,
+              "y": 0.7,
+              "action": "hop"
+            }
+          ],
+          "lines": [
+            {
+              "who": "dabdoub",
+              "kind": "sing",
+              "text": "أحمرُ أحمرُ، هل لي تفاحة؟"
+            },
+            {
+              "who": "lamaa",
+              "kind": "sing",
+              "text": "أحمر! أحمر!"
+            }
+          ],
+          "effects": [
+            "sparkles"
+          ]
+        },
+        {
+          "seconds": 7,
+          "note": "نونو يحمل التفاحة ويستمع محتاراً",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.42,
+              "mood": "thinking",
+              "action": "think"
+            },
+            {
+              "who": "dabdoub",
+              "x": 0.7,
+              "action": "wave"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "held_by": "nono"
+            }
+          ],
+          "lines": [
+            {
+              "who": "dabdoub",
+              "kind": "sing",
+              "text": "أصفرُ أصفرُ، هل لي موزة؟"
+            }
+          ],
+          "camera": {
+            "shot": "medium",
+            "focus": "nono"
+          }
+        },
+        {
+          "seconds": 6,
+          "note": "لمعة تغني اللازمة",
+          "actors": [
+            {
+              "who": "lamaa",
+              "x": 0.5,
+              "y": 0.66,
+              "action": "arms_up"
+            }
+          ],
+          "lines": [
+            {
+              "who": "lamaa",
+              "kind": "sing",
+              "text": "أحمرُ أحمرُ، هل لي تفاحة؟"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "act2",
+      "shots": [
+        {
+          "seconds": 6,
+          "note": "نونو يحاول إعادة الفواكه وحده فتقع مرة أخرى",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.45,
+              "mood": "worried",
+              "action": "arms_up"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "from": 0.5,
+              "x": 0.6799999999999999,
+              "y": 0.9,
+              "bounce": true,
+              "scale": 0.8,
+              "color": "#e03131"
+            },
+            {
+              "kind": "apple",
+              "from": 0.55,
+              "x": 0.38,
+              "y": 0.92,
+              "bounce": true,
+              "scale": 0.75,
+              "color": "#fab005"
+            },
+            {
+              "kind": "apple",
+              "from": 0.6,
+              "x": 0.8,
+              "y": 0.91,
+              "bounce": true,
+              "scale": 0.7,
+              "color": "#40c057"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "سأرتّبُها وحدي!"
+            }
+          ],
+          "narration": "حاولَ نونو أن يرتّبَها وحدَه... فوقعت ثانيةً!",
+          "sfx": [
+            "funny"
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "مشمش تقول لنونو إنه لم يسألها",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.62,
+              "mood": "sad",
+              "action": "point"
+            },
+            {
+              "who": "nono",
+              "x": 0.34,
+              "mood": "shy",
+              "action": "shy"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "أخذتَها ولم تسألني!"
+            }
+          ],
+          "narration": "قالت مشمش: أخذتَها ولم تسألني!"
+        },
+        {
+          "seconds": 6,
+          "note": "ماما نجمة تأتي وتسأل نونو بلطف",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.36,
+              "mood": "sad"
+            },
+            {
+              "who": "mama",
+              "x": 0.66,
+              "y": 0.42,
+              "from": 1.2
+            }
+          ],
+          "lines": [
+            {
+              "who": "mama",
+              "kind": "say",
+              "text": "ماذا حدثَ يا نونو؟"
+            }
+          ],
+          "narration": "جاءت ماما نجمة وسألت: ماذا حدثَ يا نونو؟",
+          "effects": [
+            "sparkles"
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "ماما نجمة تسأل الطفل المشاهد",
+          "actors": [
+            {
+              "who": "mama",
+              "x": 0.5,
+              "y": 0.45,
+              "mood": "happy"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mama",
+              "kind": "ask",
+              "text": "يا أصدقائي، ماذا نقولُ قبل أن نأخذ؟",
+              "pause_after": 2.5
+            }
+          ],
+          "narration": "يا أصدقائي، ماذا نقولُ قبل أن نأخذ؟",
+          "camera": {
+            "zoom": [
+              1.0,
+              1.15
+            ]
+          }
+        },
+        {
+          "seconds": 6,
+          "note": "مشمش تفكر ثم تخطر لها فكرة",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.5,
+              "mood": "thinking",
+              "action": "think"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "اسألْني أولاً... وأعطيك!"
+            }
+          ],
+          "narration": "فكّرت مشمش وقالت: اسألْني أولاً... وأعطيك!",
+          "sfx": [
+            "idea"
+          ]
+        },
+        {
+          "seconds": 5,
+          "note": "نونو يعيد التفاحة الحمراء إلى مشمش",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "mood": "shy",
+              "from": 0.2
+            },
+            {
+              "who": "mishmish",
+              "x": 0.66,
+              "mood": "surprised"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "held_by": "nono"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "آسف! هذه لكِ."
+            }
+          ],
+          "narration": "أعادَ نونو التفاحةَ وقال: آسف!"
+        }
+      ]
+    },
+    {
+      "kind": "act3",
+      "shots": [
+        {
+          "seconds": 5,
+          "note": "نونو يسأل بلطف",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "mood": "happy",
+              "action": "point_self"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.66,
+              "mood": "happy"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "هل لي تفاحةٌ، من فضلكِ؟"
+            }
+          ],
+          "narration": "ثمَّ سألَ: هل لي تفاحةٌ، من فضلكِ؟",
+          "camera": {
+            "shot": "medium",
+            "focus": "nono"
+          }
+        },
+        {
+          "seconds": 5,
+          "note": "مشمش تعطيه التفاحة الحمراء بفرح",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.62,
+              "mood": "laugh",
+              "action": "cheer"
+            },
+            {
+              "who": "nono",
+              "x": 0.36,
+              "mood": "laugh"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "held_by": "nono"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "تفضّلْ! تفاحةٌ حمراء!"
+            }
+          ],
+          "narration": "قالت مشمش: تفضّلْ! وفرحَ نونو.",
+          "effects": [
+            "hearts"
+          ]
+        },
+        {
+          "seconds": 5,
+          "note": "نونو ومشمش يرتبان الفواكه معاً",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.36,
+              "action": "clap"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.64,
+              "action": "point"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "x": 0.5,
+              "y": 0.8
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "say",
+              "text": "أحمر، أصفر، أخضر!"
+            }
+          ],
+          "narration": "ورتّبا الفواكهَ معاً: أحمر، أصفر، أخضر!"
+        },
+        {
+          "seconds": 5,
+          "note": "دبدوب الجائع يسأل بأدب عن أكبر تفاحة",
+          "actors": [
+            {
+              "who": "dabdoub",
+              "x": 0.4,
+              "mood": "happy",
+              "action": "point_self"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.68,
+              "mood": "laugh"
+            }
+          ],
+          "lines": [
+            {
+              "who": "dabdoub",
+              "kind": "say",
+              "text": "وهل لي... أكبرُ واحدة؟"
+            }
+          ],
+          "narration": "وسألَ دبدوب: وهل لي أكبرُ واحدة؟",
+          "sfx": [
+            "funny"
+          ]
+        },
+        {
+          "seconds": 5,
+          "note": "لمعة تهتف بالكلمة الجديدة",
+          "actors": [
+            {
+              "who": "lamaa",
+              "x": 0.5,
+              "y": 0.66,
+              "action": "cheer"
+            },
+            {
+              "who": "nono",
+              "x": 0.28,
+              "action": "clap"
+            },
+            {
+              "who": "dabdoub",
+              "x": 0.74,
+              "action": "clap"
+            }
+          ],
+          "lines": [
+            {
+              "who": "lamaa",
+              "kind": "say",
+              "text": "أحمر! أحمر!"
+            }
+          ],
+          "narration": "وصاحت لمعة: أحمر! أحمر!"
+        }
+      ]
+    },
+    {
+      "kind": "song_b",
+      "shots": [
+        {
+          "seconds": 6,
+          "note": "الأغنية: نونو يبدأ ومشمش تشاركه",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.36,
+              "action": "point"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.64,
+              "action": "clap"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "sing",
+              "text": "أحمرُ أحمرُ، هل لي تفاحة؟"
+            },
+            {
+              "who": "mishmish",
+              "kind": "sing",
+              "text": "نعم نعم، تفضّلْ يا صديق"
+            }
+          ],
+          "effects": [
+            "sparkles"
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "دبدوب يغني الأصفر",
+          "actors": [
+            {
+              "who": "dabdoub",
+              "x": 0.4,
+              "action": "clap"
+            },
+            {
+              "who": "lamaa",
+              "x": 0.66,
+              "y": 0.7,
+              "action": "hop"
+            }
+          ],
+          "lines": [
+            {
+              "who": "dabdoub",
+              "kind": "sing",
+              "text": "أصفرُ أصفرُ، هل لي موزة؟"
+            }
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "مشمش تغني الأخضر وتدور",
+          "actors": [
+            {
+              "who": "mishmish",
+              "x": 0.5,
+              "action": "spin"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "sing",
+              "text": "أخضرُ أخضرُ، هل لي خيارة؟"
+            }
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "الجميع يرفعون أيديهم عالياً",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.3,
+              "action": "arms_up"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.5,
+              "action": "arms_up"
+            },
+            {
+              "who": "dabdoub",
+              "x": 0.7,
+              "action": "arms_up"
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "sing",
+              "text": "قلْ: من فضلك! ثمَّ خذْ"
+            }
+          ]
+        },
+        {
+          "seconds": 6,
+          "note": "اللازمة والدوران",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.36,
+              "action": "spin"
+            },
+            {
+              "who": "dabdoub",
+              "x": 0.64,
+              "action": "spin"
+            }
+          ],
+          "lines": [
+            {
+              "who": "dabdoub",
+              "kind": "sing",
+              "text": "أحمرُ أحمرُ، هل لي تفاحة؟"
+            }
+          ]
+        },
+        {
+          "seconds": 5,
+          "note": "لمعة ونونو يقفزان",
+          "actors": [
+            {
+              "who": "lamaa",
+              "x": 0.42,
+              "y": 0.68,
+              "action": "hop"
+            },
+            {
+              "who": "nono",
+              "x": 0.68,
+              "action": "jump"
+            }
+          ],
+          "lines": [
+            {
+              "who": "lamaa",
+              "kind": "sing",
+              "text": "أحمر! أحمر!"
+            }
+          ]
+        },
+        {
+          "seconds": 5,
+          "note": "اللازمة الأخيرة والقصاصات الملونة",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.25,
+              "action": "cheer"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.42,
+              "action": "clap"
+            },
+            {
+              "who": "dabdoub",
+              "x": 0.58,
+              "action": "wave"
+            },
+            {
+              "who": "lamaa",
+              "x": 0.75,
+              "y": 0.72,
+              "action": "arms_up"
+            }
+          ],
+          "lines": [
+            {
+              "who": "mishmish",
+              "kind": "sing",
+              "text": "أحمرُ أحمرُ، هل لي تفاحة؟"
+            }
+          ],
+          "effects": [
+            "confetti"
+          ],
+          "sfx": [
+            "magic"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "calm",
+      "shots": [
+        {
+          "seconds": 8,
+          "note": "عناق وماما نجمة تلخص القيمة",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "action": "hug",
+              "mood": "happy"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.6,
+              "action": "hug"
+            },
+            {
+              "who": "mama",
+              "x": 0.5,
+              "y": 0.4
+            }
+          ],
+          "lines": [
+            {
+              "who": "mama",
+              "kind": "say",
+              "text": "قبلَ أن نأخذ، نطلبُ الإذنَ بلطف."
+            }
+          ],
+          "narration": "قالت ماما نجمة: قبلَ أن نأخذ، نطلبُ الإذنَ بلطف.",
+          "effects": [
+            "hearts"
+          ],
+          "camera": {
+            "shot": "wide"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "outro",
+      "shots": [
+        {
+          "seconds": 6,
+          "note": "نونو يلوّح بالتفاحة الحمراء عند البسطة، كما في البداية",
+          "actors": [
+            {
+              "who": "nono",
+              "x": 0.4,
+              "action": "wave",
+              "mood": "laugh"
+            },
+            {
+              "who": "mishmish",
+              "x": 0.66,
+              "action": "wave"
+            }
+          ],
+          "props": [
+            {
+              "kind": "apple",
+              "x": 0.54,
+              "y": 0.8
+            }
+          ],
+          "lines": [
+            {
+              "who": "nono",
+              "kind": "say",
+              "text": "هل لي تفاحةٌ؟ من فضلك!"
+            }
+          ],
+          "narration": "ولوّحَ نونو: إلى اللقاء! هل لي تفاحة، من فضلك؟"
+        }
+      ]
+    }
+  ],
+  "youtube": {
+    "title": "ألوان السوق مع نونو 🍎 تعلّم اللون الأحمر وكلمة «من فضلك» | أغنية أحمر أحمر",
+    "tags": [
+      "ألوان السوق",
+      "تعليم الألوان للأطفال",
+      "اللون الأحمر",
+      "من فضلك",
+      "طلب الإذن",
+      "نونو",
+      "حي الأصدقاء",
+      "أغاني أطفال",
+      "أغنية الألوان",
+      "كرتون أطفال",
+      "قصص أطفال",
+      "أناشيد أطفال",
+      "آداب الأطفال",
+      "تعليم الأطفال",
+      "أطفال 2-5 سنوات",
+      "أغاني أطفال بالفصحى",
+      "كرتون عربي",
+      "learn colors in arabic",
+      "arabic kids songs",
+      "kids shorts"
+    ],
+    "thumbnail": {
+      "place": "market",
+      "time": "day",
+      "t": 2.2,
+      "actors": [
+        {
+          "who": "nono",
+          "x": 0.4,
+          "mood": "surprised",
+          "action": "arms_up"
+        },
+        {
+          "who": "mishmish",
+          "x": 0.64,
+          "mood": "laugh",
+          "action": "point"
+        }
+      ],
+      "props": [
+        {
+          "kind": "apple",
+          "x": 0.52,
+          "y": 0.8,
+          "scale": 1.25
+        }
+      ],
+      "effects": [
+        "sparkles"
+      ],
+      "headline": [
+        "هل لي",
+        "تفاحة؟"
+      ],
+      "badge": {
+        "text": "من فضلك!",
+        "side": "right",
+        "x": 40,
+        "y": 600
+      },
+      "zoom": [
+        1.2,
+        1.2
+      ]
+    }
+  }
+}

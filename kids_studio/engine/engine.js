@@ -494,6 +494,11 @@ function prop(kind,x,y,s,t,o={}){
  else if(kind==='umbrella'){g.strokeStyle='#5c3b1e';g.lineWidth=8;g.beginPath();g.moveTo(0,-10);g.lineTo(0,150);g.arc(-16,150,16,0,Math.PI);g.stroke();
   const C=['#ff4d6d','#ffd43b','#3a86ff','#8ac926','#b197fc'];for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,-10);g.arc(0,-10,140,Math.PI+i*Math.PI/5,Math.PI+(i+1)*Math.PI/5);g.closePath();g.fillStyle=C[i];g.fill()}}
  else if(kind==='toothbrush'){g.rotate(-.5+Math.sin(t*12)*(o.brush?0.25:0));g.fillStyle='#4dabf7';g.beginPath();g.roundRect(-10,-10,20,120,10);g.fill();g.fillStyle='#ffffff';g.fillRect(-12,-48,24,40);g.fillStyle='#a5d8ff';for(let k=0;k<5;k++)g.fillRect(-12+k*5,-48,3,40)}
+ else if(kind==='apple'){// تفاحة (أو فاكهة مستديرة بلون color): الفاكهة الحمراء في حلقة ألوان السوق
+  const c=o.color||'#e03131';g.save();g.scale(1.5,1.5);g.strokeStyle='#6b4226';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,-34);g.quadraticCurveTo(4,-52,12,-58);g.stroke();
+  g.fillStyle='#40c057';g.beginPath();g.ellipse(22,-50,16,8,-.5,0,TAU);g.fill();
+  g.fillStyle=rad(-14,-12,60,'#ffffff',c);g.beginPath();g.moveTo(0,-30);g.bezierCurveTo(28,-46,52,-22,44,8);g.bezierCurveTo(38,40,14,48,0,40);g.bezierCurveTo(-14,48,-38,40,-44,8);g.bezierCurveTo(-52,-22,-28,-46,0,-30);g.fill();
+  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=4;g.stroke();el(-18,-14,9,13,'rgba(255,255,255,.55)');g.restore()}
  else if(kind==='balloon'){const c=o.color||'#ff4d6d';g.strokeStyle='#666';g.lineWidth=3;g.beginPath();g.moveTo(0,70);g.quadraticCurveTo(Math.sin(t*2)*14,120,0,170);g.stroke();el(0,0,52,66,rad(0,0,66,'#ffffff',c));g.beginPath();g.moveTo(-8,64);g.lineTo(8,64);g.lineTo(0,74);g.closePath();g.fillStyle=c;g.fill()}
  g.restore()}
 function drawProps(sc,t,acts,story){
@@ -626,8 +631,10 @@ Object.assign(NEWBG,{
   fanousRow(150,t);
   g.fillStyle=lin(760,H,'#e6c99a','#cfa874');g.fillRect(-300,760,W+600,H);g.strokeStyle='rgba(120,80,40,.25)';g.lineWidth=3;
   for(let r=0;r<6;r++){g.beginPath();g.moveTo(-300,790+r*55);g.lineTo(W+300,790+r*55);g.stroke();for(let i=0;i<20;i++){const x=wrapX(i*130+(r%2)*65,PAN*.9);g.beginPath();g.moveTo(x,790+r*55);g.lineTo(x,845+r*55);g.stroke()}}
-  stall(wrapX(330,PAN*.6),790,1,'#e63946',[['#ffd8a8','#ff922b',15],['#ff8787','#e03131',14],['#a9744f','#6b4226',9]],t);
-  stall(wrapX(1590,PAN*.6),790,1,'#2b8a3e',[['#fff3bf','#fab005',13],['#b2f2bb','#2f9e44',14],['#ffd8a8','#ff922b',15]],t)},
+  // صف بسطات على طول السوق (لا في الطرفين فقط) فتظهر ألوان الفواكه خلف الشخصيات في الإطار العمودي أيضاً
+  const RED=['#ff8787','#e03131',15],YEL=['#fff3bf','#fab005',13],GRN=['#b2f2bb','#2f9e44',14],ORG=['#ffd8a8','#ff922b',15],BRN=['#a9744f','#6b4226',9];
+  [[330,'#e63946',[ORG,RED,BRN]],[750,'#3a86ff',[RED,YEL,GRN]],[1170,'#e63946',[GRN,RED,ORG]],[1590,'#2b8a3e',[YEL,GRN,ORG]]]
+   .forEach(([x,awn,goods])=>stall(wrapX(x,PAN*.6),790,1,awn,goods,t))},
  kindergarten(t){const sk=todSky();g.fillStyle=lin(0,700,sk[0],sk[1]);g.fillRect(-3000,-3000,W+6000,H+6000);
   if(TOD!=='night'){const [ux,uy]=vsun(1650,170);glow(ux,uy,280,'rgba(255,240,150,.6)');el(ux,uy,80,80,rad(ux,uy,80,'#fffbe0','#ffc83d'));vclouds(t);for(let i=0;i<4;i++)cloud(((rnd(i)*2300+t*(12+i*4))%2400)-250,90+rnd(i+7)*150,.6+rnd(i+2)*.5,.92)}
   hill(700,40,.004,1,'#9ad9a0','#6fc27a',PAN*.12);
