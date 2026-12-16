@@ -4,7 +4,7 @@ let VERT=false,VW=W,VH=H,VTOP=0,VBOT=H,VL=0,VR=W;
 function setFormat(story){const v=story.format==='shorts';if(v!==VERT||cv.width!==(v?1080:W)){VERT=v;VW=v?1080:W;VH=v?1920:H;cv.width=VW;cv.height=VH;for(const k in BL)delete BL[k];PAPER=null}}
  // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
 // مواضع الوجوه والأغراض على الشاشة في آخر إطار: يقرؤها review.py ليكتشف شخصية خارج الإطار أو غرضاً يغطي وجهاً
-let LAYOUT={faces:[],props:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
+let LAYOUT={faces:[],props:[],feet:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
 let NOWC=false;const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
@@ -269,9 +269,28 @@ function hopState(action,st,t,seed){
  const k=Math.sin((u-.86)/.14*Math.PI);return{dy:k*9,sq:1-.15*k}}
 function hopDy(action,st,t,seed){return hopState(action,st,t,seed).dy}
 // إيماءة تلقائية من المزاج حين لا توجد حركة
+// مشية حسب المزاج (من جداول walk-cycle-character-motion، MIT): cad خطوة/ث، sw نصف الخطوة، B ارتفاع الحوض، lift رفع القدم،
+// lean ميل الجذع، hold تمهّل عند ملامسة الأرض، sq مط/ضغط، arm مدى أرجحة الذراعين
+const GAIT={happy:{cad:2.2,sw:30,B:11,lift:24,lean:.06,hold:0,sq:.05,arm:1},
+ laugh:{cad:2.6,sw:30,B:17,lift:32,lean:.03,hold:0,sq:.08,arm:1.3},surprised:{cad:2.6,sw:30,B:15,lift:30,lean:.03,hold:0,sq:.07,arm:1.2},
+ proud:{cad:1.9,sw:32,B:9,lift:22,lean:-.05,hold:.4,sq:.04,arm:1.2},angry:{cad:2.3,sw:30,B:12,lift:22,lean:.1,hold:.3,sq:.07,arm:1.1},
+ sad:{cad:1.4,sw:15,B:3,lift:7,lean:.13,hold:0,sq:.015,arm:.3},crying:{cad:1.4,sw:15,B:3,lift:7,lean:.13,hold:0,sq:.015,arm:.3},
+ sleepy:{cad:1.3,sw:20,B:6,lift:9,lean:.1,hold:.3,sq:.03,arm:.5},worried:{cad:1.6,sw:22,B:6,lift:12,lean:.08,hold:.2,sq:.03,arm:.6},
+ shy:{cad:1.3,sw:22,B:6,lift:30,lean:.12,hold:.35,sq:.03,arm:.4},thinking:{cad:1.5,sw:24,B:5,lift:14,lean:.04,hold:.2,sq:.03,arm:.6}};
+// طور المشية: من المسافة المقطوعة فعلاً (فلا تنزلق القدم)، أو من الزمن للمشي في المكان؛ ثم تمهّل hold عند كل ملامسة
+function gaitPhase(G,st,s,τ,seed){let φ;
+ if(st.travel&&st.xAt){const sw=clamp((st.peakV||0)/(s*2*2.8),G.sw,46);φ=Math.PI*Math.abs(st.xAt(τ)-st.xAt(0))/(s*2*sw)+Math.PI/2}
+ else φ=τ*Math.PI*G.cad+seed;
+ return φ}
+// تمهّل hold يؤثر في ارتفاع الحوض فقط (لو مسّ القدمين لانزلقت المرتكزة)
+function gaitHold(G,φ){const u=(φ-Math.PI/2)/Math.PI,f=Math.floor(u),r=u-f;return (f+r-G.hold*Math.sin(TAU*r)/TAU)*Math.PI+Math.PI/2}
+// موضع القدم بالنسبة للحوض: على الأرض تتراجع بخط مستقيم بسرعة الجسد، وفي الهواء تتقدم بقوس ناعم
+function footRel(φ,sw,L){const u=(((φ-Math.PI/2)/TAU)%1+1)%1;if(u<.5)return[sw*(1-4*u),0];
+ const v=(u-.5)/.5;return[-sw+2*sw*v*v*(3-2*v),Math.sin(Math.PI*v)*L]}
+function gaitSw(G,st,s){return st.travel&&st.xAt?clamp((st.peakV||0)/(s*2*2.8),G.sw,46):G.sw}
 const MOOD_GEST={thinking:'think',shy:'shy',angry:'fists',proud:'akimbo',crying:'wipe',surprised:'cheeks'};
 function handTarget(gs,sx,o){
- const {t,bp,beat,walk,ph2,air}=o,rest=[112+(walk?Math.sin(ph2+(sx>0?0:Math.PI))*30:0),-62-(walk?Math.cos(ph2+(sx>0?0:Math.PI))*8:0)];
+ const {t,bp,beat,walk,ph2,air}=o,rest=[112+(walk?Math.sin(ph2+(sx>0?0:Math.PI))*30*(o.arm??1):0),-62-(walk?Math.cos(ph2+(sx>0?0:Math.PI))*8:0)];
  switch(gs){
   case 'wave':return sx>0?[198+Math.sin(beat?bp:t*11)*24,-300]:rest;
   case 'hold':return sx>0?[150,-150]:rest;
@@ -377,19 +396,20 @@ function character(c,st,t,seed){
  const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
  const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
  // حركة ثانوية بنابض: الأذنان والذيل والوشاح واليدان تتأخر عن الجسد ثم تتجاوزه وتهتز قليلاً بعد الهبوط أو التوقف
- const bodyY=τ=>action==='walk'?-Math.abs(Math.sin(τ*TAU*1.7+seed))*18:hopState(action,{...st,bt:st.bt!=null?st.bt-(t-τ):undefined},τ,seed).dy;
+ const G=walk?(GAIT[mood]||GAIT.happy):null,swE=walk?gaitSw(G,st,s):0;
+ const bodyY=τ=>walk?-Math.abs(Math.cos(gaitHold(G,gaitPhase(G,st,s,τ,seed))))*G.B:hopState(action,{...st,bt:st.bt!=null?st.bt-(t-τ):undefined},τ,seed).dy;
  const y0=bodyY(t),lag=clamp((y0-springAt(bodyY,t,{stiffness:140,damping:7}))/55,-1.4,1.4),air=clamp(-hs.dy/140,0,1);
  const lagX=st.xAt?clamp((st.xAt(t)-springAt(st.xAt,t,{stiffness:90,damping:9}))/70,-1.2,1.2)*(st.face||1):0;
- const ph2=t*TAU*1.7+seed,BTm=st.bt??t,bp=st.beat?TAU*BTm/st.beat:t*TAU*1.6;
+ const ph2=walk?gaitPhase(G,st,s,t,seed):t*TAU*1.7+seed,BTm=st.bt??t,bp=st.beat?TAU*BTm/st.beat:t*TAU*1.6;
  let dy=hs.dy,sq=hs.sq,tilt=0,sway=0,fc=st.face||1,spinX=1;
  if(!JUMPY.includes(action)){sq=1+Math.sin(t*2.6+seed)*.022;sway=Math.sin(t*.9+seed)*5}
- if(walk){dy=-Math.abs(Math.sin(ph2))*18;sq=1-Math.abs(Math.cos(ph2))*.04;tilt=.06;sway=0}
+ if(walk){const pc=Math.abs(Math.cos(gaitHold(G,ph2)));dy=-pc*G.B;sq=1+(pc-.5)*G.sq;tilt=G.lean;sway=0}  // الحوض أعلى عند العبور وأخفض عند الملامسة
  const gest=action==='idle'?(MOOD_GEST[mood]||'idle'):action;
  if(gest==='fists')dy-=Math.max(0,Math.sin(t*7+seed))*6;
  if(mood==='laugh')dy-=Math.abs(Math.sin(t*9+seed))*12;
  if(action==='spin'){const per=st.beat?st.beat*4:1.6,u=(((BTm/per)%1)+1)%1,cz=Math.cos(u*TAU);fc*=cz>=0?1:-1;spinX=Math.max(.22,Math.abs(cz))}
  const speak=st.speaking?1:0,listen=st.listening&&!speak?1:0;
- const go={t,bp,beat:st.beat,walk,ph2,air},enter=easeOutBack(clamp((t-.05)/.45));
+ const go={t,bp,beat:st.beat,walk,ph2,air,arm:G?G.arm:1},enter=easeOutBack(clamp((t-.05)/.45));
  const hands=[-1,1].map(sx=>{let g_=gest;if(sx>0&&st.hold&&!['wave','point','clap','arms_up','hug','spin','cheer'].includes(gest))g_='hold';
   const r=handTarget('idle',sx,go),tg=handTarget(g_,sx,go);let hx=r[0]+(tg[0]-r[0])*enter,hy=r[1]+(tg[1]-r[1])*enter;
   if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
@@ -406,12 +426,13 @@ function character(c,st,t,seed){
   add('tailtip',ell2(tx,ty,14,14),{fill:'#fff4e2',shade:false,under:['tail']})}
  else if(c.kind==='rabbit')add('tail',ell2(-88,-58-LEG,25,23),{fill:'#ffffff',off:[5,5]});
  // ---- الساقان والقدمان (القدم ثابتة على الأرض حين ينخفض الجسد)
- const baseY=dy>=0?-dy/sq:Math.min(10,-dy/sq*.06)+8*air;
+ const baseY=dy>=0||walk?-dy/sq:Math.min(10,-dy/sq*.06)+8*air;  // في المشي القدم المرتكزة ثابتة على الأرض
  let f1=[-44,baseY],f2=[44,baseY],lift=[0,0];
- if(walk){const sw=Math.sin(ph2),cw=Math.cos(ph2);lift=[Math.max(0,cw)*24,Math.max(0,-cw)*24];f1=[-44+sw*28,baseY-lift[0]];f2=[44-sw*28,baseY-lift[1]]}
+ if(walk){const a1=footRel(ph2,swE,G.lift),a2=footRel(ph2+Math.PI,swE,G.lift);lift=[a1[1],a2[1]];f1=[-44+a1[0],baseY-lift[0]];f2=[44+a2[0],baseY-lift[1]]}
  [[f1,-1,lift[0]],[f2,1,lift[1]]].forEach(([f,sx,lf],k)=>{
   const lg=limbPath([sx*38,-40-LEG],[f[0]+sx*2,f[1]-26],[sx,0],8,c.kind==='bear'?27:24,c.kind==='bear'?22:19);add('leg'+k,lg.path,{off:[5,6]});
   const fx=f[0]+(c.kind==='rabbit'?12:8),fy=f[1]-17,fm=new DOMMatrix().translate(fx,fy).rotate(-lf/24*20);
+  if(LAYOUT.feet){const M=g.getTransform(),q=(LAYOUT.cam?LAYOUT.cam.inverse().multiply(M):M).transformPoint(new DOMPoint(f[0],f[1]));LAYOUT.feet.push({who:CUR_WHO,k,x:q.x,y:q.y,lift:lf})}
   add('foot'+k,xf(ell2(0,0,c.kind==='rabbit'?54:44,22),fm),{off:[6,7],hi:null,deco:c.kind==='rabbit'?null:()=>{g.save();g.transform(fm.a,fm.b,fm.c,fm.d,fm.e,fm.f);g.strokeStyle=line;g.globalAlpha=.6;g.lineWidth=3.5;for(const k2 of [14,26]){g.beginPath();g.moveTo(k2,-4);g.lineTo(k2+2,10);g.stroke()}g.restore()}})});
  // ---- الجذع (كمثرى) والبطن والوشاح
  const tor=new Path2D();tor.moveTo(0,-196);tor.bezierCurveTo(58,-196,84,-156,92,-104);tor.bezierCurveTo(101,-46,72,-4,0,-4);tor.bezierCurveTo(-72,-4,-101,-46,-92,-104);tor.bezierCurveTo(-84,-156,-58,-196,0,-196);tor.closePath();
@@ -784,7 +805,7 @@ function vsun(x0,y0){return VERT?[VR-180,VTOP+260]:[x0,y0]}
 function vclouds(t){if(!VERT||VTOP>=-80)return;for(let i=0;i<4;i++)cloud(VL+((rnd(i+60)*(VR-VL)+t*(6+i*2))%(VR-VL+300))-150,VTOP+120+i*(-VTOP-60)/4+rnd(i+61)*60,.8+rnd(i+62)*.6,.9)}
 function extendSky(){const T=g.getTransform(),c=g.canvas,top=Math.ceil(T.f)+2;if(top<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,top,c.width,2,0,0,c.width,top);g.restore()}
 function drawFrame(story,si,t){
- LAYOUT={faces:[],props:[]};CUR_WHO=null;
+ LAYOUT={faces:[],props:[],feet:[]};CUR_WHO=null;
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';VTOP=0;VBOT=H;VL=0;VR=W;
  const acts=(sc.actors||[]).map(a=>{const from=a.from??a.x,move=ease(t/(sc.duration*.55));const c=story.characters[a.who];
   const ay=(a.yfrom!=null?a.yfrom+((a.y??.84)-a.yfrom)*move:(a.y??.84))-(sc.text?.065:0);
@@ -812,7 +833,7 @@ function drawFrame(story,si,t){
  else if(Z===1&&!fo){g.translate(W/2,H*.62);g.scale(z,z);g.translate(-W/2,-H*.62)}
  else{let fx=W/2,fy=H*.62;if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?280:200)*sc_}
   fx=clamp(fx,W/(2*z),W-W/(2*z));fy=clamp(fy,H/(2*z),H-H/(2*z));g.translate(W/2,H/2);g.scale(z,z);g.translate(-fx,-fy)}
- PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;const CAM=g.getTransform();
+ PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;const CAM=g.getTransform();LAYOUT.cam=CAM;
  // عمق الميدان: الخلفية تضبب قليلاً في اللقطة المتوسطة والقريبة فتبرز الشخصية
  const dof=sc.shot==='close'?5:sc.shot==='medium'?3:0;
  const bgDraw=()=>{background(sc.background,t);if(sc.tin!=null&&!NOWC)WC.wash(sc.background);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]&&!OWN_GROUND.has(sc.background))extendGround()};
@@ -827,7 +848,7 @@ function drawFrame(story,si,t){
    if(walking)look=fc*.75;else if(tgt)look=clamp((tgt.px-px)/450,-1,1)*.9;else{let best=null,bd=1e9;acts.forEach((q,j)=>{if(j!==i&&Math.abs(q.px-px)<bd){bd=Math.abs(q.px-px);best=q}});look=best?clamp((best.px-px)/450,-1,1)*.85:0}}
   const hold=(sc.props||[]).some(q=>q.held_by===a.who);
   const xAt=from!==a.x?(τ=>(from+(a.x-from)*ease(τ/(sc.duration*.55)))*W):null;
-  const st={xAt,x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,visM:sc.lipsync?visMorph(sc.lipsync[a.who],t):null,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
+  const st={xAt,travel:moving,peakV:xAt?Math.abs(a.x-from)*W/(sc.duration*.55)*1.5:0,x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,visM:sc.lipsync?visMorph(sc.lipsync[a.who],t):null,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
   // ضبابية الحركة: إن تحركت الشخصية بسرعة نرسمها عدة مرات داخل زمن الغالق (نصف إطار) ونمزجها
   const bY=τ=>JUMPY.includes(st.action)?hopState(st.action,{...st,bt:(sc.t0||0)+τ},τ,i*1.7).dy:0,f1=1/30;
   const disp=Math.abs(bY(t)-bY(t-f1))+(xAt?Math.abs(xAt(t)-xAt(t-f1)):0)+(st.action==='spin'?28:0);
@@ -903,5 +924,5 @@ window.sfxSamples=(params)=>{const o={};for(const k in params)o[k]=Array.from(ZZ
 window.layout=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);
  // ضبابية الحركة ترسم الوجه عدة مرات: نبقي آخر رسمة لكل شخصية
  const last={};for(const f of LAYOUT.faces)if(f.who)last[f.who]=f;
- return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props}};
+ return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props,feet:LAYOUT.feet}};
 window.frame=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);return cv.toDataURL('image/jpeg',.93).split(',')[1]};

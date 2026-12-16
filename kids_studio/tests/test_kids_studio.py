@@ -292,16 +292,17 @@ def test_media_check_and_fix(tmp_path):
 
 @pytest.mark.skipif(not __import__("kids_studio.tashkeel", fromlist=["available"]).available(), reason="onnxruntime غير متاح")
 def test_tashkeel_matches_upstream_and_keeps_author_marks():
-    from kids_studio.tashkeel import tashkeel
+    from kids_studio.tashkeel import libtashkeel, tashkeel
     # نفس اختبار libtashkeel الأصلي
     import unicodedata
     nfc = lambda x: unicodedata.normalize("NFC", x)   # ترتيب الشدة والفتحة لا يهم
-    assert nfc(tashkeel("بسم الله الرحمن الرحيم")) == nfc("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم")
-    out = tashkeel("هذه طائرتي! لن أعطيها لأحد 3 مرات")
-    assert normalize(out) == normalize("هذه طائرتي! لن أعطيها لأحد 3 مرات")   # الحروف لم تتغير
-    assert "!" in out and "3" in out
-    assert out.count("َ") + out.count("ِ") + out.count("ُ") >= 8
-    assert tashkeel("") == ""
+    assert nfc(libtashkeel("بسم الله الرحمن الرحيم")) == nfc("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم")
+    for fn in (libtashkeel, tashkeel):   # والمحرّك المدموج كذلك: لا يغيّر الحروف ولا الأرقام والرموز
+        out = fn("هذه طائرتي! لن أعطيها لأحد 3 مرات")
+        assert normalize(out) == normalize("هذه طائرتي! لن أعطيها لأحد 3 مرات")   # الحروف لم تتغير
+        assert "!" in out and "3" in out
+        assert out.count("َ") + out.count("ِ") + out.count("ُ") >= 8
+        assert fn("") == ""
 
 
 def test_director_adds_title_cards(ep):
@@ -678,3 +679,64 @@ def test_director_fixes_jump_cuts_in_ep005():
     story, _ = director.direct(ep)
     notes = review.direct_fixes(story)
     assert notes and not any(n.startswith("!") for n in notes)
+
+
+def test_walk_feet_stay_planted_and_gait_follows_mood():
+    """المشي (من جداول walk-cycle-character-motion): القدم المرتكزة لا تنزلق، والمشية تتبع المزاج (الحزين أهدأ من الضاحك)."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+
+    def probe(pg, mood):
+        sc = {"background": "market", "duration": 6, "shot": "wide", "tin": "cut", "tout": "cut",
+              "actors": [{"who": "nono", "x": .75, "from": .2, "mood": mood}]}
+        story = {"format": "shorts", "characters": characters(), "scenes": [sc]}
+        fr = [[f for f in pg.evaluate("([s,t])=>window.layout(s,0,t)", [story, i / 30])["feet"] if f["who"] == "nono"]
+              for i in range(15, 90)]
+        slide = [abs(b["x"] - a["x"]) for fa, fb in zip(fr, fr[1:]) for a, b in zip(fa, fb) if a["lift"] < .5 and b["lift"] < .5]
+        ys = [min(f["y"] for f in x) for x in fr]
+        return sum(slide) / len(slide), max(ys) - min(ys)
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        happy, sad, laugh = probe(pg, "happy"), probe(pg, "sad"), probe(pg, "laugh")
+        b.close()
+    for s, _ in (happy, sad, laugh):
+        assert s < 1.5  # كانت ~4 بكسل لكل إطار قبل ربط الخطوة بالمسافة
+    assert sad[1] < happy[1] < laugh[1]
+
+
+def _diac_errors(fn, gold_lines):
+    from kids_studio import tashkeel as T
+    def norm(w):
+        L = [[a, set(d) - {T.SUKUN}] for a, d in T._letters(w)]
+        for k in range(1, len(L)):   # تنوين الفتح على الألف أو قبلها: سواء
+            if L[k][0] in "اى" and L[k][1] & T.TANWEEN:
+                L[k - 1][1] |= L[k][1]
+                L[k][1] = set()
+        return L
+    e = n = 0
+    for g in gold_lines:
+        for pw, gw in zip(fn(T._strip(g)).split(), g.split()):
+            P, G = norm(pw), norm(gw)
+            if [a for a, _ in P] != [a for a, _ in G]:
+                e += len(G); n += len(G); continue
+            for (_, p), (_, q) in zip(P, G):
+                if p or q:
+                    n += 1; e += p != q
+    return e / n
+
+
+def test_tashkeel_merge_beats_libtashkeel_and_keeps_author_marks():
+    """جولة الأدوات ١: text2tashkeel (rawi) + قواعد الدمج أدقّ بكثير من libtashkeel وحده على جمل الأطفال."""
+    import pytest
+    from kids_studio import tashkeel as T
+    if not T.available():
+        pytest.skip("libtashkeel غير متاح")
+    if T.engine() == "libtashkeel":
+        pytest.skip("text2tashkeel غير مثبت")
+    gold = [l for l in (Path(__file__).parent / "data" / "tashkeel_gold.txt").read_text(encoding="utf-8").splitlines() if l]
+    new, old = _diac_errors(T.tashkeel, gold), _diac_errors(T.libtashkeel, gold)
+    assert new < .08 and new < old / 2, (new, old)
+    # تشكيل المؤلف يبقى، والأسماء من القاموس، ولا تنوين مزدوج، والتعجب الممدود بلا تشكيل
+    out = T.tashkeel("ولوّحت مشمش: وغداً أقول مرحباً! واااو!")
+    assert "لَوّحَ" in out and "مِشْمِش" in out and "اًً" not in out and "ًاً" not in out and "واااو" in out

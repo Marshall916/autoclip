@@ -5,10 +5,19 @@
 التشكيل الذي كتبه المؤلف يُمرَّر للنموذج «تلميحاً» فيبقى كما هو، ويكمل النموذج الباقي.
 
 لماذا: Piper يقرأ العربية عبر espeak، والنص غير المشكول يُنطق بتخمين (الحركات والتنوين وأواخر الكلمات).
+
+المحرّك الأول (جولة الأدوات ١): text2tashkeel (Apache-2.0، github.com/TigreGotico/text2tashkeel، حزمة PyPI)
+بنموذج rawi-ensemble المضمَّن في الحزمة (يعمل دون شبكة): خطؤه ~2% مقابل ~7% لـlibtashkeel، وأدقّ في أواخر الكلمات.
+لكنه يمسح تشكيل المؤلف وقد يغيّر الهمزات، فنحميه بثلاث قواعد (merge):
+  ١. حركة كتبها المؤلف على حرف تبقى كما هي؛ والنموذج يكمل ما سواها.
+  ٢. كلمة غيّر النموذج حروفها (همزة مثلاً) تؤخذ من libtashkeel.
+  ٣. أسماء الشخصيات وكلمات «ماما/بابا» لها نطق ثابت من القاموس، والتعجّب الممدود (واااو) يبقى بلا تشكيل.
+إن لم تُثبَّت الحزمة يعمل libtashkeel وحده كما كان.
 """
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -64,7 +73,106 @@ def _split(text: str, hint_map: dict) -> tuple[str, list[str]]:
 
 
 def tashkeel(text: str) -> str:
-    """يعيد النص مشكولاً. ما لا يعرفه النموذج (لاتيني، رموز) يبقى كما هو."""
+    """يعيد النص مشكولاً بأفضل محرّك متاح، مع حفظ تشكيل المؤلف."""
+    lib = libtashkeel(text)
+    rawi = _rawi()
+    if rawi is None or not text.strip():
+        return lib
+    return merge(text, rawi(_strip(text.strip())), lib)
+
+
+# نطق ثابت لأسماء الشخصيات وكلمات العائلة (بلا حركة إعراب في آخر الاسم: وقف طبيعي في حكايات الصغار)
+LEXICON = {"نونو": "نُونُو", "مشمش": "مِشْمِش", "دبدوب": "دَبْدُوب", "لمعة": "لَمْعَة", "نجمة": "نَجْمَة",
+           "ماما": "مَامَا", "بابا": "بَابَا"}
+SHADDA, SUKUN, TANWEEN = "\u0651", "\u0652", {"\u064b", "\u064c", "\u064d"}
+PREFIXES = ("و", "ف", "ب", "ل", "وب", "ول", "فل")
+_WORD = re.compile(r"\S+")
+
+
+def _strip(t: str) -> str:
+    return "".join(c for c in t if c not in DIACRITICS)
+
+
+def _letters(word: str) -> list[tuple[str, str]]:
+    """[(الحرف، حركاته)] بالترتيب."""
+    out: list[list[str]] = []
+    for c in word:
+        if c in DIACRITICS and out:
+            out[-1][1] += c
+        elif c not in DIACRITICS:
+            out.append([c, ""])
+    return [(a, b) for a, b in out]
+
+
+def _lexicon(base: str) -> str | None:
+    for pre in ("",) + PREFIXES:
+        if base.startswith(pre) and base[len(pre):] in LEXICON:
+            head = {"و": "وَ", "ف": "فَ", "ب": "بِ", "ل": "لِ", "وب": "وَبِ", "ول": "وَلِ", "فل": "فَلِ"}.get(pre, "")
+            return head + LEXICON[base[len(pre):]]
+    return None
+
+
+def merge(src: str, model: str, fallback: str) -> str:
+    """يدمج تشكيل النموذج في نص المؤلف كلمةً كلمة (انظر قواعد أعلى الملف)."""
+    sw, mw, fw = _WORD.findall(src), _WORD.findall(model), _WORD.findall(fallback)
+    if not (len(sw) == len(mw) == len(fw)):
+        return fallback
+    out = []
+    for w_src, w_mod, w_fb in zip(sw, mw, fw):
+        base = _strip(w_src)
+        core = base.strip("!؟?.,،:؛…\"«»()")
+        lex = _lexicon(core)
+        if lex is not None:
+            out.append(base.replace(core, lex, 1))
+            continue
+        if any(core.count(c * 3) for c in set(core)):     # تعجّب ممدود: واااو، هييي
+            out.append(base)
+            continue
+        ls, lm, lf = _letters(w_src), _letters(w_mod), _letters(w_fb)
+        if [a for a, _ in ls] != [a for a, _ in lm]:      # غيّر النموذج الحروف نفسها (همزة): خذ البديل
+            out.append(w_fb)
+            continue
+        same_fb = [a for a, _ in lf] == [a for a, _ in ls]
+        marks = []
+        for k, ((_, d_src), (_, d_mod)) in enumerate(zip(ls, lm)):
+            d = d_src or d_mod
+            # rawi يُسقط الشدة أحياناً (تفّاحة، عاليًّا): نأخذها من libtashkeel ما لم يكن الحرف ساكناً عند rawi (تدحْرج)
+            if not d_src and same_fb and SHADDA in lf[k][1] and SHADDA not in d and SUKUN not in d and d:
+                d = SHADDA + d
+            marks.append(d)
+        # تنوين الفتح يُكتب على الحرف أو على الألف بعده، لا الاثنين (معًاً): نُبقي موضع المؤلف
+        tan = [k for k, d in enumerate(marks) if TANWEEN & set(d)]
+        if len(tan) > 1:
+            keep = [k for k in tan if TANWEEN & set(ls[k][1])] or tan[-1:]
+            for k in tan:
+                if k not in keep:
+                    marks[k] = "".join(c for c in marks[k] if c not in TANWEEN)
+        out.append("".join(a + d for (a, _), d in zip(ls, marks)))
+    i = 0
+    def put(m):
+        nonlocal i
+        i += 1
+        return out[i - 1]
+    return _WORD.sub(put, src.strip())
+
+
+@lru_cache(maxsize=1)
+def _rawi():
+    try:
+        from text2tashkeel import Diacritizer
+        d = Diacritizer("rawi-ensemble")
+        d.diacritize("سلام")
+        return d.diacritize
+    except Exception:          # الحزمة غير مثبتة أو النموذج لا يعمل: libtashkeel وحده
+        return None
+
+
+def engine() -> str:
+    return "text2tashkeel+libtashkeel" if _rawi() else "libtashkeel"
+
+
+def libtashkeel(text: str) -> str:
+    """يعيد النص مشكولاً بـlibtashkeel. ما لا يعرفه النموذج (لاتيني، رموز) يبقى كما هو."""
     text = text.strip()
     if not text:
         return text

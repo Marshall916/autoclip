@@ -46,7 +46,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 - Python 3.10+، وffmpeg/ffprobe (مع مرشح rubberband للصوت).
 - للإخراج: المحرك المضمّن `kids_studio/engine/` (أو `KIDS_STUDIO_ENGINE=/path`) مع `numpy` و`playwright` (Chromium).
 - للموسيقى: `apt install fluidsynth fluid-soundfont-gm` و`pip install pretty_midi` (وإلا تُستعمل موسيقى المحرك المولّدة).
-- للصوت: `pip install piper-tts pedalboard onnxruntime` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
+- للصوت: `pip install piper-tts pedalboard onnxruntime text2tashkeel` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
 - لفحص الصرع الاحترافي (اختياري): `python -m kids_studio install-iris` (يحتاج cmake وninja وlibav*-dev).
 - لآلات الأوركسترا الحقيقية وصدى القاعة (اختياري، مستحسن): `python -m kids_studio install-orchestra` (يبني sfizz وDragonfly بـcmake/make، وينزّل نحو 1GB من عيّنات CC0). بدونه تبقى الموسيقى على SoundFont. للمقارنة: `KIDS_STUDIO_ORCHESTRA=0`.
 - الاختبارات: `python -m pytest kids_studio/tests -q`
@@ -105,6 +105,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `template.py` | قالب الحلقة 9 مقاطع = 300ث، وجداول الإيقاع حسب العمر، وحدود القبول |
 | `review.py` | مراجعة التكوين: وجه مقطوع عند حافة الإطار، أو غرض فوق وجه، أو وجهان متراكبان، في كل لقطة وفي الصورة المصغّرة |
 | `LESSONS.md` | ما تعلّمناه من كل حلقة وما تغيّر في الأداة بسببه (يُحدَّث بعد كل حلقة) |
+| `TOOL_RADAR.md` | رادار الأدوات مفتوحة المصدر: ما اعتُمد وما نجرّبه وما نراقبه وما رفضناه ولماذا (جولة مع كل فيديو جديد) |
 | `episode.py` | صيغة الحلقة، وتطبيع النص العربي وعدّ الكلمات مع السوابق واللواحق |
 | `script_qa.py` | فحص السيناريو |
 | `writer.py` | الهيكل، والموجّه، والكتابة مع الإصلاح |
@@ -112,7 +113,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `music.py` | لحن الأغنية الخاص بالحلقة وموسيقى المقاطع بآلات حقيقية (pretty_midi + FluidSynth + FluidR3_GM) |
 | `orchestra.py` | آلات أوركسترا مسجّلة (sfizz + VSCO-2-CE/VCSL بـCC0) وصدى Dragonfly، ومعايرتها مقابل SoundFont |
 | `voice.py` | تعليق صوتي بـPiper لكل شخصية (مع تشكيل آلي وتنظيف بـpedalboard)، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
-| `tashkeel.py` | تشكيل النص العربي آلياً (نموذج libtashkeel، MIT) |
+| `tashkeel.py` | تشكيل النص العربي آلياً: text2tashkeel (rawi، Apache-2.0) مع قواعد دمج تحفظ تشكيل المؤلف، وlibtashkeel (MIT) بديلاً ومرجعاً |
 | `third_party/`، `engine/vendor/` | نماذج وخطوط ومكتبات مستوردة مع رخصها (انظر `docs/research/OPEN_SOURCE_TOOLS.md`) |
 | `engine/` | المحرك المضمّن (مطوَّر من cartoon-studio): التعابير والأماكن والأدوات والكاميرا والمزج |
 | `media_qa.py` | فحص الفيديو وإصلاح العلو |
