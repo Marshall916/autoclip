@@ -499,7 +499,8 @@ def test_thumbnail_is_vertical_jpeg(tmp_path):
     im = Image.open(img)
     assert im.format == "JPEG" and im.size == (1080, 1920) and img.stat().st_size < 2_000_000
     text = md.read_text(encoding="utf-8")
-    assert "العنوان" in text and "الوسوم" in text and "الشرح" not in text
+    assert "العنوان" in text and "الوسوم" in text and "## الوصف" in text and "مخصّص للأطفال" in text
+    assert (tmp_path / "ep004.thumbnails.jpg").is_file() and (tmp_path / "ep004.thumbnail.B.jpg").is_file()
 
 
 def test_sample_names_and_layers_parse():
@@ -740,3 +741,49 @@ def test_tashkeel_merge_beats_libtashkeel_and_keeps_author_marks():
     # تشكيل المؤلف يبقى، والأسماء من القاموس، ولا تنوين مزدوج، والتعجب الممدود بلا تشكيل
     out = T.tashkeel("ولوّحت مشمش: وغداً أقول مرحباً! واااو!")
     assert "لَوّحَ" in out and "مِشْمِش" in out and "اًً" not in out and "ًاً" not in out and "واااو" in out
+
+
+# ---------- تطوير حزمة يوتيوب: عنوان مُقيَّم، ووصف آلي، ووسوم نظيفة، وصورة مصغّرة تُختار من بدائل
+def test_youtube_package_for_ep005_is_clean():
+    from kids_studio import youtube as Y
+    pk = Y.package(load(EP.with_name("ep005.json")))
+    assert pk.ok, pk.report()
+    first = pk.description.split("\n")[0]
+    assert "ألوان السوق" in first and "🍎" not in first
+    assert len(__import__("re").findall(r"#\w+", pk.description)) == 3
+    assert "اسألوا طفلكم" in pk.description and "تعليق" not in pk.description
+    assert Y.TAGS_MIN <= len(pk.tags) <= Y.TAGS_MAX and Y.tags_length(pk.tags) <= 500
+
+
+def test_youtube_checks_catch_brands_clickbait_and_fill_tags():
+    from kids_studio import youtube as Y
+    ep = {"title": "x", "new_word": "أزرق", "value": "الصبر", "lead": "nono", "place": "beach",
+          "song": {"title": "أزرقُ أزرق", "hook": "أزرق"}, "summary": "",
+          "youtube": {"title": "صدمة!!! نونو مثل كوكوميلون 😱😱",
+                      "tags": ["بحر", "البحر", "Baby Shark arabic", "نونو"]}}
+    t = Y.check_title(ep)
+    assert any("إثارة" in e for e in t.errors) and any("كوكوميلون" in e for e in t.errors)
+    tags = Y.build_tags(ep)
+    assert not any("shark" in x.lower() for x in tags)          # علامة قناة أخرى تُحذف
+    assert sum(Y.norm(x) in ("بحر",) for x in tags) == 1        # «البحر» ليست «بحر»، لكن المكرر حرفياً يُحذف
+    assert len(tags) >= Y.TAGS_MIN and "اللون أزرق" in tags and "حي الأصدقاء" in tags
+    assert any("shark" in e.lower() or "Shark" in e for e in Y.check_tags(ep, tags).errors)
+
+
+def test_thumbnail_rules_from_measurements():
+    from kids_studio import thumbnail as TH
+    face = lambda who, x, y, r=180: {"who": who, "x": x, "y": y, "r": r}
+    m = {"W": 1080, "H": 1920, "t": 2, "bytes": 10, "words": 3, "moods": ["surprised", "laugh"], "cast": ["nono", "mishmish"],
+         "boxes": [{"kind": "head", "x0": 300, "y0": 100, "x1": 780, "y1": 500, "fs": 150}],
+         "faces": [face("nono", 330, 1000), face("mishmish", 760, 1000)]}
+    m["lay"] = {"W": 1080, "H": 1920, "faces": m["faces"], "props": []}
+    assert TH.check(m).score == 100
+    over = {**m, "boxes": m["boxes"] + [{"kind": "badge", "x0": 600, "y0": 900, "x1": 1000, "y1": 1050, "fs": 100}]}
+    assert any("الفقاعة فوق وجه مشمش" in e for e in TH.check(over).errors)
+    lost = {**m, "faces": m["faces"][:1], "lay": {**m["lay"], "faces": m["faces"][:1]}}
+    assert any("مشمش خارج الصورة" in e for e in TH.check(lost).errors)
+    same = {**m, "moods": ["laugh", "laugh"]}
+    assert TH.check(same).score < 100 and not TH.check(same).errors
+    low = {**m, "faces": [face("nono", 330, 1700, 150), face("mishmish", 760, 1000)]}
+    low["lay"] = {**m["lay"], "faces": low["faces"]}
+    assert any("أسفل الصورة" in w for w in TH.check(low).warnings)

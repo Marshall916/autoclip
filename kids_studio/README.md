@@ -31,7 +31,7 @@ python -m kids_studio review episodes/ep005.json        # هل تظهر الوج
 python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)
 python -m kids_studio fetch-voice                    # مرة واحدة: صوت Piper العربي وRhubarb من GitHub
 python -m kids_studio make episodes/ep003.json -o ep003.mp4 --voice   # مع تعليق صوتي ومزامنة شفاه
-python -m kids_studio youtube episodes/ep004.json -o out/   # عنوان + صورة مصغّرة 1080×1920 + وسوم (تلقائي بعد make للشورتس)
+python -m kids_studio youtube episodes/ep004.json -o out/   # عنوان مُقيَّم + وصف + وسوم + أفضل صورة مصغّرة من 3 بدائل (تلقائي بعد make للشورتس)
 python -m kids_studio qa video.mp4                   # فحص أي فيديو جاهز (--format shorts|episode)
 python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 ```
@@ -105,6 +105,8 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `template.py` | قالب الحلقة 9 مقاطع = 300ث، وجداول الإيقاع حسب العمر، وحدود القبول |
 | `review.py` | مراجعة التكوين: وجه مقطوع عند حافة الإطار، أو غرض فوق وجه، أو وجهان متراكبان، في كل لقطة وفي الصورة المصغّرة |
 | `LESSONS.md` | ما تعلّمناه من كل حلقة وما تغيّر في الأداة بسببه (يُحدَّث بعد كل حلقة) |
+| `youtube.py` | حزمة يوتيوب: تقييم العنوان (طوله، والكلمة المفتاحية في أول 40 حرفاً، وإيموجي واحد، ولا إثارة ولا أسماء قنوات أخرى)، ووصف للأهل يُكتب من الحلقة، ووسوم تُكمَّل وتُنظَّف |
+| `thumbnail.py` | الصورة المصغّرة: 3 بدائل تُرسم وتُقاس (نص فوق وجه، شخصية خارج الصورة، وجه ملاصق للحافة، المنطقة السفلى التي يغطيها عنوان الشورتس، تباين التعبير)، ويُختار أفضلها، ومقارنة بحجم الهاتف |
 | `TOOL_RADAR.md` | رادار الأدوات مفتوحة المصدر: ما اعتُمد وما نجرّبه وما نراقبه وما رفضناه ولماذا (جولة مع كل فيديو جديد) |
 | `episode.py` | صيغة الحلقة، وتطبيع النص العربي وعدّ الكلمات مع السوابق واللواحق |
 | `script_qa.py` | فحص السيناريو |
