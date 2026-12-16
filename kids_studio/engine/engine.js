@@ -3,6 +3,8 @@ const W=1920,H=1080,cv=document.getElementById('c');let g=cv.getContext('2d');
 let VERT=false,VW=W,VH=H,VTOP=0,VBOT=H,VL=0,VR=W;
 function setFormat(story){const v=story.format==='shorts';if(v!==VERT||cv.width!==(v?1080:W)){VERT=v;VW=v?1080:W;VH=v?1920:H;cv.width=VW;cv.height=VH;for(const k in BL)delete BL[k];PAPER=null}}
  // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
+// مواضع الوجوه والأغراض على الشاشة في آخر إطار: يقرؤها review.py ليكتشف شخصية خارج الإطار أو غرضاً يغطي وجهاً
+let LAYOUT={faces:[],props:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
 let NOWC=false;const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
@@ -188,6 +190,7 @@ function background(bg,t){
 const EYE=1.28; // أعين أكبر (مخطط الطفولة)
 // الرمشة ناعمة: إغلاق ثم فتح خلال 160ms بدل إطار مغلق واحد
 function face(mood,t,talk,seed,look=0,nose=null,vis=null,opt={}){
+ {const M=g.getTransform();LAYOUT.faces.push({who:CUR_WHO,x:M.e,y:M.f,r:120*Math.hypot(M.a,M.b)})}
  const bph=(t+seed)%3.4,blink=mood==='sleepy'?.1:mood==='proud'?.55:(bph<.16?Math.min(1,1-.9*Math.sin(Math.PI*bph/.16)+.001):1),laugh=mood==='laugh',shy=mood==='shy',think=mood==='thinking',cry=mood==='crying';
  g.save();g.translate(look*22,0);g.scale(1-Math.abs(look)*.1,1);
  const BR={happy:[-54,0],sad:[-48,.55],surprised:[-68,0],worried:[-52,.5],shy:[-50,.15],sleepy:[-46,0],laugh:[-60,-.1],angry:[-40,-.75],proud:[-62,-.15],thinking:[-58,.25],crying:[-46,.7]},[by,tilt]=BR[mood]||BR.happy;
@@ -473,7 +476,7 @@ function starChar(c,st,t,seed,o){
  g.scale(.8,.8);face(mood,t,st.talk,seed,(st.look||0)*.6,null,st.vis,{lashes:c.acc==='lashes',kind:'star',visM:st.visM});g.restore()}
 // ---------- الأغراض: طائرة ورقية، كرة، فانوس، فنجان، مظلة، فرشاة أسنان، بالون
 function prop(kind,x,y,s,t,o={}){
- g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';
+ g.save();g.translate(x,y);g.scale(s,s);if(IN_PROPS){const M=g.getTransform();LAYOUT.props.push({kind,held_by:o.held_by||null,x:M.e,y:M.f,r:(kind==='apple'?75:kind==='umbrella'?150:70)*Math.hypot(M.a,M.b)})}g.lineJoin='round';g.lineCap='round';
  if(kind==='kite'){const sw=Math.sin(t*2.1)*.16;g.rotate(sw);
   const Q=[['#ff4d6d',[0,-95],[-70,0]],['#ffd43b',[0,-95],[70,0]],['#3a86ff',[0,125],[-70,0]],['#8ac926',[0,125],[70,0]]];
   for(const [c,a,b] of Q){g.beginPath();g.moveTo(0,0);g.lineTo(...a);g.lineTo(...b);g.closePath();g.fillStyle=c;g.fill()}
@@ -781,6 +784,7 @@ function vsun(x0,y0){return VERT?[VR-180,VTOP+260]:[x0,y0]}
 function vclouds(t){if(!VERT||VTOP>=-80)return;for(let i=0;i<4;i++)cloud(VL+((rnd(i+60)*(VR-VL)+t*(6+i*2))%(VR-VL+300))-150,VTOP+120+i*(-VTOP-60)/4+rnd(i+61)*60,.8+rnd(i+62)*.6,.9)}
 function extendSky(){const T=g.getTransform(),c=g.canvas,top=Math.ceil(T.f)+2;if(top<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,top,c.width,2,0,0,c.width,top);g.restore()}
 function drawFrame(story,si,t){
+ LAYOUT={faces:[],props:[]};CUR_WHO=null;
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';VTOP=0;VBOT=H;VL=0;VR=W;
  const acts=(sc.actors||[]).map(a=>{const from=a.from??a.x,move=ease(t/(sc.duration*.55));const c=story.characters[a.who];
   const ay=(a.yfrom!=null?a.yfrom+((a.y??.84)-a.yfrom)*move:(a.y??.84))-(sc.text?.065:0);
@@ -797,6 +801,12 @@ function drawFrame(story,si,t){
   if(!fo){const xs=acts.filter(o=>o.a.x>=0&&o.a.x<=1).map(o=>o.a.x*W);if(xs.length){const lo=Math.min(...xs),hi=Math.max(...xs);fx=(lo+hi)/2;if((sc.shot||'wide')==='wide')base=clamp(VW/(hi-lo+360),.9,1.3)}}
   const zz=base*(z0+(z1-z0)*ease(p));
   if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?260:180)*sc_}
+  // لا وجه نصفه في الإطار (درس ep005): إن اتسع الإطار للجميع نُزيحه قليلاً ليظهروا كاملين،
+  // وإلا نُخرج الجار كله بدل أن يبقى مقطوعاً عند الحافة، ما دامت الشخصية المحددة ظاهرة
+  if(fo){const half=VW/2/zz,R=o=>135*(o.c.scale||1),mf=R(fo),os=acts.filter(o=>o!==fo&&o.a.x>=0&&o.a.x<=1);   // R: نصف قطر الوجه في العالم
+   if(os.length){const lo=Math.min(fo.px-mf,...os.map(o=>o.px-R(o))),hi=Math.max(fo.px+mf,...os.map(o=>o.px+R(o)));
+    if(hi-lo<=2*half)fx=clamp(fx,hi-half,lo+half);
+    else for(const o of os){const d=o.px-fx,m=R(o);if(Math.abs(d)>half-m&&Math.abs(d)<half+m){const nf=o.px-Math.sign(d)*(half+m);if(Math.abs(fo.px-nf)<=half-mf)fx=nf}}}}
   fx=clamp(fx,VW/(2*zz),W-VW/(2*zz));let ys=VH*.6;const gb=VH-250;if(ys+(H-fy)*zz<gb)ys=gb-(H-fy)*zz;
   g.translate(VW/2,ys);g.scale(zz,zz);g.translate(-fx,-fy);VTOP=fy-ys/zz;VBOT=fy+(VH-ys)/zz;VL=fx-VW/2/zz;VR=fx+VW/2/zz}
  else if(Z===1&&!fo){g.translate(W/2,H*.62);g.scale(z,z);g.translate(-W/2,-H*.62)}
@@ -808,6 +818,7 @@ function drawFrame(story,si,t){
  const bgDraw=()=>{background(sc.background,t);if(sc.tin!=null&&!NOWC)WC.wash(sc.background);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]&&!OWN_GROUND.has(sc.background))extendGround()};
  if(dof)blurred(bgDraw,dof);else bgDraw();
  acts.forEach((o,i)=>{const {a,c,from,move,px,ay,moving}=o;
+  CUR_WHO=a.who;
   const vis=sc.lipsync?cueAt(sc.lipsync[a.who],t):null;
   const talking=!sc.lipsync&&!sc.narrated&&sc.speaker===a.who&&t>.6&&t<sc.duration-1.2;
   const acting=(sc.acting||[]).some(q=>q[0]===a.who&&t>=q[1]&&t<q[2]);
@@ -824,7 +835,7 @@ function drawFrame(story,si,t){
   else character(c,st,t,i*1.7);
   o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
- drawProps(sc,t,acts,story); // بعد الشخصيات: تُعرف مواضع الأيدي
+ IN_PROPS=true;drawProps(sc,t,acts,story);IN_PROPS=false; // بعد الشخصيات: تُعرف مواضع الأيدي
  if(!sc.nofg){if(dof)blurred(()=>foreground(sc.background,t),dof*1.6,true);else foreground(sc.background,t)}
  effects(sc.effects,t);g.restore();
  // غبار ضوئي عائم بثلاث طبقات عمق (drawBokehDust من explainer-video، MIT) في الأغاني والليل: يتلألأ ببطء (لا ومضات)
@@ -889,4 +900,8 @@ window.sfxEvents=(story)=>{const EV=[];let T0=0;
  const out=[];for(const e of EV){const o=out.findLast?out.findLast(q=>q[1]===e[1]):null;if(o&&e[0]-o[0]<.1){o[2]=(o[2]+e[2])/2;o[3]=Math.min(1.2,o[3]+.1)}else out.push(e.slice())}
  return out};
 window.sfxSamples=(params)=>{const o={};for(const k in params)o[k]=Array.from(ZZFX.buildSamples(...params[k]));return o};
+window.layout=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);
+ // ضبابية الحركة ترسم الوجه عدة مرات: نبقي آخر رسمة لكل شخصية
+ const last={};for(const f of LAYOUT.faces)if(f.who)last[f.who]=f;
+ return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props}};
 window.frame=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);return cv.toDataURL('image/jpeg',.93).split(',')[1]};

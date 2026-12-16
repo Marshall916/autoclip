@@ -27,6 +27,7 @@ python -m kids_studio prompt ep004                   # موجّه الكاتب �
 python -m kids_studio write ep004                    # كتابة بـ LLM مع حلقة إصلاح ← episodes/ep004.json
 python -m kids_studio check episodes/ep003.json      # فحص السيناريو
 python -m kids_studio preview episodes/ep003.json -o shots/   # صورة لكل لقطة + shots/sheet.jpg
+python -m kids_studio review episodes/ep005.json        # هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟
 python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)
 python -m kids_studio fetch-voice                    # مرة واحدة: صوت Piper العربي وRhubarb من GitHub
 python -m kids_studio make episodes/ep003.json -o ep003.mp4 --voice   # مع تعليق صوتي ومزامنة شفاه
@@ -102,6 +103,8 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 |---|---|
 | `bible.py` | الشخصيات (الطباع والأدوار والألوان)، والأماكن وخلفياتها، والمحظورات |
 | `template.py` | قالب الحلقة 9 مقاطع = 300ث، وجداول الإيقاع حسب العمر، وحدود القبول |
+| `review.py` | مراجعة التكوين: وجه مقطوع عند حافة الإطار، أو غرض فوق وجه، أو وجهان متراكبان، في كل لقطة وفي الصورة المصغّرة |
+| `LESSONS.md` | ما تعلّمناه من كل حلقة وما تغيّر في الأداة بسببه (يُحدَّث بعد كل حلقة) |
 | `episode.py` | صيغة الحلقة، وتطبيع النص العربي وعدّ الكلمات مع السوابق واللواحق |
 | `script_qa.py` | فحص السيناريو |
 | `writer.py` | الهيكل، والموجّه، والكتابة مع الإصلاح |

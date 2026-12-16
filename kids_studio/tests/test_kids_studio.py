@@ -621,3 +621,34 @@ def test_storybook_look_is_gentle(tmp_path, monkeypatch):
     assert g[0].min() > .01 and g[1].min() > .9 and abs(g[2] - .5).max() < .04   # لا أسود ميت، والرمادي يبقى رمادياً
     monkeypatch.setenv("KIDS_STUDIO_LOOK", "0")
     assert make.look_lut() is None and "lut3d" not in make._vf()
+
+
+# ---------- درس ep005: مراجعة التكوين (وجه مقطوع أو مغطى) والكاميرا التي تتجنب الجار المقطوع
+def test_review_flags_cut_and_covered_faces():
+    from kids_studio import review
+    lay = lambda faces, props=(): {"W": 1080, "H": 1920, "faces": faces, "props": list(props)}
+    f = lambda who, x, y=900, r=200: {"who": who, "x": x, "y": y, "r": r}
+    assert review.frame_issues(lay([f("nono", 540)]), 0, 1) == []
+    assert [i.kind for i in review.frame_issues(lay([f("nono", 40)]), 0, 1)] == ["cut"]          # نصف الوجه خارج الحافة
+    assert review.frame_issues(lay([f("nono", -400)]), 0, 1) == []                               # خارج اللقطة كلياً: مقبول
+    apple = {"kind": "apple", "held_by": None, "x": 560, "y": 920, "r": 90}
+    assert [i.kind for i in review.frame_issues(lay([f("nono", 540)], [apple]), 0, 1)] == ["covered"]
+    apple["y"] = 1400
+    assert review.frame_issues(lay([f("nono", 540)], [apple]), 0, 1) == []
+    assert [i.kind for i in review.frame_issues(lay([f("nono", 540), f("mishmish", 560)]), 0, 1)] == ["crowded"]
+
+
+def test_close_shot_never_half_cuts_a_neighbour():
+    """لقطة قريبة على مشمش وبجانبها نونو: إما يظهر وجهه كاملاً أو يخرج كله، لا نصفه (كما حدث في ep005)."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio import review
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    sc = {"background": "market", "duration": 6, "shot": "close", "focus": "mishmish", "tin": "cut", "tout": "cut",
+          "actors": [{"who": "mishmish", "x": .566}, {"who": "nono", "x": .412}]}
+    story = {"format": "shorts", "characters": characters(), "scenes": [sc]}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        issues = review.story_issues(story, pg)
+        b.close()
+    assert issues == []

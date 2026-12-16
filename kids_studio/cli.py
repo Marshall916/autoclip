@@ -101,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--history")
     p = sub.add_parser("check"); p.add_argument("episode"); p.add_argument("--history"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("direct"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
+    p = sub.add_parser("review", help="هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟"); p.add_argument("episode")
     p = sub.add_parser("preview"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
     p = sub.add_parser("make"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--history"); p.add_argument("--force", action="store_true")
     p.add_argument("--voice", action="store_true", help="تعليق صوتي بـPiper ومزامنة شفاه بـRhubarb (يحتاج fetch-voice)")
@@ -145,7 +146,18 @@ def main(argv: list[str] | None = None) -> int:
             Path(a.out).write_text(json.dumps(story, ensure_ascii=False, indent=1), encoding="utf-8")
         else:
             print("لوحة المصغرات:", render.preview(story, a.out))
+            from . import review
+            print(review.report(review.check_story(story)))
         return 0
+    if a.cmd == "review":
+        from . import review
+        ep = load(a.episode)
+        story, _ = director.direct(ep)
+        issues = review.check_story(story)
+        print(review.report(issues))
+        thumb = review.check_thumbnail(ep)
+        print(review.report(thumb, "الصورة المصغّرة"))
+        return 0 if not issues and not thumb else 1
     if a.cmd == "make":
         ep = load(a.episode)
         rep = script_qa.check(ep, _history(a.history, ep.get("id"), ep.get("adapted_from")))
@@ -160,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
             story, notes = _direct_with_audio(ep, adir, a.voice, a.synth_music)
             for n in notes:
                 print("•", n)
+            from . import review
+            print(review.report(review.check_story(story)))   # تحذير فقط: لا يوقف الإخراج
             raw = Path(tmp) / "raw.mp4"
             render.render(story, raw)
             m = media_qa.fix_loudness(raw, out)
@@ -174,6 +188,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 img, md = thumbnail.publish(ep, out.parent)
                 print(f"• يوتيوب: {md.name} و{img.name}")
+                from . import review
+                print(review.report(review.check_thumbnail(ep), "الصورة المصغّرة"))
         (out.with_suffix(".qa.json")).write_text(json.dumps({"script": rep.to_dict(), "video": vrep.to_dict(), "notes": notes},
                                                             ensure_ascii=False, indent=1), encoding="utf-8")
         return 0 if vrep.ok else 1
@@ -187,6 +203,8 @@ def main(argv: list[str] | None = None) -> int:
         img, md = thumbnail.publish(ep, a.out)
         print(md.read_text(encoding="utf-8"))
         print(f"الصورة المصغّرة: {img}")
+        from . import review
+        print(review.report(review.check_thumbnail(ep), "الصورة المصغّرة"))
         return 0
     if a.cmd == "qa":
         rep = media_qa.check(a.video, a.target or T.fmt(a.format).target_seconds, a.age, fmt=a.format)
