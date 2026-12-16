@@ -516,7 +516,7 @@ function starChar(c,st,t,seed,o){
  g.scale(.8,.8);face(mood,t,st.talk,seed,(st.look||0)*.6,null,st.vis,{lashes:c.acc==='lashes',kind:'star',visM:st.visM});g.restore()}
 // ---------- الأغراض: طائرة ورقية، كرة، فانوس، فنجان، مظلة، فرشاة أسنان، بالون
 function prop(kind,x,y,s,t,o={}){
- g.save();g.translate(x,y);g.scale(s,s);if(IN_PROPS){const M=g.getTransform();LAYOUT.props.push({kind,held_by:o.held_by||null,x:M.e,y:M.f,r:(kind==='sandcastle'?190*(.45+.55*(o.lev??1)):kind==='plant'?50+120*(o.lev??1):kind==='apple'?75:kind==='umbrella'?150:70)*Math.hypot(M.a,M.b)})}g.lineJoin='round';g.lineCap='round';
+ g.save();g.translate(x,y);g.scale(s,s);if(IN_PROPS){const M=g.getTransform();const UP=kind==='umbrella'&&o.held_by?UMB_UP*Math.hypot(M.a,M.b):0;LAYOUT.props.push({kind,held_by:o.held_by||null,x:M.e,y:M.f-UP,r:(kind==='sandcastle'?190*(.45+.55*(o.lev??1)):kind==='plant'?50+120*(o.lev??1):kind==='apple'?75:kind==='umbrella'?(o.held_by?165:150):70)*Math.hypot(M.a,M.b)})}g.lineJoin='round';g.lineCap='round';
  if(kind==='kite'){const sw=Math.sin(t*2.1)*.16;g.rotate(sw);
   const Q=[['#ff4d6d',[0,-95],[-70,0]],['#ffd43b',[0,-95],[70,0]],['#3a86ff',[0,125],[-70,0]],['#8ac926',[0,125],[70,0]]];
   for(const [c,a,b] of Q){g.beginPath();g.moveTo(0,0);g.lineTo(...a);g.lineTo(...b);g.closePath();g.fillStyle=c;g.fill()}
@@ -534,8 +534,11 @@ function prop(kind,x,y,s,t,o={}){
   g.fillStyle='#c9a227';g.beginPath();g.moveTo(-30,40);g.lineTo(30,40);g.lineTo(0,74);g.closePath();g.fill();glow(0,-10,46,'rgba(255,245,200,.8)')}
  else if(kind==='cup'){el(0,30,52,12,'#e9ecef');g.fillStyle='#ffffff';g.beginPath();g.moveTo(-34,-20);g.lineTo(34,-20);g.quadraticCurveTo(30,26,0,28);g.quadraticCurveTo(-30,26,-34,-20);g.fill();
   g.strokeStyle='#4dabf7';g.lineWidth=6;g.beginPath();g.moveTo(-30,-6);g.lineTo(30,-6);g.stroke();g.strokeStyle='#ffffff';g.lineWidth=9;g.beginPath();g.arc(40,2,14,-1.3,1.3);g.stroke();el(0,-20,34,7,'#8a5433')}
- else if(kind==='umbrella'){g.strokeStyle='#5c3b1e';g.lineWidth=8;g.beginPath();g.moveTo(0,-10);g.lineTo(0,150);g.arc(-16,150,16,0,Math.PI);g.stroke();
-  const C=['#ff4d6d','#ffd43b','#3a86ff','#8ac926','#b197fc'];for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,-10);g.arc(0,-10,140,Math.PI+i*Math.PI/5,Math.PI+(i+1)*Math.PI/5);g.closePath();g.fillStyle=C[i];g.fill()}}
+ else if(kind==='umbrella'){// محمولة: اليد على المقبض والمظلة فوق الرأس (درس ep007: كانت عند الوجه كالمروحة)
+  const held=!!o.held_by,top=held?-UMB_UP:-10,R=held?165:140,bot=held?60:150;
+  g.strokeStyle='#5c3b1e';g.lineWidth=8;g.beginPath();g.moveTo(0,top);g.lineTo(0,bot);g.arc(-16,bot,16,0,Math.PI);g.stroke();
+  const C=['#ff4d6d','#ffd43b','#3a86ff','#8ac926','#b197fc'];for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,top);g.arc(0,top,R,Math.PI+i*Math.PI/5,Math.PI+(i+1)*Math.PI/5);g.closePath();g.fillStyle=C[i];g.fill()}
+  g.strokeStyle='rgba(60,30,90,.35)';g.lineWidth=4;g.beginPath();for(let i=0;i<=5;i++){const q=Math.PI+i*Math.PI/5;g.moveTo(0,top);g.lineTo(Math.cos(q)*R,top+Math.sin(q)*R)}g.stroke()}
  else if(kind==='toothbrush'){g.rotate(-.5+Math.sin(t*12)*(o.brush?0.25:0));g.fillStyle='#4dabf7';g.beginPath();g.roundRect(-10,-10,20,120,10);g.fill();g.fillStyle='#ffffff';g.fillRect(-12,-48,24,40);g.fillStyle='#a5d8ff';for(let k=0;k<5;k++)g.fillRect(-12+k*5,-48,3,40)}
  else if(kind==='apple'){// تفاحة (أو فاكهة مستديرة بلون color): الفاكهة الحمراء في حلقة ألوان السوق
   const c=o.color||'#e03131';g.save();g.scale(1.5,1.5);g.strokeStyle='#6b4226';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,-34);g.quadraticCurveTo(4,-52,12,-58);g.stroke();
@@ -586,6 +589,7 @@ function prop(kind,x,y,s,t,o={}){
   el(0,-44,58,12,'#2f6fd6');el(0,-46,50,8,'#f3d28e');el(-30,-4,6,20,'rgba(255,255,255,.4)')}
  else if(kind==='balloon'){const c=o.color||'#ff4d6d';g.strokeStyle='#666';g.lineWidth=3;g.beginPath();g.moveTo(0,70);g.quadraticCurveTo(Math.sin(t*2)*14,120,0,170);g.stroke();el(0,0,52,66,rad(0,0,66,'#ffffff',c));g.beginPath();g.moveTo(-8,64);g.lineTo(8,64);g.lineTo(0,74);g.closePath();g.fillStyle=c;g.fill()}
  g.restore()}
+const UMB_UP=300; // المظلة المحمولة: ارتفاع قبتها فوق اليد (بوحدات الغرض) لتعلو الرأس
 function drawProps(sc,t,acts,story){
  const pp=t/sc.duration,move=ease(t/(sc.duration*.55));
  for(let o of sc.props||[]){

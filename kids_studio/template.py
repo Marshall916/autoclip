@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 TARGET_SECONDS = 300
 TOTAL_TOLERANCE = 1.0      # ±ث على المدة الكلية
+RENDER_PAD = 0.25          # ما يضيفه الإخراج (ذيل الترميز والصوت): درس ep007s، سيناريو 171ث صار فيديو 171.1ث فرُفض
 SEGMENT_TOLERANCE = 3.0    # ±ث على كل مقطع
 
 # أقصر وأطول لقطة يقبلها محرك cartoon-studio (يفرض 4ث حداً أدنى لكل مشهد)

@@ -47,6 +47,11 @@ def _loose_prop(shot: dict) -> bool:
     return any(p.get("fly") or not p.get("held_by") for p in shot.get("props", []))
 
 
+def _others_acting(shot: dict, who: str) -> bool:
+    """في اللقطة شخصية غير المتكلم أعطاها المؤلف حركة: اللقطة المتوسطة أو القريبة على المتكلم ستخرجها."""
+    return any(a.get("action") not in (None, "idle") for a in shot.get("actors", []) if a.get("who") != who)
+
+
 def choose_shot(shot: dict, kind: str, first_in_segment: bool) -> tuple[str, str | None]:
     """حجم اللقطة المقترح وعلى من تتركز، بقواعد الدراسة:
     عام للحركة والمجموعة والغناء والافتتاح، قريب للمشاعر والسؤال الموجه للطفل، متوسط للحوار الفردي."""
@@ -64,6 +69,10 @@ def choose_shot(shot: dict, kind: str, first_in_segment: bool) -> tuple[str, str
     if me is None:
         return "wide", None
     asks = any(l.get("kind") == "ask" and l.get("who") == who for l in shot.get("lines", []))
+    # درس ep007: لقطة متوسطة على ماما نجمة (المتكلمة) أخرجت مشمش من الإطار وهي تعانق نونو. من أعطاه المؤلف
+    # حركة (عناق، تلويح...) جزء من القصة: نُبقي الجميع في الإطار
+    if not asks and _others_acting(shot, who):
+        return "wide", None
     if asks or me.get("mood") in bible.EMOTIONAL_MOODS or len(actors) == 1:
         return "close", who
     if spec.song:
@@ -86,7 +95,8 @@ def plan_shots(ep: dict) -> list[tuple[str, str | None]]:
             if size == "close" and run >= MAX_CLOSE_RUN:
                 size = "medium"
             elif size == "wide" and run >= MAX_SAME_SHOT and len(sp) == 1 and not T.SEGMENTS[kind].dance and not _loose_prop(shot) \
-                    and not shot.get("camera", {}).get("pan") and any(a.get("who") == sp[0] for a in shot.get("actors", [])):
+                    and not shot.get("camera", {}).get("pan") and any(a.get("who") == sp[0] for a in shot.get("actors", [])) \
+                    and not _others_acting(shot, sp[0]):
                 size, focus = "medium", sp[0]
             elif size == "medium" and run >= MAX_SAME_SHOT:
                 size, focus = ("close", focus) if focus else ("wide", None)

@@ -8,6 +8,9 @@
 - crowded: وجهان متراكبان حتى يختفي أحدهما خلف الآخر.
 - blocked: غرض كبير على الأرض (قلعة رملية...) أمام جسد شخصية فيحجبه (من ep006: القلعة غطّت بطن دبدوب ونونو
   في الختام ولم يلتقطها الفحص لأنه كان ينظر إلى الوجوه فقط).
+- prop_cut: غرض على الأرض نصفه خارج الإطار (كومة البذرة في ep007s).
+- missing: شخصية أعطاها المؤلف حركة في اللقطة لكنها خارج الإطار طوال اللقطة (من ep007: لقطة متوسطة على المتكلمة
+  أخرجت مشمش وهي تعانق؛ كان الفحص يعدّ «خارج الإطار كلياً» مقبولاً دائماً).
 لا تُوقف الإخراج: تطبع تحذيرات في preview وmake، والأمر review يعرضها وحدها.
 """
 from __future__ import annotations
@@ -38,14 +41,22 @@ class Issue:
 NAMES = {"nono": "نونو", "mishmish": "مشمش", "dabdoub": "دبدوب", "lamaa": "لمعة", "mama": "ماما نجمة"}
 
 
+OUT = 1.9                  # خروج 1.9 نصف قطر عن الحافة = الوجه خارج الإطار كلياً
+
+
+def off_frame(f: dict, W: float, H: float) -> float:
+    """كم يخرج الوجه عن حافة الإطار (0 = داخله كله)."""
+    return max(-(f["x"] - f["r"]), f["x"] + f["r"] - W, -(f["y"] - f["r"]), f["y"] + f["r"] - H, 0)
+
+
 def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
     """يفحص تخطيط إطار واحد (ما تعيده window.layout)."""
     W, H, out = lay["W"], lay["H"], []
     faces = lay["faces"]
     for f in faces:
         name = NAMES.get(f["who"], f["who"])
-        over = max(-(f["x"] - f["r"]), f["x"] + f["r"] - W, -(f["y"] - f["r"]), f["y"] + f["r"] - H, 0)
-        if over >= f["r"] * 1.9:
+        over = off_frame(f, W, H)
+        if over >= f["r"] * OUT:
             continue                       # خارج اللقطة كلياً: مقبول (ليست في هذه اللقطة)
         if over > f["r"] * EDGE:
             out.append(Issue(shot, t, "cut", f["who"], f"وجه {name} مقطوع عند حافة الإطار"))
@@ -55,6 +66,9 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
                 out.append(Issue(shot, t, "covered", f["who"], f"الغرض «{p['kind']}» يغطي وجه {name}"))
             elif body_blocked(f, p):
                 out.append(Issue(shot, t, "blocked", f["who"], f"الغرض «{p['kind']}» يحجب جسد {name}"))
+    for p in lay["props"]:                 # درس ep007: كومة البذرة نصفها خارج الإطار العمودي (x=.75 في الشورتس)
+        if not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
+            out.append(Issue(shot, t, "prop_cut", p["kind"], f"الغرض «{p['kind']}» مقطوع عند حافة الإطار"))
     for i, a in enumerate(faces):
         for b in faces[i + 1:]:
             if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < CROWD * min(a["r"], b["r"]):
@@ -77,15 +91,22 @@ def story_issues(story: dict, pg) -> list[Issue]:
     for i, sc in enumerate(story["scenes"]):
         # من يمشي أو يطير إلى موضعه يصل عند 55٪ من مدة اللقطة: لا نحاسبه على الحافة قبل وصوله
         entering = {a["who"] for a in sc.get("actors", []) if a.get("from") is not None and a["from"] != a.get("x")}
+        acting = {a["who"] for a in sc.get("actors", []) if a.get("action") not in (None, "idle")}
+        seen_on = set()
         for k in SAMPLES:
             t = round(sc["duration"] * k, 2)
-            for iss in frame_issues(pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, i, t]), i, t):
+            lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, i, t])
+            seen_on |= {f["who"] for f in lay["faces"] if off_frame(f, lay["W"], lay["H"]) < f["r"] * OUT}
+            for iss in frame_issues(lay, i, t):
                 if iss.kind == "cut" and iss.who in entering and k < .6:
                     continue
                 key = (iss.shot, iss.kind, iss.who)
                 if key not in seen:
                     seen.add(key)
                     out.append(iss)
+        for who in sorted(acting - seen_on):
+            out.append(Issue(i, round(sc["duration"] * .5, 2), "missing", who,
+                             f"{NAMES.get(who, who)} في اللقطة بحركة «{next(a['action'] for a in sc['actors'] if a['who'] == who)}» لكنها خارج الإطار"))
     return out
 
 
@@ -170,8 +191,9 @@ def fix_jump_cuts(story: dict, pg) -> list[str]:
         old = (sc.get("shot"), sc.get("focus"))
         prev = story["scenes"][n].get("shot", "wide")
         tries = [("close", who), ("wide", None), ("medium", who)] if prev != "close" else [("wide", None), ("medium", who)]
+        acting = any(a.get("action") not in (None, "idle") for a in sc.get("actors", []) if a["who"] != who)
         for size, focus in tries:
-            if size != "wide" and not who:
+            if size != "wide" and (not who or acting):     # درس ep007: لا نُخرج من الإطار شخصية لها حركة
                 continue
             sc.pop("shot", None); sc.pop("focus", None)
             if size != "wide":

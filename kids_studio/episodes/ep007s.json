@@ -36,7 +36,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.4,
+       "x": 0.36,
        "mood": "surprised",
        "action": "arms_up"
       }
@@ -52,7 +52,7 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.62,
+       "x": 0.56,
        "y": 0.86,
        "scale": 1.4,
        "level": 1,
@@ -97,12 +97,12 @@
      "time": "morning"
     },
     {
-     "seconds": 7,
+     "seconds": 6,
      "note": "مشمش تزرع البذرة في التراب",
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.38,
+       "x": 0.36,
        "mood": "proud",
        "action": "point"
       }
@@ -118,9 +118,9 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.62,
+       "x": 0.56,
        "y": 0.86,
-       "scale": 1.8,
+       "scale": 1.4,
        "level": 0
       }
      ],
@@ -134,12 +134,12 @@
      "actors": [
       {
        "who": "nono",
-       "x": 0.36,
+       "x": 0.38,
        "mood": "happy"
       },
       {
        "who": "mishmish",
-       "x": 0.2,
+       "x": 0.22,
        "mood": "happy"
       }
      ],
@@ -159,9 +159,9 @@
       },
       {
        "kind": "plant",
-       "x": 0.6,
+       "x": 0.56,
        "y": 0.86,
-       "scale": 1.8,
+       "scale": 1.4,
        "level": 0
       }
      ]
@@ -172,7 +172,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.45,
+       "x": 0.38,
        "mood": "angry",
        "action": "fists"
       }
@@ -188,7 +188,7 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.75,
+       "x": 0.58,
        "y": 0.86,
        "scale": 1.4,
        "level": 0
@@ -264,12 +264,12 @@
      "actors": [
       {
        "who": "dabdoub",
-       "x": 0.35,
+       "x": 0.3,
        "action": "wave"
       },
       {
        "who": "mishmish",
-       "x": 0.62,
+       "x": 0.52,
        "mood": "thinking"
       }
      ],
@@ -283,7 +283,7 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.85,
+       "x": 0.72,
        "y": 0.86,
        "scale": 1.4,
        "level": 0
@@ -323,7 +323,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.45,
+       "x": 0.38,
        "mood": "angry",
        "action": "point"
       }
@@ -340,9 +340,9 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.7,
+       "x": 0.58,
        "y": 0.86,
-       "scale": 1.8,
+       "scale": 1.4,
        "level": 0
       }
      ]
@@ -536,7 +536,7 @@
      "actors": [
       {
        "who": "lamaa",
-       "x": 0.35,
+       "x": 0.46,
        "mood": "surprised",
        "action": "hop",
        "y": 0.72,
@@ -556,16 +556,7 @@
       }
      ],
      "narration": "وفي الصباح، صاحت لمعة: انظري!",
-     "time": "morning",
-     "props": [
-      {
-       "kind": "plant",
-       "x": 0.85,
-       "y": 0.86,
-       "scale": 1.8,
-       "level": 0.3
-      }
-     ]
+     "time": "morning"
     },
     {
      "seconds": 5,
@@ -573,7 +564,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.4,
+       "x": 0.36,
        "mood": "surprised",
        "action": "arms_up"
       }
@@ -590,9 +581,9 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.62,
+       "x": 0.56,
        "y": 0.86,
-       "scale": 1.8,
+       "scale": 1.4,
        "level": 0.65,
        "lfrom": 0.3
       }
@@ -604,7 +595,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.38,
+       "x": 0.36,
        "mood": "laugh",
        "action": "cheer"
       }
@@ -620,9 +611,9 @@
      "props": [
       {
        "kind": "plant",
-       "x": 0.62,
+       "x": 0.56,
        "y": 0.86,
-       "scale": 1.8,
+       "scale": 1.4,
        "level": 1,
        "lfrom": 0.65,
        "at": 0.25
@@ -675,12 +666,12 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.35,
+       "x": 0.3,
        "action": "clap"
       },
       {
        "who": "nono",
-       "x": 0.62,
+       "x": 0.52,
        "action": "point"
       }
      ],
@@ -734,7 +725,7 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.36,
+       "x": 0.44,
        "action": "clap"
       },
       {
@@ -807,17 +798,17 @@
      "actors": [
       {
        "who": "nono",
-       "x": 0.25,
+       "x": 0.22,
        "action": "point"
       },
       {
        "who": "mishmish",
-       "x": 0.45,
+       "x": 0.4,
        "action": "point"
       },
       {
        "who": "dabdoub",
-       "x": 0.65,
+       "x": 0.58,
        "action": "point"
       }
      ],
@@ -880,18 +871,18 @@
      "actors": [
       {
        "who": "mishmish",
-       "x": 0.35,
+       "x": 0.4,
        "mood": "happy",
        "action": "hug"
       },
       {
        "who": "nono",
-       "x": 0.52,
+       "x": 0.56,
        "action": "hug"
       },
       {
        "who": "mama",
-       "x": 0.75
+       "x": 0.76
       }
      ],
      "lines": [

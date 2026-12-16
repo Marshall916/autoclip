@@ -1026,3 +1026,48 @@ def test_landscape_thumbnail_for_full_episode(tmp_path):
     assert not c.errors and c.score >= 90
     corner = {**m, "boxes": m["boxes"] + [{"kind": "badge", "x0": 1100, "y0": 640, "x1": 1270, "y1": 710, "fs": 70}]}
     assert any("شارة مدة" in w for w in thumbnail.check(corner).lines())       # شارة المدة في الزاوية
+
+
+# ---------- دروس ep007: المظلة عند الوجه، وشخصية تعانق خارج الإطار، وكومة البذرة على الحافة، وسيناريو على حافة المدة
+def test_held_umbrella_is_above_the_head():
+    from playwright.sync_api import sync_playwright
+    from kids_studio import review
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        for fmt in ("shorts", "episode"):
+            s = {"format": fmt, "characters": characters(), "scenes": [{"background": "day", "duration": 6, "tin": "cut", "tout": "cut",
+                 "actors": [{"who": "dabdoub", "x": .45}, {"who": "mishmish", "x": .6}], "props": [{"kind": "umbrella", "held_by": "dabdoub"}]}]}
+            lay = pg.evaluate("(s)=>window.layout(s,0,2)", s)
+            bear, umb = next(f for f in lay["faces"] if f["who"] == "dabdoub"), lay["props"][0]
+            assert bear["y"] - umb["y"] > 1.3 * bear["r"]       # القبة فوق الرأس (كانت تحت مركز الوجه بنصف قطر: كالمروحة)
+            assert review.frame_issues(lay, 0, 2) == []
+        b.close()
+
+
+def test_review_flags_missing_actor_and_cut_prop_and_director_keeps_them():
+    from kids_studio import review
+    W, H = 1080, 1920
+    face = lambda who, x: {"who": who, "x": x, "y": 1000, "r": 150}
+    lay = {"W": W, "H": H, "faces": [face("nono", 400)], "props": [{"kind": "plant", "held_by": None, "x": 1050, "y": 1500, "r": 300}]}
+    assert [i.kind for i in review.frame_issues(lay, 0, 1)] == ["prop_cut"]
+    lay["props"][0]["x"] = 700
+    assert review.frame_issues(lay, 0, 1) == []
+    # المخرج: المتكلمة (ماما) والآخرون يتعانقون ← لقطة واسعة لا متوسطة عليها
+    shot = {"actors": [{"who": "mishmish", "x": .35, "action": "hug"}, {"who": "nono", "x": .52, "action": "hug"}, {"who": "mama", "x": .75}],
+            "lines": [{"who": "mama", "kind": "say", "text": "مع الصبر تكبر البذرة"}]}
+    assert director.choose_shot(shot, "calm", False) == ("wide", None)
+    quiet = copy.deepcopy(shot)
+    for a in quiet["actors"]:
+        a.pop("action", None)
+    assert director.choose_shot(quiet, "calm", False) == ("medium", "mama")
+
+
+def test_script_duration_keeps_render_margin():
+    ep = load("kids_studio/episodes/ep007s.json")
+    assert script_qa.check(ep).ok
+    longer = copy.deepcopy(ep)
+    longer["segments"][1]["shots"][0]["seconds"] += 1            # 171ث: ضمن ±1 لكن الإخراج يزيد 0.1ث فيُرفض الفيديو
+    r = script_qa.check(longer)
+    assert not r.ok and any("حافة" in m for m in r.text("x").splitlines())

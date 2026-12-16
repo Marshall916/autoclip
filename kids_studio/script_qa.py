@@ -102,6 +102,9 @@ def check(ep: dict, history: list[dict] | None = None) -> Report:
     total = sum(shot_seconds(ep))
     if abs(total - target) > T.TOTAL_TOLERANCE:
         r.fail("duration", f"المدة الكلية {total:g}ث والمطلوب {target:g}ث ±{T.TOTAL_TOLERANCE:g}")
+    elif total - target > T.TOTAL_TOLERANCE - T.RENDER_PAD:      # على الحافة: الإخراج يزيد قليلاً فيرفضه فحص الفيديو
+        r.fail("duration", f"المدة الكلية {total:g}ث على حافة الحد ({target:g}+{T.TOTAL_TOLERANCE:g}): الإخراج يضيف نحو "
+                           f"{T.RENDER_PAD:g}ث فيُرفض الفيديو؛ قصّر لقطة")
     if F.max_seconds and total > F.max_seconds:
         r.fail("platform", f"المدة {total:g}ث تتجاوز حد يوتيوب شورتس {F.max_seconds:g}ث")
 
