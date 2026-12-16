@@ -60,8 +60,8 @@ MOODS = {"happy", "sad", "surprised", "sleepy", "laugh", "worried", "shy", "angr
 EMOTIONAL_MOODS = {"sad", "surprised", "worried", "shy", "angry", "proud", "thinking", "crying"}
 
 # الأدوات: ترسم بعد الشخصيات. held_by يضعها في يد شخصية، fly للطائرة الورقية
-PROPS = {"kite", "ball", "lantern", "cup", "umbrella", "toothbrush", "balloon", "apple"}
-PROP_KEYS = {"kind", "x", "y", "from", "yfrom", "scale", "bounce", "held_by", "fly", "brush", "color"}
+PROPS = {"kite", "ball", "lantern", "cup", "umbrella", "toothbrush", "balloon", "apple", "sandcastle", "bucket"}
+PROP_KEYS = {"kind", "x", "y", "from", "yfrom", "scale", "bounce", "held_by", "fly", "brush", "color", "level", "lfrom", "at"}
 
 # أحجام اللقطات: wide عام، medium متوسط، close قريب (يحتاج focus)
 SHOTS = {"wide", "medium", "close"}
@@ -78,7 +78,7 @@ GESTURE_WORDS = (
     ("تلويح", "wave"), ("لوّح", "wave"), ("عناق", "hug"), ("حضن", "hug"), ("هتاف", "cheer"),
 )
 BUBBLES = {"heart", "house", "sun", "moon", "note", "flower", "zzz", "gift", "cake", "rain", "star", "?", "!"}
-EFFECTS = {"fireflies", "sparkles", "hearts", "confetti", "rain", "rainbow"}
+EFFECTS = {"fireflies", "sparkles", "hearts", "confetti", "rain", "rainbow", "wave"}
 ENGINE_MUSIC = {"happy", "calm", "sad", "party", "adventure", "mystery", "lullaby", "triumph"}
 
 # المؤثرات الصوتية: أسماء دلالية يكتبها الكاتب ← أصوات المحرك
@@ -86,7 +86,7 @@ SFX_MAP = {
     "chime": "chime", "idea": "chime", "magic": "chime", "sparkle": "chime",
     "boing": "boing", "jump": "boing", "funny": "boing", "bounce": "boing",
     "whoosh": "whoosh", "move": "whoosh", "transition": "whoosh",
-    "rain": "rain",
+    "rain": "rain", "wave": "whoosh", "splash": "whoosh",
 }
 
 # محظورات المحتوى (§6.6). القائمة تُوسَّع؛ المطابقة على الكلمة بعد التطبيع

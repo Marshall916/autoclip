@@ -284,3 +284,19 @@ story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خف
 | [doodle-anim](https://github.com/feitangyuan/doodle-anim) | أسلوبها يختلف عن أسلوبنا؛ نأخذ منها تقنيات فقط |
 | [CL-4](https://github.com/tunnabri-ops/CL-4) | مرشحة لسماء الجولة القادمة |
 | [hadith-tts](https://github.com/famashines/hadith-tts) | لكنتها كلاسيكية |
+
+### الجولة ٢ (16 ديسمبر 2026، مع ep006)
+- **اعتُمد:** CL-4 (MIT).
+  - أخذنا منه ضجيج fbm ببذرة ثابتة، وبنينا عليه نسيج غيوم كرتونية يُبنى مرة واحدة.
+  - الغيوم الظاهرة في أعلى الإطار العمودي ارتفعت من 1.1% إلى 7.5% من البكسلات.
+  - الكلفة: نحو 3–8 مللي ثانية لكل إطار.
+- **مراقبة:**
+  - lipsync-engine و OpenFaceFX (مزامنة شفاه، إن رجعت أصوات الشخصيات).
+  - motion (نوابض لـDOM).
+  - tsunami-wave.
+  - نماذج TTS عربية صغيرة على huggingface.co المحجوب.
+- **مرفوض:**
+  - natural-disasters و Windward: WebGL/WebGPU ثلاثي الأبعاد.
+  - HeadTTS: لا عربية.
+  - GSAP: ترخيص غير مفتوح.
+- التفاصيل في `kids_studio/TOOL_RADAR.md`.

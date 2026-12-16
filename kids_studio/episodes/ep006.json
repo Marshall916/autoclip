@@ -1,0 +1,1036 @@
+{
+ "id": "ep006",
+ "title": "القلعة الرملية",
+ "series": "hay-al-asdiqaa",
+ "format": "shorts",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "target_seconds": 170,
+ "voice_mode": "narrator",
+ "value": "المحاولة",
+ "new_word": "أزرق",
+ "place": "beach",
+ "time": "day",
+ "lead": "dabdoub",
+ "summary": "دبدوب يبني قلعة رملية بعلم أزرق فتهدمها موجة، فيغضب ويريد أن يترك اللعب، ثم يتعلم مع أصدقائه أن يحاول مرة أخرى بعيداً عن الموج.",
+ "song": {
+  "title": "مرّةً أخرى",
+  "hook": "نبني نبني، مرّةً أخرى!",
+  "bpm": 104,
+  "key": "major",
+  "gestures": [
+   "تصفيق",
+   "رفع اليدين عالياً",
+   "الإشارة إلى الصديق",
+   "الدوران"
+  ]
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "موجة زرقاء كبيرة تهدم قلعة دبدوب أمام عينيه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "surprised",
+       "action": "arms_up",
+       "bubble": "!"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "قلعتي!"
+      }
+     ],
+     "narration": "موجةٌ زرقاءُ كبيرة... وقلعةُ دبدوب!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.62,
+       "y": 0.86,
+       "lfrom": 1,
+       "level": 0.12,
+       "at": 0.42
+      }
+     ],
+     "effects": [
+      "wave"
+     ],
+     "sfx": [
+      "wave"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب ونونو يمشيان إلى الشاطئ ومعهما دلو أزرق",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "from": 0.1,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "from": 0.36,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "البحرُ هنا!"
+      }
+     ],
+     "narration": "ذهبَ دبدوب ونونو إلى الشاطئ، ومعهما دلوٌ أزرق!",
+     "props": [
+      {
+       "kind": "bucket",
+       "held_by": "dabdoub",
+       "scale": 0.7
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يشير إلى البحر ويسأل عن لونه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.38,
+       "action": "point",
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "ما لونُ البحر؟"
+      },
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أزرق!"
+      }
+     ],
+     "narration": "سألَ دبدوب: ما لونُ البحر؟ قال نونو: أزرق!"
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يبني قلعة رملية كبيرة بعلم أزرق ويفخر بها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36,
+       "mood": "proud",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "قلعتي كبيرة!"
+      }
+     ],
+     "narration": "بنى دبدوب قلعةً رمليةً كبيرة، وعليها علمٌ أزرق!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.62,
+       "y": 0.86,
+       "lfrom": 0.15,
+       "level": 1
+      },
+      {
+       "kind": "bucket",
+       "x": 0.24,
+       "y": 0.9,
+       "scale": 0.8
+      }
+     ],
+     "sfx": [
+      "magic"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ولمعة تأتيان وتعجبان بالقلعة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "from": 0.1,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "y": 0.66,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "ما أجملَها!"
+      }
+     ],
+     "narration": "جاءت مشمش ولمعة وقالتا: ما أجملَها!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.78,
+       "y": 0.86
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "موجة تأتي فتهدم القلعة ودبدوب مندهش",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "mood": "surprised",
+       "bubble": "!"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.56,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "لا! قلعتي!"
+      }
+     ],
+     "narration": "وفجأةً جاءت موجة... فطارت القلعة!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.82,
+       "y": 0.86,
+       "lfrom": 1,
+       "level": 0.12,
+       "at": 0.45
+      }
+     ],
+     "effects": [
+      "wave"
+     ],
+     "sfx": [
+      "wave"
+     ],
+     "music": "sad"
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "لمعة ونونو يغنيان أغنية البحر الأزرق",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.36,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.64,
+       "y": 0.68,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أزرقُ أزرقُ، بحرٌ كبير"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "دبدوب جالس حزين يستمع",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "mood": "sad",
+       "action": "think"
+      },
+      {
+       "who": "nono",
+       "x": 0.7,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "موجٌ أزرقُ... لا بأس!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.2,
+       "y": 0.86,
+       "level": 0.12
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تغني اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.66,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب غاضب يرفض البناء",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "mood": "angry",
+       "action": "fists"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "لن أبنيَ أبداً!"
+      }
+     ],
+     "narration": "غضبَ دبدوب وقال: لن أبنيَ أبداً!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.7,
+       "y": 0.86,
+       "level": 0.12
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يجلس حزيناً ويمسح دموعه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "crying",
+       "action": "wipe"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "موجةٌ سيئة!"
+      }
+     ],
+     "narration": "وجلسَ حزيناً... ومسحَ دموعَه."
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يأتي بالدلو الأزرق ويشجعه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.38,
+       "from": 0.12,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.66,
+       "mood": "sad"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "هيّا نحاولُ مرّةً أخرى!"
+      }
+     ],
+     "narration": "جاءَ نونو بالدلو الأزرق وقال: هيّا نحاولُ مرّةً أخرى!",
+     "props": [
+      {
+       "kind": "bucket",
+       "held_by": "nono",
+       "scale": 0.7
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "y": 0.45,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، ماذا نفعلُ حين لا ننجح؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "يا أصدقائي، ماذا نفعلُ حين لا ننجح؟",
+     "camera": {
+      "zoom": [
+       1.0,
+       1.15
+      ]
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تفكر ثم تخطر لها فكرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "thinking",
+       "action": "think"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "نبني بعيداً عن الموج!"
+      }
+     ],
+     "narration": "فكّرت مشمش وقالت: نبني بعيداً عن الموج!",
+     "sfx": [
+      "idea"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يقف ويبتسم ويقرر أن يحاول",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "mood": "proud",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.68,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "سأحاولُ مرّةً أخرى!"
+      }
+     ],
+     "narration": "وقفَ دبدوب وقال: سأحاولُ مرّةً أخرى!"
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "الأصدقاء يبنون القلعة معاً بعيداً عن الموج",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.72,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "معاً معاً!"
+      }
+     ],
+     "narration": "بنى الأصدقاءُ معاً، بعيداً عن الموج.",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.52,
+       "y": 0.86,
+       "lfrom": 0.12,
+       "level": 0.7
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تضع العلم الأزرق على القمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.36,
+       "y": 0.6,
+       "action": "cheer"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.24,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "علمٌ أزرق!"
+      }
+     ],
+     "narration": "ووضعت لمعة العلمَ الأزرقَ في الأعلى!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.62,
+       "y": 0.86,
+       "lfrom": 0.7,
+       "level": 1
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "موجة صغيرة تأتي ولا تصل إلى القلعة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.28,
+       "mood": "worried"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.78,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "موجة!"
+      }
+     ],
+     "narration": "جاءت موجةٌ صغيرة... وبقيت القلعة!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.53,
+       "y": 0.8,
+       "level": 1
+      }
+     ],
+     "effects": [
+      "wave"
+     ],
+     "sfx": [
+      "wave"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يهتف فرحاً",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "mood": "laugh",
+       "action": "cheer"
+      },
+      {
+       "who": "nono",
+       "x": 0.68,
+       "mood": "laugh",
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "نجحنا!"
+      }
+     ],
+     "narration": "هتفَ دبدوب: نجحنا!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.16,
+       "y": 0.86,
+       "level": 1
+      }
+     ],
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يعانق نونو ويشكره",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "action": "hug",
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "action": "hug"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "شكراً يا نونو!"
+      }
+     ],
+     "narration": "عانقَ دبدوب نونو وقال: شكراً يا نونو!"
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأغنية: دبدوب يبدأ ونونو يشاركه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36,
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أزرقُ أزرقُ، بحرٌ كبير"
+      }
+     ],
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.84,
+       "y": 0.86,
+       "level": 1
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ولمعة تغنيان",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.66,
+       "y": 0.7,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "إن وقعتْ، لا تحزنْ"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يدور فرحاً",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يرفعون أيديهم عالياً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.7,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "نحاولُ نحاولُ، ننجحُ معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة والدوران",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "action": "spin"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة ودبدوب يقفزان",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.42,
+       "y": 0.68,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.68,
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "أزرقُ أزرقُ!"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "اللازمة الأخيرة والقصاصات الملونة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "cheer"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.42,
+       "action": "clap"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.58,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "y": 0.72,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "نبني نبني، مرّةً أخرى!"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "action": "hug",
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "action": "hug"
+      },
+      {
+       "who": "mama",
+       "x": 0.5,
+       "y": 0.4
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "لا نحزنُ إذا لم ننجح؛ نُعيدُ المحاولةَ."
+      }
+     ],
+     "narration": "قالت ماما نجمة: لا نحزنُ إذا لم ننجح؛ نُعيدُ المحاولةَ مرّةً أخرى.",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب يلوّح عند قلعته بعلمها الأزرق، كما في البداية",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.28,
+       "action": "wave",
+       "mood": "laugh"
+      },
+      {
+       "who": "nono",
+       "x": 0.78,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "نبني مرّةً أخرى!"
+      }
+     ],
+     "narration": "ولوّحَ دبدوب: إلى اللقاء! وإن وقعتْ قلعتُك، فابنِها!",
+     "props": [
+      {
+       "kind": "sandcastle",
+       "x": 0.53,
+       "y": 0.8,
+       "level": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "youtube": {
+  "title": "دبدوب والقلعة الرملية 🏖️ تعلّم اللون الأزرق | أغنية نبني مرة أخرى",
+  "tags": [
+   "القلعة الرملية",
+   "دبدوب",
+   "اللون الأزرق",
+   "تعليم الألوان للأطفال",
+   "المحاولة مرة أخرى",
+   "عدم الاستسلام للأطفال",
+   "حي الأصدقاء",
+   "أغاني أطفال",
+   "البحر للأطفال",
+   "الشاطئ",
+   "كرتون أطفال",
+   "قصص أطفال",
+   "أناشيد أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "learn colors in arabic",
+   "arabic kids songs",
+   "kids shorts"
+  ],
+  "thumbnail": {
+   "place": "beach",
+   "time": "day",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "dabdoub",
+     "x": 0.32,
+     "mood": "surprised",
+     "action": "arms_up"
+    },
+    {
+     "who": "nono",
+     "x": 0.76,
+     "mood": "worried"
+    }
+   ],
+   "props": [
+    {
+     "kind": "sandcastle",
+     "x": 0.54,
+     "y": 0.86,
+     "lfrom": 1,
+     "level": 0.45,
+     "at": 0.45
+    }
+   ],
+   "effects": [
+    "wave"
+   ],
+   "headline": [
+    "أين",
+    "قلعتي؟"
+   ],
+   "badge": {
+    "text": "مرّة أخرى!",
+    "side": "right",
+    "x": 40,
+    "y": 600
+   },
+   "zoom": [
+    1.2,
+    1.2
+   ]
+  }
+ }
+}

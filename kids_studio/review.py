@@ -6,6 +6,8 @@
 - cut: وجه يخرج جزء كبير منه عن حافة الإطار.
 - covered: غرض فوق وجه (الأغراض المحمولة في اليد مسموحة ما دامت لا تغطي العينين والفم).
 - crowded: وجهان متراكبان حتى يختفي أحدهما خلف الآخر.
+- blocked: غرض كبير على الأرض (قلعة رملية...) أمام جسد شخصية فيحجبه (من ep006: القلعة غطّت بطن دبدوب ونونو
+  في الختام ولم يلتقطها الفحص لأنه كان ينظر إلى الوجوه فقط).
 لا تُوقف الإخراج: تطبع تحذيرات في preview وmake، والأمر review يعرضها وحدها.
 """
 from __future__ import annotations
@@ -16,6 +18,8 @@ from dataclasses import dataclass
 SAMPLES = (.25, .5, .75)   # أجزاء مدة اللقطة التي نفحصها
 EDGE = .45                 # يُقبل خروج 45٪ من نصف قطر الوجه عن الحافة (أذن أو خد)، لا أكثر
 CORE = .7                  # منطقة العينين والفم: 70٪ من نصف قطر الوجه
+BODY = 2.6                 # الجسد يمتد من أسفل الوجه حتى نحو 2.6 نصف قطر تحته
+BIG = .6                   # الغرض «كبير» إذا كان نصف قطره ≥ 60٪ من نصف قطر الوجه
 CROWD = .55                # مسافة بين مركزي وجهين أقل من 55٪ من نصف القطر الأصغر = أحدهما مختفٍ
 
 
@@ -49,12 +53,22 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
             d = math.hypot(p["x"] - f["x"], p["y"] - f["y"])
             if d < f["r"] * CORE + p["r"] * .5:
                 out.append(Issue(shot, t, "covered", f["who"], f"الغرض «{p['kind']}» يغطي وجه {name}"))
+            elif body_blocked(f, p):
+                out.append(Issue(shot, t, "blocked", f["who"], f"الغرض «{p['kind']}» يحجب جسد {name}"))
     for i, a in enumerate(faces):
         for b in faces[i + 1:]:
             if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < CROWD * min(a["r"], b["r"]):
                 out.append(Issue(shot, t, "crowded", a["who"],
                                  f"وجها {NAMES.get(a['who'], a['who'])} و{NAMES.get(b['who'], b['who'])} متراكبان"))
     return out
+
+
+def body_blocked(f: dict, p: dict) -> bool:
+    """غرض أرضي كبير (لا تحمله شخصية) يقف أمام جسدها: يتقاطع أفقياً مع الجسد، وقمّته فوق قدميه."""
+    if p.get("held_by") or p["r"] < BIG * f["r"]:
+        return False
+    top, feet = p["y"] - p["r"] * .9, f["y"] + f["r"] * BODY
+    return abs(p["x"] - f["x"]) < f["r"] * .8 + p["r"] * .45 and f["y"] + f["r"] < p["y"] and top < feet
 
 
 def story_issues(story: dict, pg) -> list[Issue]:

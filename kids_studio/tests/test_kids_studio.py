@@ -787,3 +787,56 @@ def test_thumbnail_rules_from_measurements():
     low = {**m, "faces": [face("nono", 330, 1700, 150), face("mishmish", 760, 1000)]}
     low["lay"] = {**m["lay"], "faces": low["faces"]}
     assert any("أسفل الصورة" in w for w in TH.check(low).warnings)
+
+
+# ---------- جولة الأدوات ٢ + درس ep006: سماء CL-4، وأغراض الشاطئ، وغرض أرضي يحجب الجسد
+def test_review_flags_ground_prop_blocking_body():
+    from kids_studio import review
+    lay = lambda faces, props: {"W": 1080, "H": 1920, "faces": faces, "props": props}
+    nono = {"who": "nono", "x": 732, "y": 1042, "r": 164}
+    castle = {"kind": "sandcastle", "held_by": None, "x": 585, "y": 1416, "r": 259}   # ختام ep006 كما رُسم أولاً
+    assert [i.kind for i in review.frame_issues(lay([nono], [castle]), 0, 1)] == ["blocked"]
+    assert review.frame_issues(lay([dict(nono, x=907)], [castle]), 0, 1) == []          # بعد إبعادهما: لا حجب
+    assert review.frame_issues(lay([nono], [dict(castle, r=60)]), 0, 1) == []            # غرض صغير عند القدمين مقبول
+    assert review.frame_issues(lay([nono], [dict(castle, held_by="nono")]), 0, 1) == []  # المحمول في اليد مقبول
+
+
+def test_cl4_sky_shows_clouds_and_beach_props_animate():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    eng = Path(make.__file__).parent / "vendor"
+    assert (eng / "LICENSE-CL-4").is_file() and "MIT" in (eng / "LICENSE-CL-4").read_text()
+
+    def story(**kw):
+        sc = {"background": "beach", "duration": 6, "tin": "cut", "tout": "cut", "actors": [{"who": "dabdoub", "x": .3}], **kw}
+        return {"format": "shorts", "characters": characters(), "scenes": [sc]}
+
+    def clouds(png):   # نسبة البكسلات البيضاء غير المشبعة في أعلى السماء
+        a = np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)[:700]
+        return ((a.min(2) > 225) & (a.max(2) - a.min(2) < 30)).mean()
+
+    def pix(png):
+        return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)
+
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        assert pg.evaluate("()=>typeof CL4.fbm") == "function"
+        after = clouds(make.grab(pg, story(), 0, 2))
+        pg.evaluate("()=>{window._P=CLSKY.P;CLSKY.P={};return 1}")
+        before = clouds(make.grab(pg, story(), 0, 2))           # الغيوم القديمة: لا تكاد تظهر في الإطار العمودي
+        pg.evaluate("()=>{CLSKY.P=window._P;return 1}")
+        cs = story(props=[{"kind": "sandcastle", "x": .7, "y": .86, "lfrom": 1, "level": .12, "at": .45}])
+        r = [pg.evaluate("([s,t])=>window.layout(s,0,t).props[0].r", [cs, t]) for t in (2.5, 5.5)]
+        wave, calm = (pix(make.grab(pg, story(**kw), 0, 3)) for kw in ({"effects": ["wave"]}, {}))
+        early = pix(make.grab(pg, story(effects=["wave"]), 0, 1)) - pix(make.grab(pg, story(), 0, 1))
+        b.close()
+    assert before < .03 and after > .05 and after > 4 * before     # قيس عند الاعتماد: 1.1% ← 7.5%
+    assert r[1] < .6 * r[0]                                       # القلعة تنهار بعد «at»
+    diff = np.abs(wave - calm).sum(2) > 40
+    rows = np.where(diff.any(1))[0]
+    assert diff.mean() > .03 and 1300 < rows.min() and rows.max() < 1800    # الموجة شريط على خط الشاطئ لا يغطي الشخصيات
+    assert (np.abs(early).sum(2) > 40).mean() < .001       # ولا تأتي إلا في منتصف اللقطة

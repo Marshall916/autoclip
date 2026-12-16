@@ -50,6 +50,9 @@ def _vendor_js() -> list[str]:
                  "explainer-fx.min.js"):            # MIT (explainer-video): كاميرا حية وغبار ضوئي — يعرّف EXV
         if (v / name).is_file():
             out.append((v / name).read_text(encoding="utf-8").replace("//# sourceMappingURL", "//"))
+    if (v / "cl4.js").is_file():                     # MIT (CL-4): غيوم إجرائية ببذرة ثابتة — يعرّف CL4
+        # داخل دالة: أسماؤه العامة (clamp، render...) تتعارض مع أسماء المحرك
+        out.append("(function(){" + (v / "cl4.js").read_text(encoding="utf-8") + "\n})();")
     return out
 
 VENDOR_JS = _vendor_js()
