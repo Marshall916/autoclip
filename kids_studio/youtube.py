@@ -1,4 +1,4 @@
-"""حزمة يوتيوب للشورتس: عنوان مُقيَّم، ووصف يُكتب آلياً، ووسوم تُكمَّل وتُنظَّف.
+"""حزمة يوتيوب (للشورتس وللحلقة الكاملة): عنوان مُقيَّم، ووصف يُكتب آلياً، ووسوم تُكمَّل وتُنظَّف.
 
 كل ما هنا يُشتق من الحلقة نفسها (القيمة، والكلمة الجديدة، والأغنية، والشخصيات، وسؤال الطفل)، فلا يحتاج المؤلف
 إلا إلى العنوان والصورة المصغّرة. والفحوص تمنع ما يضرّ قناة أطفال: أسماء علامات تجارية لقنوات أخرى في الوسوم
@@ -6,6 +6,8 @@
 
 الأرقام: العنوان ≤100 حرف، ويُفضَّل ≤70، والكلمة المفتاحية في أول 40 حرفاً (ما يظهر في خلاصة الشورتس على الهاتف).
 الوسوم 15–20 ومجموعها ≤500 حرف. الوصف: أول سطر يحمل الكلمة المفتاحية، وثلاثة هاشتاغات (يعرض يوتيوب أول ثلاثة فوق العنوان).
+الحلقة الكاملة (5 دقائق) يُضاف إلى وصفها فهرس فصول من أقسامها: يشترط يوتيوب أن يبدأ الأول عند 0:00،
+وألا تقل الفصول عن ثلاثة، وألا يقصر فصل عن 10 ثوانٍ، وإلا تجاهل الفهرس كله.
 """
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from . import bible
+from . import template as T
 
 TITLE_MAX, TITLE_IDEAL, TITLE_FRONT = 100, 70, 40
 TAGS_MIN, TAGS_MAX, TAGS_CHARS, TAG_LEN = 15, 20, 500, 30
@@ -28,6 +31,14 @@ CLICKBAIT = ["صدمة", "لن تصدق", "مرعب", "خطير جدا", "شاه
 KIDS_CTA = ["اكتب في التعليقات", "علق", "اترك تعليق", "comment"]
 COLORS = {"أحمر", "أصفر", "أزرق", "أخضر", "برتقالي", "بنفسجي", "وردي", "أبيض", "أسود", "بني"}
 _DIAC = re.compile(r"[ؐ-ًؚ-ٰٟـ]")
+_TANWEEN_ALIF = re.compile("(?:\u064b\u0627|\u0627\u064b)")
+
+
+def plain(s: str) -> str:
+    """نص منشور بلا تشكيل، مع إبقاء تنوين النصب على الألف (فوراً، صبراً) لأنه جزء من الإملاء المعتاد."""
+    return _DIAC.sub("", _TANWEEN_ALIF.sub("\x00", s)).replace("\x00", "اً")
+
+
 _EMOJI = re.compile(r"[\U0001F300-\U0001FAFF☀-➿⭐❤\uFE0F\u200D]")   # مع محدِّد العرض FE0F والوصلة ZWJ (درس ep006: 🏖️)
 
 
@@ -136,11 +147,49 @@ def tags_length(tags: list[str]) -> int:
     return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(len(tags) - 1, 0)
 
 
+# أسماء الفصول من أنواع الأقسام (يغيّرها المؤلف بـ youtube.chapters = {نوع القسم: اسم، أو null لدمجه فيما قبله})
+CHAPTER_NAMES = {"hook": "البداية", "intro": "حيّ الأصدقاء", "act1": "القصة", "song_a": "الأغنية",
+                 "act2": "المشكلة", "act3": "الحل", "song_b": "غنّوا معنا", "calm": "ماذا تعلّمنا؟", "outro": "إلى اللقاء"}
+CHAPTER_MIN, CHAPTERS_MIN = 10, 3
+
+
+def _shorts(ep: dict) -> bool:
+    return T.fmt(ep).name == "shorts"
+
+
+def chapters(ep: dict) -> list[tuple[float, str]]:
+    """[(بداية الفصل بالثواني، اسمه)] للحلقة الكاملة؛ قائمة فارغة للشورتس (يوتيوب لا يعرض فصولاً فيها)."""
+    if _shorts(ep):
+        return []
+    names = {**CHAPTER_NAMES, **((ep.get("youtube") or {}).get("chapters") or {})}
+    song = ep.get("song") or {}
+    if isinstance(song, dict) and song.get("title") and names.get("song_a") == CHAPTER_NAMES["song_a"]:
+        names["song_a"] = f"أغنية «{plain(song['title'])}»"
+    out: list[tuple[float, str]] = []
+    t = 0.0
+    for seg in ep.get("segments", []):
+        name = names.get(seg.get("kind"))
+        if name and (not out or t - out[-1][0] >= CHAPTER_MIN):
+            out.append((t, name))
+        t += sum(float(sh.get("seconds", 0)) for sh in seg.get("shots", []))
+    if out and t - out[-1][0] < CHAPTER_MIN:      # الفصل الأخير القصير يُدمج فيما قبله
+        out.pop()
+    if out:
+        out[0] = (0.0, out[0][1])
+    return out if len(out) >= CHAPTERS_MIN else []
+
+
+def timestamp(sec: float) -> str:
+    m, s = divmod(int(round(sec)), 60)
+    return f"{m}:{s:02d}"
+
+
 def build_tags(ep: dict) -> list[str]:
     """وسوم المؤلف أولاً (بعد إزالة المكرر والممنوع)، ثم وسوم الحلقة، ثم وسوم السلسلة، حتى 18 وسماً و≤480 حرفاً."""
     seen, out = set(), []
     author = list((ep.get("youtube") or {}).get("tags") or [])
-    for i, t in enumerate(author + episode_tags(ep) + TAG_BANK):
+    bank = TAG_BANK if _shorts(ep) else [t for t in TAG_BANK if "shorts" not in t.lower()]
+    for i, t in enumerate(author + episode_tags(ep) + bank):
         t = t.strip()
         k = norm(t)
         if not t or k in seen or _brand_hits(t) or len(t) > TAG_LEN:
@@ -200,7 +249,7 @@ def build_description(ep: dict) -> str:
     series = _DIAC.sub("", bible.SERIES_NAME)
     title = re.sub(r"\s*\|.*$", "", _EMOJI.sub("", yt.get("title", ep.get("title", ""))))
     title = re.sub(r"\s{2,}", " — ", title.strip()).rstrip(".!؟ ") + "."
-    summary = re.sub(r"\s*\([^)]*\)", "", _DIAC.sub("", ep.get("summary", ""))).strip()   # ملاحظات المؤلف بين قوسين لا تُنشر
+    summary = re.sub(r"\s*\([^)]*\)", "", plain(ep.get("summary", ""))).strip()   # ملاحظات المؤلف بين قوسين لا تُنشر
     lines = [title, "", f"في هذه الحلقة من «{series}»: {summary}"]
     learn = []
     if ep.get("new_word"):
@@ -211,7 +260,7 @@ def build_description(ep: dict) -> str:
         lines.append("📚 يتعلّم طفلك: " + " و".join(learn))
     song = ep.get("song") or {}
     if isinstance(song, dict) and song.get("hook"):
-        lines.append(f"🎵 أغنية الحلقة: «{_DIAC.sub('', song['hook'])}»")
+        lines.append(f"🎵 أغنية الحلقة: «{plain(song['hook'])}»")
     q = _ask(ep)
     if q:
         lines.append(f"👨‍👩‍👧 للأهل: اسألوا طفلكم بعد المشاهدة: {q}")
@@ -219,6 +268,9 @@ def build_description(ep: dict) -> str:
     if names:
         lines.append("الشخصيات: " + "، ".join(names))
     lines.append("رسوم متحركة عربية بالفصحى للأطفال من سنتين إلى خمس سنوات.")
+    ch = chapters(ep)
+    if ch:
+        lines += ["", "⏱️ فصول الحلقة:"] + [f"{timestamp(a)} {n}" for a, n in ch]
     tags = [series, (yt.get("tags") or [ep.get("title", "")])[0], "أغاني أطفال"]
     lines += ["", " ".join(dict.fromkeys(_hashtag(t) for t in tags if t))]
     return "\n".join(lines)
@@ -246,6 +298,12 @@ def check_description(ep: dict, desc: str) -> Check:
             c.err(f"دعوة للتعليق «{w}»: التعليقات مغلقة في المحتوى المخصص للأطفال")
     for b in _brand_hits(desc):
         c.err(f"اسم قناة أخرى في الوصف: «{b}»")
+    if not _shorts(ep):
+        stamps = [m.group(1) for m in re.finditer(r"^(\d+:\d{2}) ", desc, re.M)]
+        if not stamps:
+            c.warn("الحلقة الكاملة بلا فصول في الوصف: الفصول تساعد الأهل على الوصول إلى الأغنية", 5)
+        elif stamps[0] != "0:00" or len(stamps) < CHAPTERS_MIN:
+            c.err("فهرس الفصول لا يبدأ بـ 0:00 أو أقل من ثلاثة فصول: سيتجاهله يوتيوب")
     return c
 
 

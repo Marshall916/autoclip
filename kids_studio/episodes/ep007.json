@@ -1628,6 +1628,12 @@
    "place": "garden",
    "time": "day",
    "t": 2.2,
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 116,
+   "top": 24,
    "actors": [
     {
      "who": "mishmish",

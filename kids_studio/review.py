@@ -114,7 +114,8 @@ def check_thumbnail(ep: dict) -> list[Issue]:
     from playwright.sync_api import sync_playwright
     from . import director, thumbnail
     from .engine import make
-    story = {"format": "shorts", "characters": director.characters(), "scenes": [thumbnail._scene(ep, spec)]}
+    story = {"format": "shorts" if thumbnail._vertical(ep) else "episode", "characters": director.characters(),
+             "scenes": [thumbnail._scene(ep, spec)]}
     t = float(spec.get("t", 2.2))
     with sync_playwright() as p:
         b, pg = make.open_page(p)

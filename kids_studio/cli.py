@@ -232,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"),
                               fmt=T.fmt(ep).name, dialogue=dialogue)
         print(vrep.text("الفيديو"))
-        if T.fmt(ep).name == "shorts":   # كل شورتس: عنوان وصورة مصغّرة ووسوم بجانب الفيديو
+        if (ep.get("youtube") or {}).get("title") or T.fmt(ep).name == "shorts":   # كل نسخة: عنوان وصورة مصغّرة ووسوم بجانب الفيديو
             from . import thumbnail
             bad = thumbnail.problems(ep)
             if bad:

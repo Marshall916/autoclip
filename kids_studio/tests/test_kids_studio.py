@@ -989,3 +989,40 @@ def test_dialogue_metric_and_scenedetect_cuts(tmp_path):
                        dialogue={"phrases": [{"t": 1.0, "before": 4.0, "duck_db": 6.0, "after": 10.0},
                                              {"t": 3.0, "before": 0.5, "duck_db": 9.0, "after": 9.5}]})
     assert r.metrics["dialogue_min_lu"] == 9.5 and "dialogue" in {f.code for f in r.findings}
+
+
+# ---------- نسختان لكل فيديو (طلب المستخدم 2026-12): حزمة يوتيوب للحلقة الكاملة الأفقية
+def test_full_episode_youtube_chapters_and_tags():
+    from kids_studio import youtube as Y
+    ep, sh = load("kids_studio/episodes/ep007.json"), load("kids_studio/episodes/ep007s.json")
+    ch = Y.chapters(ep)
+    assert ch[0][0] == 0 and len(ch) >= Y.CHAPTERS_MIN
+    starts = [a for a, _ in ch] + [total_seconds(ep)]
+    assert all(b - a >= Y.CHAPTER_MIN for a, b in zip(starts, starts[1:]))       # شروط يوتيوب للفصول
+    assert "أغنية «صبراً صبراً»" in [n for _, n in ch]
+    desc = Y.build_description(ep)
+    assert "0:00 البداية" in desc and "1:10 " in desc and "فوراً" in desc
+    assert Y.chapters(sh) == [] and "0:00" not in Y.build_description(sh)        # الشورتس بلا فصول
+    assert "kids shorts" not in Y.build_tags(ep) and "kids shorts" in Y.build_tags(sh)
+    assert not Y.check_description(ep, desc).errors
+    broken = desc.replace("0:00 البداية", "0:05 البداية")
+    assert Y.check_description(ep, broken).errors                               # فهرس لا يبدأ بـ 0:00 يتجاهله يوتيوب
+    # فصل قصير يُدمج فيما قبله بدل أن يُبطل الفهرس كله
+    short_intro = copy.deepcopy(ep)
+    short_intro["segments"][1]["shots"] = short_intro["segments"][1]["shots"][:1]   # intro 5 ث
+    assert all(b - a >= 10 for a, b in zip([a for a, _ in Y.chapters(short_intro)], [a for a, _ in Y.chapters(short_intro)][1:]))
+    assert Y.plain("صَبْراً صَبْرًا") == "صبراً صبراً"
+
+
+def test_landscape_thumbnail_for_full_episode(tmp_path):
+    from PIL import Image
+    from kids_studio import thumbnail
+    ep = load("kids_studio/episodes/ep007.json")
+    assert thumbnail.size(ep) == (1280, 720) and thumbnail.size(load("kids_studio/episodes/ep007s.json")) == (1080, 1920)
+    path, m = thumbnail.render(ep, tmp_path / "t.jpg")
+    assert Image.open(path).size == (1280, 720) and m["vertical"] is False
+    assert all(0 <= f["x"] <= 1280 and 0 <= f["y"] <= 720 for f in m["faces"])  # الوجوه بإحداثيات الصورة لا المحرك
+    c = thumbnail.check(m)
+    assert not c.errors and c.score >= 90
+    corner = {**m, "boxes": m["boxes"] + [{"kind": "badge", "x0": 1100, "y0": 640, "x1": 1270, "y1": 710, "fs": 70}]}
+    assert any("شارة مدة" in w for w in thumbnail.check(corner).lines())       # شارة المدة في الزاوية
