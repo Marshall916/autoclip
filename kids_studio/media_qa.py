@@ -113,6 +113,7 @@ def loudness(path: str | Path) -> dict:
 
 
 TRANSITION = 0.4
+LIMITER = "alimiter=limit=0.71:level=false:asc=1"   # ‎-3 dBFS
 
 
 def fix_loudness(src: str | Path, dst: str | Path) -> dict:
@@ -130,6 +131,15 @@ def fix_loudness(src: str | Path, dst: str | Path) -> dict:
         # الوضع الخطي لا يحدّ الذروات (ضربات الموسيقى): نعيد بالوضع الديناميكي بمحدِّد الذروة الحقيقية
         p = _run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:v", "copy", "-af",
                   f"loudnorm=I={T.LOUDNESS_TARGET}:TP={tp - 0.5}:LRA=11", "-ar", "48000",
+                  "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)])
+        if p.returncode != 0:
+            raise RuntimeError("فشل إصلاح العلو: " + p.stderr[-400:])
+        out = loudness(dst)
+    if float(out["input_tp"]) > T.TRUE_PEAK_MAX:
+        # درس ep006: ترميز AAC يرفع الذروات بين العينات فوق ما ضبطه loudnorm (0.05+ dBTP).
+        # محدِّد بعده عند ‎-3 dBFS يترك هامشاً لذلك (‎-2.5 dBTP) ولا يغيّر العلو إلا ‎0.25 LU
+        p = _run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:v", "copy", "-af",
+                  f"loudnorm=I={T.LOUDNESS_TARGET}:TP={tp - 0.5}:LRA=11,{LIMITER},aresample=48000",
                   "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)])
         if p.returncode != 0:
             raise RuntimeError("فشل إصلاح العلو: " + p.stderr[-400:])

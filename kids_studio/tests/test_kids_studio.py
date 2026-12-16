@@ -864,3 +864,34 @@ def test_tashkeel_on_unseen_ep006_text():
         pytest.skip("text2tashkeel غير مثبت")
     gold = [l for l in (Path(__file__).parent / "data" / "tashkeel_gold_ep006.txt").read_text(encoding="utf-8").splitlines() if l]
     assert _diac_errors(T.tashkeel, gold) < .07
+
+
+# ---------- درس ep006: ذروة AAC بعد loudnorm، ومدة الرواية الحقيقية
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg غير مثبت")
+def test_loudness_fix_falls_back_to_limiter(tmp_path, monkeypatch):
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=navy:s=160x90:d=2:r=30",
+                    "-f", "lavfi", "-i", "sine=f=440:d=2:sample_rate=48000", "-c:v", "libx264", "-c:a", "aac", str(src)], check=True)
+    real, seen, calls = media_qa.loudness, [], []
+    run = media_qa._run
+    monkeypatch.setattr(media_qa, "_run", lambda cmd: (calls.append(" ".join(cmd)), run(cmd))[1])
+
+    def fake(path):          # أول قياسين بعد الإصلاح كما في ep006 الكامل: ‎+0.05 dBTP
+        m = real(path)
+        seen.append(path)
+        if len(seen) in (2, 3):
+            m["input_tp"] = "0.05"
+        return m
+    monkeypatch.setattr(media_qa, "loudness", fake)
+    out = media_qa.fix_loudness(src, tmp_path / "b.mp4")
+    assert any(media_qa.LIMITER in c for c in calls) and float(out["input_tp"]) <= T.TRUE_PEAK_MAX
+
+
+def test_narration_estimate_is_calibrated(ep):
+    from kids_studio import narration
+    # الحركات لا تطيل القراءة، والسرعة المقيسة لصوت kareem ‎8.3 حرف/ث (كان التقدير 11 فقُطعت جملة في ep006)
+    assert narration.spoken_chars("بنى دبدوب قلعةً") == narration.spoken_chars("بنى دبدوب قلعة")
+    assert narration.estimate("بنى دبدوب قلعةً رمليةً كبيرة، وعليها عَلَمٌ أزرق!") > 5.2
+    d = narration.measure("هتفَ دبدوب: نجحنا!")
+    if d is not None:      # Piper متاح: المقيس قريب من التقدير
+        assert abs(d - narration.estimate("هتفَ دبدوب: نجحنا!")) < 1.0

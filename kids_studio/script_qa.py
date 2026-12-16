@@ -259,7 +259,7 @@ def _check_shot(r: Report, ep: dict, shot: dict, kind: str, where: str, pace) ->
             r.warn("narration", "لقطة فيها كلام بلا narration (لن يُسمع شيء)", where)
         if text:
             room = max(secs, 4) - narration.START - narration.TAIL
-            est = len(text) / narration.CHARS_PER_SEC
+            est = narration.estimate(text)
             if est > room * narration.MAX_SPEEDUP:
                 r.fail("narration_long", f"الرواية ~{est:.1f}ث واللقطة تتسع لـ{room:.1f}ث: اختصر «{text}»", where)
             elif est > room:

@@ -84,6 +84,30 @@ def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool)
     return story, extra + notes
 
 
+def _narration_timing(ep: dict) -> None:
+    """درس ep006: التقدير من عدد الحروف قلّل مدة الرواية الحقيقية حتى ثلثها، فقُطعت جملة في الإخراج.
+    هنا نقرأ كل جملة بصوت Piper فعلاً (ثوانٍ قليلة) ونقارنها بمساحة اللقطة قبل إخراج يستغرق 25 دقيقة."""
+    from . import narration
+    from . import template as T
+    from .episode import iter_shots
+    rows = []
+    for kind, n, sh in iter_shots(ep):
+        text = sh.get("narration", "").strip()
+        if not text or T.SEGMENTS[kind].song:
+            continue
+        d = narration.measure(text)
+        if d is None:
+            return
+        room = max(sh["seconds"], 4) - narration.START - narration.TAIL
+        if d > room * narration.MAX_SPEEDUP:
+            rows.append(f"✗ {kind} لقطة {n + 1}: {d:.1f}ث والمساحة {room:.1f}ث (ستُقطع): «{text}»")
+        elif d > room:
+            rows.append(f"! {kind} لقطة {n + 1}: {d:.1f}ث ستُسرَّع ×{d / room:.2f} لتتسع لـ{room:.1f}ث: «{text}»")
+    print(f"{'!' if rows else '✓'} مدة الرواية الفعلية (Piper): {len(rows)} جملة أطول من لقطتها")
+    for r in rows:
+        print("  " + r)
+
+
 def _tashkeel_review(ep: dict) -> None:
     """درس ep006: المحرّكان أخطآ في أفعال جديدة (غضِب، عانَق) وفي كلمات ملتبسة (عَلَم). نعرض ما يحتاج نظر المؤلف."""
     from . import tashkeel
@@ -155,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         _print(rep, a.json, "السيناريو")
         if not a.json:
             _tashkeel_review(ep)
+            _narration_timing(ep)
         return 0 if rep.ok else 1
     if a.cmd in ("direct", "preview"):
         story, notes = director.direct(load(a.episode), captions=a.captions)

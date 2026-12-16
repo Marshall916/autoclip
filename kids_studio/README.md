@@ -25,7 +25,7 @@ python -m kids_studio ideas                          # بنك الأفكار ا�
 python -m kids_studio skeleton ep004 -o ep004.json   # هيكل فارغ بالمقاطع والمدد
 python -m kids_studio prompt ep004                   # موجّه الكاتب الكامل (لأي نموذج)
 python -m kids_studio write ep004                    # كتابة بـ LLM مع حلقة إصلاح ← episodes/ep004.json
-python -m kids_studio check episodes/ep003.json      # فحص السيناريو
+python -m kids_studio check episodes/ep003.json      # فحص السيناريو + كلمات التشكيل المشكوك فيها + مدة الرواية الفعلية بـPiper
 python -m kids_studio preview episodes/ep003.json -o shots/   # صورة لكل لقطة + shots/sheet.jpg
 python -m kids_studio review episodes/ep005.json        # هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟
 python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)

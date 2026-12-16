@@ -14,6 +14,7 @@ import json
 import subprocess
 import tempfile
 import urllib.request
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +26,40 @@ HERE = Path(__file__).parent
 BANK = HERE / "voices" / "bank.json"
 RECORDINGS = HERE / "voices" / "recordings"
 START, TAIL, MAX_SPEEDUP = 0.35, 0.3, 1.18
-CHARS_PER_SEC = 11.0   # سرعة رواية هادئة للأطفال (حروف/ثانية مع التشكيل)
+CHARS_PER_SEC = 8.3    # قيس على صوت kareem في ep006 (حروف بلا تشكيل/ثانية). كان 11 فقلّل التقدير الثلث
+
+
+def spoken_chars(text: str) -> int:
+    """طول النص بلا تشكيل: الحركات التي يكتبها المؤلف لا تطيل القراءة."""
+    from .tashkeel import DIACRITICS
+    return sum(1 for c in text.strip() if c not in DIACRITICS)
+
+
+def estimate(text: str) -> float:
+    return spoken_chars(text) / CHARS_PER_SEC
+
+
+def measure(text: str) -> float | None:
+    """المدة الفعلية بصوت Piper المحلي (بعد قص الصمت)، أو None إن لم يتوفر. نحو ربع ثانية للجملة."""
+    return _measure(text.strip())
+
+
+@lru_cache(maxsize=512)
+def _measure(text: str) -> float | None:
+    ok, _ = voice.available()
+    if not ok or not text:
+        return None
+    Piper, Cfg = voice._piper()
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "m.wav"
+        voice._tts(_piper_voice(), Cfg, voice.prepare_text(text), bank()["voices"]["kareem"].get("length", 1.12), f)
+        return len(_trim(read_wav(f).mean(1))) / SR
+
+
+@lru_cache(maxsize=1)
+def _piper_voice():
+    Piper, _ = voice._piper()
+    return Piper.load(voice.voice_model())
 
 
 def bank() -> dict:
@@ -144,7 +178,7 @@ def build(ep: dict, out: Path, sung_notes=None, voice_key: str | None = None, lo
                 # التمثيل: الشخصيات المقتبس كلامها تتناوب على مدة الجملة بالترتيب
                 who = [l["who"] for l in shot.get("lines", []) if l.get("who") and l.get("kind") in ("say", "ask")]
                 # من طول النص لا من التسجيل: تبديل الصوت لاحقاً (Piper ← vidIQ) لا يحتاج إعادة رسم الفيديو
-                t0, t1 = START, START + min(room, len(text) / CHARS_PER_SEC)
+                t0, t1 = START, START + min(room, estimate(text))
                 if who:
                     step = (t1 - t0) / len(who)
                     track.acting[n] = [[w, round(t0 + i * step, 3), round(t0 + (i + 1) * step, 3)] for i, w in enumerate(who)]
