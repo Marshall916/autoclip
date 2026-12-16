@@ -911,3 +911,44 @@ def test_youtube_emoji_selector_and_thumbnail_edge_tolerance():
          "lay": {"W": 1080, "H": 1920, "faces": [], "props": []}}
     c = TH.check(m)
     assert not any("خارج الصورة" in e for e in c.errors) and any("دبدوب" in w and "ملاصق" in w for w in c.warnings)
+
+
+# ---------- جولة الأدوات ٣: PySceneDetect للقطعات، وpyloudnorm لتخفيض الموسيقى التكيّفي تحت الراوي
+def test_adaptive_ducking_keeps_narrator_above_music(tmp_path):
+    import importlib.util, sys as _sys
+    pytest.importorskip("pyloudnorm")
+    spec = importlib.util.spec_from_file_location("ks_make", Path(director.__file__).parent / "engine" / "make.py")
+    mk = importlib.util.module_from_spec(spec); _sys.modules["ks_make"] = mk; spec.loader.exec_module(mk)
+    import numpy as np
+    sr, n = mk.SR, mk.SR * 6
+    t = np.arange(n) / sr
+    rng = np.random.default_rng(0)
+    music = np.r_[.01 * rng.standard_normal(3 * sr), .35 * rng.standard_normal(3 * sr)]   # هادئة ثم صاخبة
+    voice = np.zeros(n)
+    for a in (.5, 3.5):                                                                   # جملة فوق كل جزء
+        k = slice(int(a * sr), int((a + 1.5) * sr)); voice[k] = .2 * np.sin(2 * np.pi * 220 * t[k])
+    env = np.abs(voice) > .01
+    rep = tmp_path / "d.json"
+    depth = mk.duck_depths(voice, music, env, 6.0, rep)
+    rows = json.loads(rep.read_text())["phrases"]
+    assert len(rows) == 2 and rows[0]["duck_db"] == 6.0 and rows[1]["duck_db"] > 6.0   # الصاخبة تُخفَّض أكثر
+    assert all(r["after"] >= 12.0 - .05 or r["duck_db"] == mk.DUCK_MAX_DB for r in rows)
+    assert np.abs(np.diff(depth)).max() < .05                                         # بلا قفزات في العمق
+
+
+def test_dialogue_metric_and_scenedetect_cuts(tmp_path):
+    src = tmp_path / "a.mp4"
+    # ثلاث لقطات بالخلفية نفسها تقريباً وشخصية تتغير: كاشف ffmpeg القديم يفوته بعضها
+    subprocess.run(["ffmpeg", "-v", "error", "-y",
+                    "-f", "lavfi", "-i", "color=c=skyblue:s=320x568:d=6:r=30",
+                    "-vf", "drawbox=x=20:y=180:w=280:h=380:color=brown:t=fill:enable='lt(t,2)',"
+                    "drawbox=x=20:y=180:w=280:h=380:color=white:t=fill:enable='between(t,2,4)',"
+                    "drawbox=x=20:y=180:w=280:h=380:color=orange:t=fill:enable='gte(t,4)'",
+                    "-c:v", "libx264", str(src)], check=True)
+    cuts = media_qa.scene_cuts(src)
+    pytest.importorskip("scenedetect")
+    assert len(cuts) == 2 and abs(cuts[0] - 2) < .1 and abs(cuts[1] - 4) < .1
+    r = media_qa.check(src, target_seconds=6, photosensitivity=False,
+                       dialogue={"phrases": [{"t": 1.0, "before": 4.0, "duck_db": 6.0, "after": 10.0},
+                                             {"t": 3.0, "before": 0.5, "duck_db": 9.0, "after": 9.5}]})
+    assert r.metrics["dialogue_min_lu"] == 9.5 and "dialogue" in {f.code for f in r.findings}

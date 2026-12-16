@@ -1,0 +1,14 @@
+# Kids Studio: Python dependencies (installed and tested in this environment).
+# Each dependency must have a permissive license and run offline. Adoption reasons are in TOOL_RADAR.md.
+numpy>=2.0
+pillow>=10
+playwright>=1.40           # Chromium renders the Canvas 2D engine
+pretty_midi>=0.2.10        # song MIDI
+piper-tts>=1.2             # narrator voice (separate GPL-3.0 tool, not linked into our code)
+onnxruntime>=1.17          # libtashkeel
+text2tashkeel>=0.1.0       # Apache-2.0, round 1: diacritization
+pedalboard>=0.9            # GPL-3.0 (separate tool): audio cleanup
+pyloudnorm>=0.1.1          # MIT, round 3: BS.1770 loudness -> adaptive music ducking under the narrator
+scenedetect>=0.6.4         # BSD-3, round 3: cut detection in video QA
+opencv-python-headless     # Apache-2.0, required by scenedetect
+pytest>=8

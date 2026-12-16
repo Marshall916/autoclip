@@ -43,6 +43,8 @@
 | [text2tashkeel](https://github.com/TigreGotico/text2tashkeel) (rawi) | Apache-2.0 | **معتمد (الجولة ١)** | تشكيل أدق قبل Piper. نماذجه داخل حزمة PyPI ولا يحتاج شبكة. أخطاء التشكيل على جمل الأطفال نزلت من 17.5% إلى 4.0% |
 | [libtashkeel](https://github.com/mush42/libtashkeel) | MIT | معتمد (بديل) | يملأ الكلمة التي يغيّر rawi حروفها، ويعيد الشدة التي يُسقطها |
 | [pedalboard](https://github.com/spotify/pedalboard) | GPL-3.0 | معتمد | تنظيف الصوت |
+| [pyloudnorm](https://github.com/csteinmetz1/pyloudnorm) | MIT | **معتمد (الجولة ٣)** | علو BS.1770 لكل جملة رواية مقابل الموسيقى: تخفيض الموسيقى صار تكيّفياً (6–15 dB) بهدف 12 LU. على مسارات ep006: أدنى فرق 9.9 ← 12.0 LU، والوسيط بقي 15.8. ومقياس «الراوي فوق الموسيقى» في QA صار يعمل |
+| [shortform-audio-kit](https://github.com/Korzgun/shortform-audio-kit) | MIT | مراقبة | مازج ffmpeg بثلاث طبقات وتخفيض جانبي؛ جديد جداً، وتخفيضنا التكيّفي يغطي الحاجة |
 | [sfizz](https://github.com/sfztools/sfizz) + [VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) + [VCSL](https://github.com/sgossner/VCSL) | BSD / CC0 | معتمد | أوركسترا الأغاني |
 | [ZzFX](https://github.com/KilledByAPixel/ZzFX) | MIT | معتمد | مؤثرات كرتونية متزامنة مع الحركة |
 | [tts_arabic](https://github.com/nipponjo/tts_arabic) | MIT | مراقبة (الشبكة) | FastPitch/Mixer عربي بأربعة أصوات، مع تحكم في السرعة والطبقة. نماذجه على Google Drive وهو محجوب هنا |
@@ -58,6 +60,7 @@
 | [wobble](https://github.com/skevy/wobble) | MIT | معتمد | نوابض للحركة الثانوية (الأذنان، والذيل، والوشاح) |
 | [walk-cycle-character-motion](https://github.com/iqbalatvideogen-png/walk-cycle-character-motion) | MIT | **معتمد (الجولة ١، تقنية)** | جداول المشيات. منها أخذنا: طور الخطوة من المسافة، وقدماً ثابتة على الأرض، وحوضاً أعلى عند العبور، ومشية لكل مزاج |
 | [inverse-kinematics](https://github.com/tmf-code/inverse-kinematics) | MIT | مراقبة | IK بعظمتين لو احتجنا ركبة ومرفقاً |
+| [stick-figure-studio](https://github.com/mariobilly/stick-figure-studio) | MIT | مراقبة | استوديو تحريك ثنائي الأبعاد في المتصفح مع IK وخط زمني؛ نأخذ منه أفكار IK إن احتجنا ركباً ومرافق |
 | [lipsync-engine](https://github.com/Amoner/lipsync-engine) / [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) | MIT | مراقبة | مزامنة شفاه من الصوت والنص إلى فيزيمات. السلسلة الآن بالراوي فقط، والأفواه لا تتكلم؛ نعود إليها إن رجعت أصوات الشخصيات (بديل لـRhubarb) |
 | [canvas-sprite-skeletal-animation-js](https://github.com/blackmoon87/canvas-sprite-skeletal-animation-js) | MIT | مرفوض | لصور sprite مرسومة مسبقاً |
 
@@ -65,6 +68,7 @@
 | الأداة | الترخيص | الحالة | ملاحظة |
 |---|---|---|---|
 | explainer-video `computeBeatCamera` | MIT | معتمد | كاميرا تتنفس مع الإيقاع |
+| [PySceneDetect](https://github.com/Breakthrough/PySceneDetect) | BSD-3 | **معتمد (الجولة ٣)** | كاشف القطعات في QA (ContentDetector، عتبة 15). على شورتس ep006: 25 من 28 قطعاً بلا قطع زائف، مقابل 15 لكاشف ffmpeg القديم. القطعات الثلاث الباقية انتقالات تدريجية |
 | [motion](https://github.com/motiondivision/motion) | MIT | مراقبة | نوابض وتوقيتات جاهزة؛ wobble الموجود يغطي حاجتنا، وmotion مبني لـDOM/React لا لـCanvas |
 | [GSAP](https://github.com/greensock/GSAP) | ترخيص خاص | مرفوض | ليس ترخيصاً مفتوحاً معيارياً |
 | [motion-canvas](https://github.com/motion-canvas/motion-canvas) / [remotion](https://github.com/remotion-dev/remotion) | MIT / خاص | مرفوض | محركات كاملة تحلّ محل محركنا ولا تكمّله |
@@ -111,3 +115,18 @@
 - **للجولة القادمة:**
   - سماء الغروب من CL-4 (لوحة ألوان أخرى للنسيج نفسه).
   - نماذج TTS العربية إن فُتح huggingface.co.
+
+### الجولة ٣ (16 ديسمبر 2026، مع ep007، وبطلب المستخدم: «ثبّت الأدوات هنا»)
+- **البحث:**
+  - الأصوات: pyloudnorm، audio ducking sidechain، arabic text to speech offline.
+  - ديناميكية الحركة والمونتاج: PySceneDetect، easing functions.
+  - الحركة: 2d character rig canvas.
+  - الخلفيات: procedural tree generator.
+- **ما ثبّتناه** (`kids_studio/requirements.txt`):
+  1. **pyloudnorm (MIT):** تخفيض تكيّفي للموسيقى تحت الراوي.
+     - أدنى فرق بين الراوي والموسيقى على مسارات ep006: 9.9 ← 12.0 LU.
+     - ومقياس الحوار في QA صار يعمل.
+  2. **PySceneDetect (BSD-3) + OpenCV:** كاشف القطعات في QA.
+     - 15 ← 25 من 28 قطعاً على ep006، بلا قطع زائف.
+- **لم يُعتمد:** الأدوات الأخرى جديدة جداً، أو بلا ترخيص، أو لا تضيف شيئاً.
+- **الجولة القادمة:** تلقائياً بمهمة أسبوعية، ومع كل فيديو جديد.

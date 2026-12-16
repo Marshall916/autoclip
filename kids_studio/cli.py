@@ -66,6 +66,7 @@ def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool)
     if use_voice and narration.is_narrated(ep):
         vt = narration.build(ep, adir / "voice.wav", mt.sung_notes if mt else None)
         audio["voice"] = str(adir / "voice.wav")
+        audio["dialogue_report"] = str(adir / "dialogue.json")   # الراوي فوق الموسيقى لكل جملة (pyloudnorm)
         extra += vt.warnings
     elif use_voice:
         ok, why = voice.available()
@@ -226,7 +227,10 @@ def main(argv: list[str] | None = None) -> int:
             render.render(story, raw)
             m = media_qa.fix_loudness(raw, out)
             print(f"العلو بعد الإصلاح: {m['input_i']} LUFS، الذروة {m['input_tp']} dBTP")
-        vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"), fmt=T.fmt(ep).name)
+            dlg = adir / "dialogue.json"
+            dialogue = json.loads(dlg.read_text(encoding="utf-8")) if dlg.exists() else None
+        vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"),
+                              fmt=T.fmt(ep).name, dialogue=dialogue)
         print(vrep.text("الفيديو"))
         if T.fmt(ep).name == "shorts":   # كل شورتس: عنوان وصورة مصغّرة ووسوم بجانب الفيديو
             from . import thumbnail

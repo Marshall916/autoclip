@@ -46,6 +46,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 - Python 3.10+، وffmpeg/ffprobe (مع مرشح rubberband للصوت).
 - للإخراج: المحرك المضمّن `kids_studio/engine/` (أو `KIDS_STUDIO_ENGINE=/path`) مع `numpy` و`playwright` (Chromium).
 - للموسيقى: `apt install fluidsynth fluid-soundfont-gm` و`pip install pretty_midi` (وإلا تُستعمل موسيقى المحرك المولّدة).
+- كل الاعتماديات: `pip install -r kids_studio/requirements.txt` (ومنها pyloudnorm وPySceneDetect من جولة الأدوات ٣).
 - للصوت: `pip install piper-tts pedalboard onnxruntime text2tashkeel` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
 - لفحص الصرع الاحترافي (اختياري): `python -m kids_studio install-iris` (يحتاج cmake وninja وlibav*-dev).
 - لآلات الأوركسترا الحقيقية وصدى القاعة (اختياري، مستحسن): `python -m kids_studio install-orchestra` (يبني sfizz وDragonfly بـcmake/make، وينزّل نحو 1GB من عيّنات CC0). بدونه تبقى الموسيقى على SoundFont. للمقارنة: `KIDS_STUDIO_ORCHESTRA=0`.

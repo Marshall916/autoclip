@@ -70,7 +70,23 @@ def cuts_from_diffs(ds: list[float], fps: float, level: float = CUT_LEVEL, max_l
     return cuts
 
 
+DIALOGUE_MIN_LU = 10.0
+SCENEDETECT_THRESHOLD = 15.0   # قيس على ep006: 25 من 28 قطعاً بلا قطع زائف (الافتراضي 27 يرى 14 فقط)
+
+
 def scene_cuts(path: str | Path) -> list[float]:
+    """القطعات بـPySceneDetect (BSD-3، جولة الأدوات ٣) إن كان مثبتاً، وإلا بفروق الإطارات في ffmpeg.
+    لماذا: في الشورتس العمودي تبقى الخلفية نفسها بين اللقطات، فيفوت كاشف ffmpeg نصف القطعات (15 من 28 في ep006)،
+    وContentDetector يقيس تغيّر اللون والحواف في الإطار كله."""
+    try:
+        from scenedetect import ContentDetector, detect
+    except ImportError:
+        return _ffmpeg_cuts(path)
+    scenes = detect(str(path), ContentDetector(threshold=SCENEDETECT_THRESHOLD))
+    return [round(s[0].seconds, 3) for s in scenes[1:]]
+
+
+def _ffmpeg_cuts(path: str | Path) -> list[float]:
     ds, fps = frame_diffs(path)
     return cuts_from_diffs(ds, fps)
 
@@ -154,7 +170,7 @@ def frame_size(path: str | Path) -> tuple[int, int]:
 
 
 def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5",
-          photosensitivity: bool = True, fmt: str | None = None) -> Report:
+          photosensitivity: bool = True, fmt: str | None = None, dialogue: dict | None = None) -> Report:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg غير مثبت")
     r = Report()
@@ -218,5 +234,11 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
             r.fail("loudness", f"العلو {li:.1f} LUFS والمطلوب {T.LOUDNESS_TARGET:g}±{T.LOUDNESS_TOL:g} (يصلحه fix-audio)")
         if tp > T.TRUE_PEAK_MAX:
             r.fail("true_peak", f"الذروة {tp:.1f} dBTP أعلى من {T.TRUE_PEAK_MAX:g} (يصلحه fix-audio)")
-    r.warn("dialogue", "مقياس «الحوار فوق الموسيقى» يُفعّل مع التعليق الصوتي في المرحلة 3")
+    if dialogue and dialogue.get("phrases"):
+        # الراوي فوق الموسيقى لكل جملة (pyloudnorm من مسارات الصوت قبل المزج). الهدف 12 LU، والحد الأدنى المقبول 10
+        after = [p["after"] for p in dialogue["phrases"]]
+        r.metrics.update(dialogue_min_lu=min(after), dialogue_median_lu=round(sorted(after)[len(after) // 2], 1))
+        low = [p for p in dialogue["phrases"] if p["after"] < DIALOGUE_MIN_LU]
+        if low:
+            r.warn("dialogue", f"الراوي أقل من {DIALOGUE_MIN_LU:g} LU فوق الموسيقى في {len(low)} جملة (أولها عند {low[0]['t']}ث)")
     return r

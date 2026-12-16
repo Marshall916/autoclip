@@ -224,6 +224,46 @@ def read_track(path, n):
     out = np.zeros((n, 2)); out[:min(n, len(a))] = a[:n]
     return out[:, 0], out[:, 1]
 
+DUCK_TARGET_LU, DUCK_MAX_DB = 12.0, 15.0
+
+def _phrases(env, gap=.5, least=.4):
+    """مقاطع الكلام المتصلة (فجوة أقل من نصف ثانية لا تقطع الجملة)."""
+    idx = np.flatnonzero(np.diff(np.r_[0, env.astype(np.int8), 0]))
+    runs = [[a, b] for a, b in zip(idx[::2], idx[1::2])]
+    out = []
+    for a, b in runs:
+        if out and a - out[-1][1] < gap * SR:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return [(a, b) for a, b in out if b - a >= least * SR]
+
+def duck_depths(voice, music, env, base_db=6.0, report=None):
+    """جولة الأدوات ٣ (pyloudnorm، MIT، ITU-R BS.1770): عمق تخفيض الموسيقى لكل جملة رواية حتى يعلو الراوي
+    فوقها بـ12 LU على الأقل. كان التخفيض ثابتاً 6 dB فبقي الراوي ~10 dB فقط فوق الأغاني الصاخبة (درس ep006).
+    بلا pyloudnorm: 6 dB ثابتة كما كان. report: ملف JSON يُكتب فيه الفرق قبل التخفيض وبعده لكل جملة."""
+    depth = np.full(len(voice), base_db)
+    try:
+        import pyloudnorm as pyln
+    except ImportError:
+        return depth
+    meter, rows = pyln.Meter(SR), []
+    for a, b in _phrases(env):
+        lv = meter.integrated_loudness(voice[a:b])
+        lm = meter.integrated_loudness(music[a:b]) if np.abs(music[a:b]).max() > 1e-4 else -np.inf
+        if not np.isfinite(lv):
+            continue
+        gap = lv - lm if np.isfinite(lm) else 99.0
+        d = float(np.clip(DUCK_TARGET_LU - gap, base_db, DUCK_MAX_DB))
+        lo, hi = max(0, a - int(.1 * SR)), min(len(depth), b + int(.6 * SR))   # يغطي الهجوم والتحرير
+        depth[lo:hi] = np.maximum(depth[lo:hi], d)
+        rows.append({"t": round(a / SR, 2), "before": round(min(gap, 99.0), 1), "duck_db": round(d, 1), "after": round(min(gap + d, 99.0), 1)})
+    k = int(.15 * SR)                                   # لا قفزات في العمق: تنعيم 150ms
+    depth = np.convolve(np.r_[np.full(k, depth[0]), depth, np.full(k, depth[-1])], np.ones(k) / k, "same")[k:-k]
+    if report:
+        Path(report).write_text(json.dumps({"target_lu": DUCK_TARGET_LU, "phrases": rows}, ensure_ascii=False), encoding="utf-8")
+    return depth
+
 def mix_external(L, R, ext):
     """يمزج موسيقى وتعليقاً صوتياً من ملفات، ويخفض الموسيقى تحت الكلام (ducking)."""
     n = len(L)
@@ -240,7 +280,8 @@ def mix_external(L, R, ext):
             level = min(target, level + a_ * step) if target > level else max(target, level - r_ * step)
             duck[i:i + step] = level
         if ext.get("music"):
-            red = 1 - duck * (1 - 10 ** (-float(ext.get("duck_db", 6)) / 20))
+            depth = duck_depths(vL, mL * g, env, float(ext.get("duck_db", 6)), ext.get("dialogue_report"))
+            red = 10 ** (-duck * depth / 20)
             L = (L - mL * g) + mL * g * red; R = (R - mR * g) + mR * g * red
         L = L + vL * float(ext.get("voice_gain", 1.0)); R = R + vR * float(ext.get("voice_gain", 1.0))
     return L, R
