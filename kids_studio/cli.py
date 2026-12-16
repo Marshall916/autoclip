@@ -84,6 +84,22 @@ def _direct_with_audio(ep: dict, adir: Path, use_voice: bool, synth_music: bool)
     return story, extra + notes
 
 
+def _tashkeel_review(ep: dict) -> None:
+    """درس ep006: المحرّكان أخطآ في أفعال جديدة (غضِب، عانَق) وفي كلمات ملتبسة (عَلَم). نعرض ما يحتاج نظر المؤلف."""
+    from . import tashkeel
+    from .episode import iter_shots
+    words: list[str] = []
+    for _, _, sh in iter_shots(ep):
+        if sh.get("narration"):
+            words += [w for w in tashkeel.uncertain(sh["narration"]) if w not in words]
+    if words:
+        print(f"! التشكيل: {len(words)} كلمة يختلف فيها المحرّكان أو تلتبس؛ شكّل الخطأ منها في نص الرواية:")
+        print("  " + "، ".join(words))
+        amb = [f"{w}: {tashkeel.HOMOGRAPHS[w]}" for w in words if w in tashkeel.HOMOGRAPHS]
+        for x in amb:
+            print("  - ملتبسة:", x)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="kids_studio", description="أداة حلقات الأطفال (المرحلة 1)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -137,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
         ep = load(a.episode)
         rep = script_qa.check(ep, _history(a.history, ep.get("id"), ep.get("adapted_from")))
         _print(rep, a.json, "السيناريو")
+        if not a.json:
+            _tashkeel_review(ep)
         return 0 if rep.ok else 1
     if a.cmd in ("direct", "preview"):
         story, notes = director.direct(load(a.episode), captions=a.captions)

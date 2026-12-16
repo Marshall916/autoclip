@@ -12,6 +12,10 @@
   ١. حركة كتبها المؤلف على حرف تبقى كما هي؛ والنموذج يكمل ما سواها.
   ٢. كلمة غيّر النموذج حروفها (همزة مثلاً) تؤخذ من libtashkeel.
   ٣. أسماء الشخصيات وكلمات «ماما/بابا» لها نطق ثابت من القاموس، والتعجّب الممدود (واااو) يبقى بلا تشكيل.
+  ٤. (درس ep006) كلمات أخطأ فيها المحرّكان معاً على نص جديد (غضِب، عانَق، هتَف...) في قاموس STEMS:
+     تُعامل كأنها تشكيل المؤلف لجذع الكلمة، ويُكمل النموذج ما تُرك بلا حركة (آخر الكلمة غالباً).
+  ٥. uncertain(): كلمات يختلف فيها المحرّكان على حركات الجذع، أو كلمات ملتبسة (عَلَم/عِلْم)، ليشكّلها المؤلف
+     قبل الإخراج. يعرضها الأمر check.
 إن لم تُثبَّت الحزمة يعمل libtashkeel وحده كما كان.
 """
 from __future__ import annotations
@@ -74,6 +78,7 @@ def _split(text: str, hint_map: dict) -> tuple[str, list[str]]:
 
 def tashkeel(text: str) -> str:
     """يعيد النص مشكولاً بأفضل محرّك متاح، مع حفظ تشكيل المؤلف."""
+    text = _DUP.sub(r"\1", text)          # حركة مكررة من المؤلف (أبنيََ) تُقرأ مرة واحدة
     lib = libtashkeel(text)
     rawi = _rawi()
     if rawi is None or not text.strip():
@@ -84,9 +89,21 @@ def tashkeel(text: str) -> str:
 # نطق ثابت لأسماء الشخصيات وكلمات العائلة (بلا حركة إعراب في آخر الاسم: وقف طبيعي في حكايات الصغار)
 LEXICON = {"نونو": "نُونُو", "مشمش": "مِشْمِش", "دبدوب": "دَبْدُوب", "لمعة": "لَمْعَة", "نجمة": "نَجْمَة",
            "ماما": "مَامَا", "بابا": "بَابَا"}
+# جذوع بنطق ثابت في حكاياتنا (درس ep006). حرف بلا حركة هنا يأخذ حركته من النموذج (حركة الإعراب في الآخر).
+# الفعل الماضي مبني فيُكتب كاملاً. لا تضف كلمة لها قراءتان شائعتان: تلك مكانها HOMOGRAPHS.
+STEMS = {"غضب": "غَضِبَ", "عانق": "عَانَقَ", "هتف": "هَتَفَ", "وضعت": "وَضَعَتْ", "فكرت": "فَكَّرَتْ",
+         "فكر": "فَكَّرَ", "نحزن": "نَحْزَن", "تحزن": "تَحْزَن", "أبني": "أَبْنِي", "الموج": "الْمَوْج",
+         "موجة": "مَوْجَة", "عانقت": "عَانَقَتْ", "غضبت": "غَضِبَتْ", "هتفت": "هَتَفَتْ", "ضحك": "ضَحِكَ",
+         "ضحكت": "ضَحِكَتْ", "فرح": "فَرِحَ", "فرحت": "فَرِحَتْ", "حزن": "حَزِنَ", "حزنت": "حَزِنَتْ",
+         # أدوات بنطق واحد يخطئ فيها النموذج أحياناً (لَنَّ، مَأْذَا)
+         "لن": "لَنْ", "لم": "لَمْ", "هيا": "هَيَّا", "ماذا": "مَاذَا", "قال": "قَالَ", "قالت": "قَالَتْ"}
+# كلمات لها قراءتان شائعتان لا يفصل بينهما إلا المعنى: يشكّلها المؤلف دائماً
+HOMOGRAPHS = {"علم": "عَلَم (راية) أم عِلْم (معرفة)", "العلم": "الْعَلَم (الراية) أم الْعِلْم",
+              "ملك": "مَلِك أم مَلَك أم مُلْك", "حب": "حَبّ (بذور) أم حُبّ"}
 SHADDA, SUKUN, TANWEEN = "\u0651", "\u0652", {"\u064b", "\u064c", "\u064d"}
 PREFIXES = ("و", "ف", "ب", "ل", "وب", "ول", "فل")
 _WORD = re.compile(r"\S+")
+_DUP = re.compile("([\u064b-\u0652])\\1+")
 
 
 def _strip(t: str) -> str:
@@ -104,11 +121,13 @@ def _letters(word: str) -> list[tuple[str, str]]:
     return [(a, b) for a, b in out]
 
 
-def _lexicon(base: str) -> str | None:
+_HEAD = {"و": "وَ", "ف": "فَ", "ب": "بِ", "ل": "لِ", "وب": "وَبِ", "ول": "وَلِ", "فل": "فَلِ"}
+
+
+def _lexicon(base: str, table: dict = LEXICON) -> str | None:
     for pre in ("",) + PREFIXES:
-        if base.startswith(pre) and base[len(pre):] in LEXICON:
-            head = {"و": "وَ", "ف": "فَ", "ب": "بِ", "ل": "لِ", "وب": "وَبِ", "ول": "وَلِ", "فل": "فَلِ"}.get(pre, "")
-            return head + LEXICON[base[len(pre):]]
+        if base.startswith(pre) and base[len(pre):] in table:
+            return _HEAD.get(pre, "") + table[base[len(pre):]]
     return None
 
 
@@ -118,6 +137,7 @@ def merge(src: str, model: str, fallback: str) -> str:
     if not (len(sw) == len(mw) == len(fw)):
         return fallback
     out = []
+    nxt = lambda k, ws: _strip(ws[k + 1]) if k + 1 < len(ws) else ""
     for w_src, w_mod, w_fb in zip(sw, mw, fw):
         base = _strip(w_src)
         core = base.strip("!؟?.,،:؛…\"«»()")
@@ -128,9 +148,19 @@ def merge(src: str, model: str, fallback: str) -> str:
         if any(core.count(c * 3) for c in set(core)):     # تعجّب ممدود: واااو، هييي
             out.append(base)
             continue
+        stem = _lexicon(core, STEMS)
+        if stem is not None:          # حرفاً حرفاً: حركة المؤلف، ثم القاموس، ثم النموذج
+            sl = _letters(base.replace(core, stem, 1))
+            w_src = "".join(a + (d or e) for (a, d), (_, e) in zip(_letters(w_src), sl))
         ls, lm, lf = _letters(w_src), _letters(w_mod), _letters(w_fb)
         if [a for a, _ in ls] != [a for a, _ in lm]:      # غيّر النموذج الحروف نفسها (همزة): خذ البديل
-            out.append(w_fb)
+            if stem is None or [a for a, _ in lf] != [a for a, _ in ls]:
+                out.append(w_src if stem is not None else w_fb)
+                continue
+            lm = lf                                       # جذع القاموس يُكمَّل من البديل
+        pre = core[:1] if core[:1] in "وف" and core[1:] in ("عن", "من") else ""
+        if core[len(pre):] in ("عن", "من") and nxt(len(out), sw).startswith("ال"):   # التقاء الساكنين: عَنِ الموج
+            out.append(base.replace(core, _HEAD.get(pre, "") + ("عَنِ" if core.endswith("عن") else "مِنَ"), 1))
             continue
         same_fb = [a for a, _ in lf] == [a for a, _ in ls]
         marks = []
@@ -154,6 +184,40 @@ def merge(src: str, model: str, fallback: str) -> str:
         i += 1
         return out[i - 1]
     return _WORD.sub(put, src.strip())
+
+
+def _stem_vowels(word: str) -> list[frozenset]:
+    """الحركات القصيرة على حروف الجذع: بلا الحرف الأخير (الإعراب)، وبلا حروف المد والسكون والتنوين،
+    فهذه يختلف فيها libtashkeel كثيراً دون أن يتغير النطق."""
+    L = _letters(word.strip("!؟?.,،:؛…\"«»()"))[:-1]
+    return [frozenset(d) - {SUKUN} - TANWEEN for a, d in L if a not in "اىآوي" or (set(d) - {SUKUN})]
+
+
+def disagreements(src: str, model: str, fallback: str) -> list[str]:
+    """كلمات النص التي لم يشكّلها المؤلف ولا القاموس، واختلف المحرّكان على حركات جذعها، أو كانت ملتبسة."""
+    sw, mw, fw = _WORD.findall(src), _WORD.findall(model), _WORD.findall(fallback)
+    if not (len(sw) == len(mw) == len(fw)):
+        return []
+    out = []
+    for w_src, w_mod, w_fb in zip(sw, mw, fw):
+        core = _strip(w_src).strip("!؟?.,،:؛…\"«»()")
+        if not core or core in out or any(d for _, d in _letters(w_src)):
+            continue
+        if _lexicon(core) is not None or _lexicon(core, STEMS) is not None:
+            continue
+        bare = next((core[len(p):] for p in ("",) + PREFIXES if core.startswith(p) and core[len(p):] in HOMOGRAPHS), None)
+        same = [a for a, _ in _letters(w_mod)] == [a for a, _ in _letters(w_fb)]
+        if bare is not None or (same and _stem_vowels(w_mod) != _stem_vowels(w_fb)):
+            out.append(core)
+    return out
+
+
+def uncertain(text: str) -> list[str]:
+    """كلمات يُستحسن أن يشكّلها المؤلف بنفسه قبل الإخراج (فارغة إن لم يتوفر المحرّكان)."""
+    rawi = _rawi()
+    if rawi is None or not available() or not text.strip():
+        return []
+    return disagreements(text, rawi(_strip(text.strip())), libtashkeel(text))
 
 
 @lru_cache(maxsize=1)

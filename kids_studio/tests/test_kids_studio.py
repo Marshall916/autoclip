@@ -840,3 +840,27 @@ def test_cl4_sky_shows_clouds_and_beach_props_animate():
     rows = np.where(diff.any(1))[0]
     assert diff.mean() > .03 and 1300 < rows.min() and rows.max() < 1800    # الموجة شريط على خط الشاطئ لا يغطي الشخصيات
     assert (np.abs(early).sum(2) > 40).mean() < .001       # ولا تأتي إلا في منتصف اللقطة
+
+
+# ---------- درس ep006: التشكيل على نص جديد (أفعال لم يرها الضبط: غضِب، عانَق، هتَف) وكلمات ملتبسة (عَلَم)
+def test_tashkeel_stems_and_uncertain_words():
+    from kids_studio import tashkeel as T
+    # قواعد خالصة لا تحتاج نموذجاً: القاموس حرفاً حرفاً، والتقاء الساكنين، والحركة المكررة
+    model = "غَضَبَ دَبْدُوبَ وَقَالَ: لَنَّ أُبَنِي عَنْ الْمَوَجِ وَمِنْ الْبَحْرِ"
+    fb = "غَضَبَ دُبْدُوبٌ وَقَال: لَنْ أَبَنِي عَنِ الْمُوج وَمِنَ الْبَحْرِ"
+    out = T.merge("غضبَ دبدوب وقال: لن أبنيَ عن الموج ومن البحر", model, fb)
+    assert out.split() == ["غَضِبَ", "دَبْدُوب", "وَقَالَ:", "لَنْ", "أَبْنِيَ", "عَنِ", "الْمَوْجِ", "وَمِنَ", "الْبَحْرِ"]
+    assert T._DUP.sub(r"\1", "أبنيََ") == "أبنيَ"
+    # المحرّكان يختلفان على جذع «سبح»، و«علم» ملتبسة دائماً؛ وما في القاموس (عانق) أو شكّله المؤلف لا يُعرض
+    u = T.disagreements("سبح وعليها علم أزرق وعانق", "سَبْحُ وَعَلَيْهَا عِلْمٌ أَزْرَقُ وَعَانِقَ", "سَبَحَ وَعَلَيْهَا عِلْمُ أَزْرَقَ وَعَانِقَ")
+    assert u == ["سبح", "علم"]
+    assert T.disagreements("عَلَمٌ", "عِلْمٌ", "عِلْمُ") == []
+
+
+def test_tashkeel_on_unseen_ep006_text():
+    """مقياس على نص لم يُضبط عليه الدمج (ep006): كان 9.9٪، وصار 5.3٪ بالقاموس وقاعدة التقاء الساكنين."""
+    from kids_studio import tashkeel as T
+    if not T.available() or T.engine() == "libtashkeel":
+        pytest.skip("text2tashkeel غير مثبت")
+    gold = [l for l in (Path(__file__).parent / "data" / "tashkeel_gold_ep006.txt").read_text(encoding="utf-8").splitlines() if l]
+    assert _diac_errors(T.tashkeel, gold) < .07
