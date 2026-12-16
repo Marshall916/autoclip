@@ -3,7 +3,7 @@ const W=1920,H=1080,cv=document.getElementById('c');let g=cv.getContext('2d');
 let VERT=false,VW=W,VH=H,VTOP=0,VBOT=H,VL=0,VR=W;
 function setFormat(story){const v=story.format==='shorts';if(v!==VERT||cv.width!==(v?1080:W)){VERT=v;VW=v?1080:W;VH=v?1920:H;cv.width=VW;cv.height=VH;for(const k in BL)delete BL[k];PAPER=null}}
  // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
-const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+let NOWC=false;const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
 const rad=(x,y,r,a,b)=>{const q=g.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r*1.15);q.addColorStop(0,a);q.addColorStop(1,b);return q};
@@ -705,6 +705,37 @@ function motionBlur(draw,t,N,shutter){
   A.globalAlpha=1/(N-k);A.drawImage(BL.mbB,0,0)}
  main.save();main.setTransform(1,0,0,1,0,0);main.drawImage(BL.mbA,0,0);main.restore()}
 // ---------- اللمسة النهائية: ملمس ورق رسم (simplex-noise، MIT) وتظليل خفيف للأطراف
+// ---------- ورق الألوان المائية (من قالب teded-editorial-cutout في explainer-video، MIT)
+// pools: بقع صبغ عريضة تُرسم على الخلفية وحدها، خلف الشخصيات، فتبقى الوجوه نظيفة كما في كتب القصص المرسومة.
+// grain: نسيج ورق ثابت (ألياف ونقاط) فوق الإطار كله. كلاهما بذرته ثابتة: الإطار نفسه في كل مرة، ولا يرتعش.
+// blooms: بقع مائية ناعمة (drawWatercolorWash): ضوء دافئ في الأعلى وظل بارد في الزوايا السفلية، ثابتة لكل مكان.
+const WC={P:null,G:null,
+ layer(size,sample,w=size,h=size){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);
+  for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const v=sample(X,y),L=v>0;im.data[i]=L?255:58;im.data[i+1]=L?251:45;im.data[i+2]=L?217:51;im.data[i+3]=Math.min(255,Math.abs(v))}
+  x.putImageData(im,0,0);return c},
+ pools(){if(this.P!==null)return this.P;this.P=false;if(typeof EXV==='undefined'||!EXV.noise2D)return false;const n=EXV.noise2D;
+  return this.P=this.layer(640,(x,y)=>{const a=n(x/32,y/26,7),b=n(x/9,y/11,61),st=n((x+a*10+b*2)/59,(y+b*5)/51,2);
+   return 23*st+12*a+7*b+6*n(x/3,y/3,88)-9*Math.exp(-Math.abs(st-.3)*24)})},
+ grain(){if(this.G&&this.G.width===VW)return this.G;if(typeof EXV==='undefined'||!EXV.createRng)return null;const rng=EXV.createRng(912);
+  const c=this.layer(0,()=>12*(rng()+rng()-1),VW,VH),x=c.getContext('2d');
+  for(let j=0;j<Math.round(9700*VW*VH/(1920*1920));j++){x.fillStyle=rng()<.5?'#FFFBE013':'#4D282510';x.beginPath();x.ellipse(rng()*VW,rng()*VH,.4+2*rng(),.22+.33*rng(),rng()*Math.PI,0,TAU);x.fill()}
+  return this.G=c},
+ // على الخلفية داخل مصفوفة الكاميرا: البقع تتحرك مع المكان لا مع الشاشة
+ wash(bg){const P=this.pools();if(!P)return;const night=TOD==='night',x0=-300,y0=Math.min(0,VTOP)-40,w=W+600,h=Math.max(H,VBOT)-y0+40;
+  g.save();g.globalAlpha=night?.22:.45;const S=1300;   // البلاطات المتجاورة معكوسة فلا يظهر خط عند حدودها
+  for(let j=0,y=y0;y<y0+h;y+=S,j++)for(let i=0,x=x0;x<x0+w;x+=S,i++){g.save();g.translate(x+(i%2?S:0),y+(j%2?S:0));g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(P,0,0,S,S);g.restore()}
+  g.restore();
+  if(!EXV.drawWatercolorWash)return;let sd=0;for(const ch of String(bg))sd=(sd*31+ch.charCodeAt(0))%997;
+  const warm=night?'#9fb6ff':TOD==='evening'?'#ffb27a':'#ffe7a8',cool=night?'#0b1030':'#5b4b8a';
+  EXV.drawWatercolorWash(g,W*(.25+.5*rnd(sd)),H*.18,W*.42,H*.2,warm,{layers:4,alpha:.07,seed:sd});
+  EXV.drawWatercolorWash(g,W*(.6+.3*rnd(sd+1)),H*.32,W*.3,H*.16,warm,{layers:3,alpha:.06,seed:sd+3});
+  EXV.drawWatercolorWash(g,-W*.05,H*.98,W*.4,H*.22,cool,{layers:4,alpha:.06,seed:sd+5});
+  EXV.drawWatercolorWash(g,W*1.05,H*.98,W*.4,H*.22,cool,{layers:4,alpha:.06,seed:sd+7})},
+ // تسرّب ضوء دافئ بطيء (drawCinemaAtmosphere من explainer-video) في الصباح والمساء فقط، يتحرك عبر الإطار كل 9 ثوانٍ تقريباً
+ leak(T){if(TOD!=='morning'&&TOD!=='evening')return;const lx=VW*(.15+.7*(.5+.5*Math.sin(T*.7))),ly=VH*.2,a=.5;
+  const lg=g.createRadialGradient(lx,ly,20,lx,ly,VW*.7);lg.addColorStop(0,'rgba(255,150,70,'+(.2*a)+')');lg.addColorStop(.5,'rgba(255,110,140,'+(.07*a)+')');lg.addColorStop(1,'rgba(0,0,0,0)');
+  g.save();g.globalCompositeOperation='screen';g.fillStyle=lg;g.fillRect(0,0,VW,VH);g.restore()},
+ finish(){const G=this.grain();if(G){g.drawImage(G,0,0,VW,VH)}}};
 let PAPER=null;
 function paper(){
  if(PAPER!==null)return PAPER;PAPER=false;
@@ -714,7 +745,8 @@ function paper(){
   const v=.5+.22*n.noise2D(x/120,y/120)+.12*n.noise2D(x/30,y/30)+.08*n.noise2D(x/4,y/4),k=(y*w+x)*4,c=Math.round(clamp(v)*255);
   im.data[k]=c;im.data[k+1]=c;im.data[k+2]=c;im.data[k+3]=255}
  cx.putImageData(im,0,0);PAPER=cv;return PAPER}
-function look(sc){
+function look(sc,T){
+ if(sc.tin!=null&&!NOWC){WC.leak(T);WC.finish()}
  const pp=paper();
  if(pp){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.24;g.drawImage(pp,0,0,VW,VH);g.restore()}
  const R0=Math.min(VW,VH),R1=Math.max(VW,VH),v=g.createRadialGradient(VW/2,VH*.55,R0*.45,VW/2,VH*.55,R1*.72);v.addColorStop(0,'rgba(40,20,60,0)');v.addColorStop(1,'rgba(40,20,60,.22)');
@@ -763,10 +795,10 @@ function drawFrame(story,si,t){
  else if(Z===1&&!fo){g.translate(W/2,H*.62);g.scale(z,z);g.translate(-W/2,-H*.62)}
  else{let fx=W/2,fy=H*.62;if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?280:200)*sc_}
   fx=clamp(fx,W/(2*z),W-W/(2*z));fy=clamp(fy,H/(2*z),H-H/(2*z));g.translate(W/2,H/2);g.scale(z,z);g.translate(-fx,-fy)}
- PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;
+ PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;const CAM=g.getTransform();
  // عمق الميدان: الخلفية تضبب قليلاً في اللقطة المتوسطة والقريبة فتبرز الشخصية
  const dof=sc.shot==='close'?5:sc.shot==='medium'?3:0;
- const bgDraw=()=>{background(sc.background,t);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]&&!OWN_GROUND.has(sc.background))extendGround()};
+ const bgDraw=()=>{background(sc.background,t);if(sc.tin!=null&&!NOWC)WC.wash(sc.background);if((sc.effects||[]).includes('rainbow'))rainbow(t);if(VERT&&!PARK[sc.background]&&!OWN_GROUND.has(sc.background))extendGround()};
  if(dof)blurred(bgDraw,dof);else bgDraw();
  acts.forEach((o,i)=>{const {a,c,from,move,px,ay,moving}=o;
   const vis=sc.lipsync?cueAt(sc.lipsync[a.who],t):null;
@@ -791,13 +823,47 @@ function drawFrame(story,si,t){
  // غبار ضوئي عائم بثلاث طبقات عمق (drawBokehDust من explainer-video، MIT) في الأغاني والليل: يتلألأ ببطء (لا ومضات)
  if(typeof EXV!=='undefined'&&(sc.beat||TOD==='night')){const night=TOD==='night';
   EXV.drawBokehDust(g,VW,VH,(sc.t0||0)+t,{count:VERT?40:34,color:night?'#cfe0ff':'#fff4d6',accent:'#ffd56b',alpha:night?.38:.26,seed:900+(sc.beat?1:2)})}
- look(sc);
+ look(sc,story.scenes.slice(0,si).reduce((a,q)=>a+q.duration,0)+t);
  if(sc.title){const k=ease(t/.8),b=1+Math.sin(k*Math.PI)*.18;g.save();g.translate(VW/2,VERT?VH*.17:150);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font='bold 128px '+FONT;g.lineJoin='round';
   const fit=Math.min(1,(VW*.86)/(g.measureText(sc.title).width+40));g.scale(k*b*fit,k*b*fit);
   g.lineWidth=34;g.strokeStyle='#3b1d6e';g.strokeText(sc.title,0,0);g.lineWidth=14;g.strokeStyle='#fff';g.strokeText(sc.title,0,0);g.fillStyle=lin(-70,70,'#ffe44d','#ff6b35');g.fillText(sc.title,0,0);g.restore()}
  caption(sc,t);
- const fade=Math.min(t/.35,(sc.duration-t)/.35,1);if(fade<1){g.fillStyle='rgba(20,10,45,'+(1-clamp(fade))+')';g.fillRect(0,0,VW,VH)}
+ if(sc.tin==null&&sc.tout==null){const fade=Math.min(t/.35,(sc.duration-t)/.35,1);if(fade<1){g.fillStyle='rgba(20,10,45,'+(1-clamp(fade))+')';g.fillRect(0,0,VW,VH)}return}
+ // مركز الدائرة: الشخصية المحددة، أو منتصف من في اللقطة (إحداثيات الشاشة عبر مصفوفة الكاميرا)
+ let wx=W/2,wy=H*.55;if(fo){wx=fo.px;wy=fo.ay*H-170*(fo.c.scale||1)}else if(acts.length){wx=acts.reduce((a,o)=>a+o.px,0)/acts.length;wy=H*.6}
+ const P=CAM.transformPoint(new DOMPoint(wx,wy)),cx=clamp(P.x,VW*.2,VW*.8),cy=clamp(P.y,VH*.25,VH*.75);
+ const wi=TWIN[sc.tin]||0,wo=TWIN[sc.tout]||0;
+ if(wi&&t<wi)transition(sc.tin,1-easeIO(t/wi),cx,cy,0,si-1);
+ if(wo&&t>sc.duration-wo)transition(sc.tout,easeIO((t-sc.duration+wo)/wo),cx,cy,1,si);
 }
+// ---------- الانتقالات بين المشاهد (drawCutTransition من explainer-video، MIT، أُعيد رسمها بألوان الحلقة)
+// k: مقدار التغطية (1 لحظة القطع). out=1 في آخر اللقطة، 0 في أول التالية؛ فالحركة متصلة عبر القطع
+const TWIN={iris:.45,wipe:.42,page:.5};
+function easeIO(x){x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+let PAGE=null;
+function pageSheet(){if(PAGE&&PAGE.width===VW)return PAGE;const c=document.createElement('canvas');c.width=VW;c.height=VH;const x=c.getContext('2d');
+ x.fillStyle='#fbf3df';x.fillRect(0,0,VW,VH);const gr=WC.grain();if(gr){x.globalAlpha=.9;x.drawImage(gr,0,0,VW,VH);x.globalAlpha=1}
+ const v=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.3,VW/2,VH/2,Math.max(VW,VH)*.7);v.addColorStop(0,'rgba(255,255,255,.25)');v.addColorStop(1,'rgba(150,110,70,.16)');x.fillStyle=v;x.fillRect(0,0,VW,VH);
+ return PAGE=c}
+function transition(kind,k,cx,cy,out,seed){if(k<=0)return;g.save();g.setTransform(1,0,0,1,0,0);
+ if(kind==='iris'){// دائرة الكرتون الكلاسيكية تنغلق على الشخصية، بحافة ذهبية رفيعة
+  const R=Math.hypot(Math.max(cx,VW-cx),Math.max(cy,VH-cy))*1.03,r=Math.max(0,R*(1-Math.pow(k,1.25)));
+  g.fillStyle='#2a1f4a';g.beginPath();g.rect(0,0,VW,VH);g.arc(cx,cy,r,0,TAU);g.fill('evenodd');
+  if(r>4){g.strokeStyle='rgba(255,213,107,.85)';g.lineWidth=10;g.beginPath();g.arc(cx,cy,r+5,0,TAU);g.stroke()}}
+ else if(kind==='page'){// صفحة كتاب تصعد: تغطي من الأسفل، ثم يكمل طرفها السفلي الصعود فتنكشف اللقطة التالية
+  const wave=x=>18*Math.sin(x/VW*TAU*1.5+seed)+8*Math.sin(x/VW*TAU*4.3+seed*2);
+  const yE=out?VH*(1-k):VH*k,top=out?yE:0,bot=out?VH:yE,lead=out?top:bot,sg=out?-1:1;
+  g.beginPath();g.moveTo(0,out?VH+40:-40);for(let x=0;x<=VW;x+=24)g.lineTo(x,lead+wave(x));g.lineTo(VW,out?VH+40:-40);g.closePath();
+  g.save();g.shadowColor='rgba(60,40,30,.35)';g.shadowBlur=40;g.shadowOffsetY=sg*14;g.fillStyle='#fbf3df';g.fill();g.restore();
+  g.save();g.clip();g.drawImage(pageSheet(),0,0);
+  const hl=g.createLinearGradient(0,lead,0,lead-sg*90);hl.addColorStop(0,'rgba(255,255,255,.6)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(0,Math.min(lead,lead-sg*90)-30,VW,150);g.restore()}
+ else if(kind==='wipe'){// أشرطة مائلة تعبر من اليمين إلى اليسار: تدخل في آخر اللقطة وتخرج من الجهة الأخرى في أول التالية
+  const S=.32*VH,bands=['#ffd56b','#ff9ec4','#8fd3ff'],bw=110,span=VW+S+bands.length*bw;
+  const e=out?VW+S/2+bands.length*bw-k*span:VW+S/2+bands.length*bw-(2-k)*span;   // موضع الحافة الأمامية
+  const quad=(x0,x1,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x0+S/2,0);g.lineTo(x1+S/2,0);g.lineTo(x1-S/2,VH);g.lineTo(x0-S/2,VH);g.closePath();g.fill()};
+  if(out){quad(e+bands.length*bw,VW+S+40,'#6fb7f2');bands.forEach((c,j)=>quad(e+j*bw,e+(j+1)*bw+1,c))}
+  else{const r=e+span;quad(-S-40,r-bands.length*bw,'#6fb7f2');bands.forEach((c,j)=>quad(r-(j+1)*bw,r-j*bw+1,c))}}
+ g.restore()}
 // ---------- مواضع المؤثرات الصوتية (تُولَّد أصواتها بـZzFX في make.py): نفس توقيت الحركة المرسومة بالضبط
 window.sfxEvents=(story)=>{const EV=[];let T0=0;
  story.scenes.forEach((sc,si)=>{const d=sc.duration,dance=!!sc.beat,v=dance?.55:1,dt=1/120;

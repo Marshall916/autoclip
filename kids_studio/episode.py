@@ -12,7 +12,8 @@
        "camera": {"zoom": [1, 1.08], "pan": [0, 300]},
        "actors": [{"who": "nono", "x": 0.4, "from": -0.2, "mood": "happy", "action": "walk", "bubble": "?"}],
        "lines": [{"who": "nono", "kind": "say|sing|ask|narrate", "text": "...", "pause_after": 0}],
-       "effects": ["sparkles"], "sfx": ["boing"], "music": "happy"}
+       "effects": ["sparkles"], "sfx": ["boing"], "music": "happy",
+       "transition": "cut|iris|wipe|page"}   # اختياري: الانتقال إلى اللقطة التالية (وإلا يختاره director)
     ]}
   ]
 }

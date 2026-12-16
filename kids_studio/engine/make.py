@@ -64,6 +64,8 @@ def open_page(p, mode="2d"):
     for js in VENDOR_JS:
         pg.add_script_tag(content=js)
     pg.add_script_tag(content=ENGINE_JS)
+    if os.environ.get("KIDS_STUDIO_LOOK") == "0":
+        pg.add_script_tag(content="NOWC=true")   # للمقارنة: بلا ورق الألوان المائية ولا تسرّب الضوء
     pg.evaluate("document.fonts.load('bold 80px \"Baloo Bhaijaan 2\"').then(()=>document.fonts.ready).then(()=>true)")
     if mode == "3d":
         pg.add_script_tag(content=(HERE / "engine3d.js").read_text(encoding="utf-8"))

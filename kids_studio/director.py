@@ -140,6 +140,38 @@ def space_out(actors: list[dict]) -> None:
             break
 
 
+# الانتقالات بين اللقطات (مأخوذة من drawCutTransition في explainer-video، MIT، ومعدّلة للأطفال):
+# - cut: قطع مباشر داخل المكان نفسه، كما تفعل مسلسلات الأطفال الكبيرة (بلا إظلام عند كل لقطة)
+# - iris: دائرة تنغلق على الشخصية ثم تنفتح على المشهد التالي؛ في أول الحلقة وآخرها وعند تغيّر المكان أو الوقت
+# - wipe: أشرطة ملونة مائلة تعبر من اليمين إلى اليسار (اتجاه القراءة العربية)؛ عند دخول الأغنية
+# - page: صفحة ورق كريمية تمر صاعدة كقلب صفحة في كتاب قصص؛ عند الخروج من الأغنية وبين فصول القصة
+# كلها بلا ومضات، والإضاءة تتغير تدريجياً خلال نصف ثانية تقريباً (آمنة في فحص IRIS)
+TRANSITIONS = ("iris", "wipe", "page", "cut")
+
+
+def _transition(a, b) -> str:
+    """a وb: (نوع المقطع، المكان، الوقت، انتقال صريح) للّقطة قبل القطع وبعده."""
+    if a[3] in TRANSITIONS:
+        return a[3]
+    if (a[1], a[2]) != (b[1], b[2]):
+        return "iris"
+    sa, sb = T.SEGMENTS[a[0]].song, T.SEGMENTS[b[0]].song
+    if sb and not sa:
+        return "wipe"
+    if sa and not sb:
+        return "page"
+    if a[0] != b[0] and a[0].startswith("act") and b[0].startswith("act"):
+        return "page"
+    return "cut"
+
+
+def plan_transitions(scenes: list[dict], marks: list[tuple]) -> None:
+    """يضع tin/tout في كل مشهد؛ الانتقال الواحد نصفه في آخر اللقطة ونصفه في أول التالية فيتصلان عند القطع."""
+    for n, sc in enumerate(scenes):
+        sc["tin"] = "iris" if n == 0 else scenes[n - 1]["tout"]
+        sc["tout"] = "iris" if n == len(scenes) - 1 else _transition(marks[n], marks[n + 1])
+
+
 def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str]]:
     """يعيد (قصة المحرك، ملاحظات). voice: VoiceTrack اختياري من voice.py لمزامنة الشفاه."""
     notes: list[str] = []
@@ -233,6 +265,12 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
         prev_kind = kind
         seg_t += float(shot["seconds"])
 
+    marks = [(kind, sh.get("place", ep.get("place", "garden")), sh.get("time", ep.get("time", "day")), sh.get("transition"))
+             for kind, _, sh in iter_shots(ep)]
+    plan_transitions(scenes, marks)
+    used = [s["tout"] for s in scenes[:-1] if s["tout"] != "cut"]
+    if used:
+        notes.append("الانتقالات: " + "، ".join(f"{k} {used.count(k)}" for k in TRANSITIONS if used.count(k)))
     sizes = [s for s, _ in shots]
     notes.append("أحجام اللقطات: " + "، ".join(f"{k} {sizes.count(k)}" for k in ("wide", "medium", "close")))
     if captions:

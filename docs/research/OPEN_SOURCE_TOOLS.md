@@ -239,3 +239,8 @@ story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خف
 **لماذا لم نستبدل محركنا به:** قوالبه مصمّمة لفيديوهات شرح للكبار (رسوم بيانية، عناوين، نص على الشاشة)، ولا شخصيات فيها ولا تحريك شفاه ولا موسيقى أوركسترا ولا راوٍ عربي. وأداة `readcheck` فيه تقيس صناديق النص في DOM، ونحن نرسم النص على canvas. والراوي فيه edge-tts، وخادمه غالباً محجوب هنا.
 
 **ما استوردناه:** من `core/runtime/cinema-fx.js` و`motion.js` (الإصدار ed9397ac)، `computeBeatCamera` للكاميرا الحية و`drawBokehDust` للغبار الضوئي. مجمّعتان بـesbuild في `engine/vendor/explainer-fx.min.js` (3.6 KB، بلا `Math.random`، فالإخراج حتمي). أطفأنا منه ضربة القطع والاهتزاز، واستبعدنا `drawImpactFlash` لسلامة الأطفال من الصرع الضوئي. المستودع الكامل محفوظ في `~/.cache/kids_studio/src/explainer-video` للرجوع إلى قوالبه، مثل الخلفيات والانتقالات.
+
+**الجولة الثانية من explainer-video (الخلفيات والانتقالات):**
+- من `core/runtime/cinema.js` → `drawCutTransition`: أخذنا الدائرة (iris) والصفحة (paper)، وحوّلنا الشريط المائل (shutter) إلى أشرطة بألوان الحلقة تعبر من اليمين إلى اليسار. استبعدنا الوميض (flash) والتشويش (glitch): الأول خطر على المصابين بالصرع الضوئي، والثاني لا يناسب الأطفال. وجعلنا كل انتقال نصفين متصلين عبر القطع، وألغينا الإظلام عند كل لقطة.
+- من قالب `teded-editorial-cutout` → `paper()`: ورق الألوان المائية (بقع الصبغ ونسيج الألياف). ومن `sketch-fx.js` → `drawWatercolorWash`، ومن `cinema.js` → تسرّب الضوء في `drawCinemaAtmosphere`.
+- لم نأخذ `drawSpotlightBackdrop` (خلفية استوديو داكنة بشبكة) ولا `drawPaperTearOverlay` (تمزيق شريحة): كلاهما لأسلوب الكبار.

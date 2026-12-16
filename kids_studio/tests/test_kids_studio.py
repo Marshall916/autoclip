@@ -550,6 +550,43 @@ def test_graphics_libraries_drive_the_engine():
     assert r["m"] == ["A", "D", True] and r["stops"] == 9 and 20 <= r["pts"] <= 40 and r["same"]
 
 
+def test_director_plans_transitions():
+    from kids_studio import director
+    m = lambda kind, place="park", time="day", tr=None: (kind, place, time, tr)
+    sc = [{} for _ in range(6)]
+    director.plan_transitions(sc, [m("hook"), m("act1"), m("song_a"), m("act2"), m("act3", "home"), m("outro", "home", "day", None)])
+    assert [s["tout"] for s in sc] == ["cut", "wipe", "page", "iris", "cut", "iris"]
+    assert sc[0]["tin"] == "iris" and all(sc[n]["tin"] == sc[n - 1]["tout"] for n in range(1, 6))
+    sc = [{}, {}]
+    director.plan_transitions(sc, [m("act1", tr="page"), m("act1")])
+    assert sc[0]["tout"] == "page"
+
+
+def test_transitions_cover_the_cut_and_paper_is_steady():
+    """كل انتقال يغطي الشاشة لحظة القطع ويتلاشى بعيداً عنه؛ والقطع العادي بلا إظلام؛ وورق الألوان المائية ثابت."""
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    sc = lambda tin, tout: {"background": "kindergarten", "tod": "morning", "duration": 3, "actors": [], "tin": tin, "tout": tout}
+    story = {"format": "shorts", "characters": {}, "scenes": [sc("iris", "wipe"), sc("wipe", "page"), sc("page", "cut"), sc("cut", "iris")]}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        f = lambda i, t: np.asarray(Image.open(io.BytesIO(make.grab(pg, story, i, t))).convert("RGB"), dtype=float)
+        mid = f(2, 1.5)
+        near = {k: f(i, t) for k, (i, t) in {"iris": (0, .02), "wipe_out": (0, 2.99), "wipe_in": (1, .01),
+                                              "page_out": (1, 2.99), "page_in": (2, .01), "cut_in": (3, .01), "end": (3, 2.99)}.items()}
+        again = f(2, 1.5)
+        b.close()
+    assert np.array_equal(mid, again)                     # حتمي: الإطار نفسه في كل مرة
+    for k in ("iris", "end"):
+        assert near[k].mean() < 70, k                      # الدائرة شبه مغلقة لحظة القطع
+    for k in ("wipe_out", "wipe_in", "page_out", "page_in"):
+        assert np.abs(near[k] - mid).mean() > 40, k        # الشاشة مغطاة بالأشرطة أو الصفحة
+    assert np.abs(near["cut_in"] - mid).mean() < 25     # القطع العادي: لا إظلام في أول اللقطة
+
+
 def test_explainer_camera_and_dust_are_calm():
     """كاميرا explainer-video حية لكن هادئة وحتمية، والغبار لا يومض (سلامة عين الطفل)."""
     from playwright.sync_api import sync_playwright
