@@ -165,11 +165,13 @@ def _transition(a, b) -> str:
     return "cut"
 
 
-def plan_transitions(scenes: list[dict], marks: list[tuple]) -> None:
-    """يضع tin/tout في كل مشهد؛ الانتقال الواحد نصفه في آخر اللقطة ونصفه في أول التالية فيتصلان عند القطع."""
+def plan_transitions(scenes: list[dict], marks: list[tuple], shorts: bool = False) -> None:
+    """يضع tin/tout في كل مشهد؛ الانتقال الواحد نصفه في آخر اللقطة ونصفه في أول التالية فيتصلان عند القطع.
+    الشورتس بلا دائرة في أولها وآخرها (درس ep005): الثانية الأولى حركة لا شاشة داكنة، والنهاية تتصل بالبداية في التكرار."""
+    edge = "cut" if shorts else "iris"
     for n, sc in enumerate(scenes):
-        sc["tin"] = "iris" if n == 0 else scenes[n - 1]["tout"]
-        sc["tout"] = "iris" if n == len(scenes) - 1 else _transition(marks[n], marks[n + 1])
+        sc["tin"] = edge if n == 0 else scenes[n - 1]["tout"]
+        sc["tout"] = edge if n == len(scenes) - 1 else _transition(marks[n], marks[n + 1])
 
 
 def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str]]:
@@ -211,6 +213,8 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
             sc["shot"] = size
             if focus:
                 sc["focus"] = focus
+        if shot.get("camera", {}).get("shot"):
+            sc["shot_forced"] = True   # حدّده الكاتب: لا يغيّره إصلاح القطع القافز
         cam = shot.get("camera", {})
         if cam.get("zoom"):
             sc["zoom"] = list(cam["zoom"])
@@ -267,7 +271,7 @@ def direct(ep: dict, captions: bool = False, voice=None) -> tuple[dict, list[str
 
     marks = [(kind, sh.get("place", ep.get("place", "garden")), sh.get("time", ep.get("time", "day")), sh.get("transition"))
              for kind, _, sh in iter_shots(ep)]
-    plan_transitions(scenes, marks)
+    plan_transitions(scenes, marks, shorts)
     used = [s["tout"] for s in scenes[:-1] if s["tout"] != "cut"]
     if used:
         notes.append("الانتقالات: " + "، ".join(f"{k} {used.count(k)}" for k in TRANSITIONS if used.count(k)))

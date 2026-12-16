@@ -140,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if rep.ok else 1
     if a.cmd in ("direct", "preview"):
         story, notes = director.direct(load(a.episode), captions=a.captions)
+        from . import review
+        notes += review.direct_fixes(story)
         for n in notes:
             print("•", n)
         if a.cmd == "direct":
@@ -153,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         from . import review
         ep = load(a.episode)
         story, _ = director.direct(ep)
+        for n in review.direct_fixes(story):
+            print("•", n)
         issues = review.check_story(story)
         print(review.report(issues))
         thumb = review.check_thumbnail(ep)
@@ -170,9 +174,10 @@ def main(argv: list[str] | None = None) -> int:
             adir = Path(a.keep_audio) if a.keep_audio else Path(tmp)
             adir.mkdir(parents=True, exist_ok=True)
             story, notes = _direct_with_audio(ep, adir, a.voice, a.synth_music)
+            from . import review
+            notes += review.direct_fixes(story)   # قياس على الشاشة: لا قطع قافز
             for n in notes:
                 print("•", n)
-            from . import review
             print(review.report(review.check_story(story)))   # تحذير فقط: لا يوقف الإخراج
             raw = Path(tmp) / "raw.mp4"
             render.render(story, raw)

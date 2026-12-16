@@ -652,3 +652,29 @@ def test_close_shot_never_half_cuts_a_neighbour():
         issues = review.story_issues(story, pg)
         b.close()
     assert issues == []
+
+
+def test_jump_cut_rule_and_shorts_edges():
+    from kids_studio import director, review
+    f = lambda who, x, r=200: {"who": who, "x": x, "y": 900, "r": r}
+    lay = lambda *faces: {"W": 1080, "H": 1920, "faces": list(faces), "props": []}
+    # الشخصيتان نفسهما بالحجم نفسه، حتى مع انزياح كبير: قطع قافز
+    assert review.is_jump(lay(f("nono", 330), f("mishmish", 740)), lay(f("nono", 500), f("mishmish", 920)))
+    # تغيّر الحجم (لقطة قريبة) أو دخول شخصية أو تبدّل الترتيب: قطع حقيقي
+    assert not review.is_jump(lay(f("nono", 330), f("mishmish", 740)), lay(f("nono", 330, 300), f("mishmish", 740, 300)))
+    assert not review.is_jump(lay(f("nono", 330)), lay(f("nono", 330), f("mishmish", 740)))
+    assert not review.is_jump(lay(f("nono", 330), f("mishmish", 740)), lay(f("nono", 740), f("mishmish", 330)))
+    # الشورتس: بلا دائرة في الأول والآخر (الثانية الأولى حركة، والنهاية تتصل بالبداية)
+    sc = [{} for _ in range(3)]
+    m = lambda kind, place="market": (kind, place, "day", None)
+    director.plan_transitions(sc, [m("hook"), m("act1", "home"), m("act1")], shorts=True)
+    assert sc[0]["tin"] == "cut" and sc[-1]["tout"] == "cut" and sc[0]["tout"] == "iris"
+
+
+def test_director_fixes_jump_cuts_in_ep005():
+    import json
+    from kids_studio import director, review
+    ep = json.loads((Path(__file__).parents[1] / "episodes" / "ep005.json").read_text(encoding="utf-8"))
+    story, _ = director.direct(ep)
+    notes = review.direct_fixes(story)
+    assert notes and not any(n.startswith("!") for n in notes)

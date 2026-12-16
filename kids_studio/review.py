@@ -108,3 +108,85 @@ def check_thumbnail(ep: dict) -> list[Issue]:
             return frame_issues(pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, 0, t]), 0, t)
         finally:
             b.close()
+
+
+# ---------- درس ep005 الثاني: القطع القافز (jump cut)
+# لقطتان متتاليتان فيهما الشخصيات نفسها في المواضع والأحجام نفسها تقريباً: يبدو القطع خطأً لا انتقالاً.
+# كشف الإعلام لم يجد إلا 10 قطعات من 28 لهذا السبب. القاعدة المهنية: كل قطع يغيّر حجم اللقطة أو التكوين.
+JUMP_SIZE = 1.25   # الشخصيات نفسها بالترتيب نفسه وحجم وجوهها تغيّر أقل من 25٪ = قطع قافز، مهما انزاحت
+                   # (القياس على ep005: انزياح بنصف قطر وجه أو أكثر بالحجم نفسه يبدو للعين اهتزازاً لا لقطة جديدة)
+
+
+def is_jump(a: dict, b: dict) -> bool:
+    """a: تخطيط آخر إطار في اللقطة، b: أول إطار في التالية."""
+    fa, fb = {f["who"]: f for f in a["faces"] if _inside(f, a)}, {f["who"]: f for f in b["faces"] if _inside(f, b)}
+    if not fa or set(fa) != set(fb):
+        return False
+    if sorted(fa, key=lambda w: fa[w]["x"]) != sorted(fb, key=lambda w: fb[w]["x"]):
+        return False                      # تبدّل الترتيب: تكوين جديد
+    return all(1 / JUMP_SIZE < fb[w]["r"] / f["r"] < JUMP_SIZE for w, f in fa.items())
+
+
+def _inside(f: dict, lay: dict) -> bool:
+    return -f["r"] < f["x"] < lay["W"] + f["r"] and -f["r"] < f["y"] < lay["H"] + f["r"]
+
+
+def _pair(story: dict, pg, n: int) -> bool:
+    if n < 0 or n + 1 >= len(story["scenes"]) or story["scenes"][n].get("tout", "cut") != "cut":
+        return False
+    d = story["scenes"][n]["duration"]
+    lay = lambda i, t: pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, i, t])
+    return is_jump(lay(n, d - .04), lay(n + 1, .04))
+
+
+def jump_cuts(story: dict, pg) -> list[int]:
+    return [n for n in range(len(story["scenes"]) - 1) if _pair(story, pg, n)]
+
+
+def fix_jump_cuts(story: dict, pg) -> list[str]:
+    """يغيّر حجم اللقطة الثانية في كل قطع قافز (قريبة على المتكلم، أو واسعة، أو متوسطة) ويقيس من جديد،
+    ولا يقبل تغييراً يصنع قطعاً قافزاً مع اللقطة التالية. اللقطات التي حدّد الكاتب حجمها لا تُمس."""
+    notes = []
+    for n in jump_cuts(story, pg):
+        sc = story["scenes"][n + 1]
+        if sc.get("shot_forced") or not _pair(story, pg, n):   # ربما أصلحه تغيير اللقطة السابقة
+            continue
+        who = sc.get("focus") or sc.get("speaker") or next((a["who"] for a in sc.get("actors", [])), None)
+        old = (sc.get("shot"), sc.get("focus"))
+        prev = story["scenes"][n].get("shot", "wide")
+        tries = [("close", who), ("wide", None), ("medium", who)] if prev != "close" else [("wide", None), ("medium", who)]
+        for size, focus in tries:
+            if size != "wide" and not who:
+                continue
+            sc.pop("shot", None); sc.pop("focus", None)
+            if size != "wide":
+                sc["shot"], sc["focus"] = size, focus
+            if not _pair(story, pg, n) and not _pair(story, pg, n + 1):
+                notes.append(f"اللقطة {n + 2}: {old[0] or 'wide'} ← {size}" + (f" على {NAMES.get(focus, focus)}" if focus else ""))
+                break
+        else:
+            sc.pop("shot", None); sc.pop("focus", None)
+            if old[0]:
+                sc["shot"] = old[0]
+            if old[1]:
+                sc["focus"] = old[1]
+    return notes
+
+
+def direct_fixes(story: dict) -> list[str]:
+    """تصحيحات المخرج بعد القياس على الشاشة (تُطبَّق على القصة قبل الإخراج)."""
+    from playwright.sync_api import sync_playwright
+    from .engine import make
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        try:
+            notes = fix_jump_cuts(story, pg)
+            left = jump_cuts(story, pg)
+        finally:
+            b.close()
+    out = []
+    if notes:
+        out.append("قطع قافز أُصلح بتغيير حجم اللقطة: " + "، ".join(notes))
+    if left:
+        out.append("! قطع قافز باقٍ عند اللقطات: " + "، ".join(str(n + 2) for n in left))
+    return out
