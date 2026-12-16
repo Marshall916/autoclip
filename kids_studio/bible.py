@@ -60,7 +60,7 @@ MOODS = {"happy", "sad", "surprised", "sleepy", "laugh", "worried", "shy", "angr
 EMOTIONAL_MOODS = {"sad", "surprised", "worried", "shy", "angry", "proud", "thinking", "crying"}
 
 # الأدوات: ترسم بعد الشخصيات. held_by يضعها في يد شخصية، fly للطائرة الورقية
-PROPS = {"kite", "ball", "lantern", "cup", "umbrella", "toothbrush", "balloon", "apple", "sandcastle", "bucket"}
+PROPS = {"kite", "ball", "lantern", "cup", "umbrella", "toothbrush", "balloon", "apple", "sandcastle", "bucket", "plant"}
 PROP_KEYS = {"kind", "x", "y", "from", "yfrom", "scale", "bounce", "held_by", "fly", "brush", "color", "level", "lfrom", "at"}
 
 # أحجام اللقطات: wide عام، medium متوسط، close قريب (يحتاج focus)

@@ -516,7 +516,7 @@ function starChar(c,st,t,seed,o){
  g.scale(.8,.8);face(mood,t,st.talk,seed,(st.look||0)*.6,null,st.vis,{lashes:c.acc==='lashes',kind:'star',visM:st.visM});g.restore()}
 // ---------- الأغراض: طائرة ورقية، كرة، فانوس، فنجان، مظلة، فرشاة أسنان، بالون
 function prop(kind,x,y,s,t,o={}){
- g.save();g.translate(x,y);g.scale(s,s);if(IN_PROPS){const M=g.getTransform();LAYOUT.props.push({kind,held_by:o.held_by||null,x:M.e,y:M.f,r:(kind==='sandcastle'?190*(.45+.55*(o.lev??1)):kind==='apple'?75:kind==='umbrella'?150:70)*Math.hypot(M.a,M.b)})}g.lineJoin='round';g.lineCap='round';
+ g.save();g.translate(x,y);g.scale(s,s);if(IN_PROPS){const M=g.getTransform();LAYOUT.props.push({kind,held_by:o.held_by||null,x:M.e,y:M.f,r:(kind==='sandcastle'?190*(.45+.55*(o.lev??1)):kind==='plant'?50+120*(o.lev??1):kind==='apple'?75:kind==='umbrella'?150:70)*Math.hypot(M.a,M.b)})}g.lineJoin='round';g.lineCap='round';
  if(kind==='kite'){const sw=Math.sin(t*2.1)*.16;g.rotate(sw);
   const Q=[['#ff4d6d',[0,-95],[-70,0]],['#ffd43b',[0,-95],[70,0]],['#3a86ff',[0,125],[-70,0]],['#8ac926',[0,125],[70,0]]];
   for(const [c,a,b] of Q){g.beginPath();g.moveTo(0,0);g.lineTo(...a);g.lineTo(...b);g.closePath();g.fillStyle=c;g.fill()}
@@ -557,6 +557,28 @@ function prop(kind,x,y,s,t,o={}){
    const fx=0,fy=-280,wv=Math.sin(t*5)*8;g.strokeStyle='#6b4226';g.lineWidth=6;g.beginPath();g.moveTo(fx,fy+30);g.lineTo(fx,fy-60);g.stroke();
    g.fillStyle=o.color||'#3a86ff';g.beginPath();g.moveTo(fx,fy-60);g.quadraticCurveTo(fx+34,fy-56+wv,fx+64,fy-44+wv);g.quadraticCurveTo(fx+34,fy-34-wv,fx,fy-30);g.closePath();g.fill();
    g.restore()}}
+ else if(kind==='plant'){// نبتة تنمو (ep007): lev 0 بذرة في التراب، .3 برعم بورقتين، .65 ساق وبرعم مغلق، 1 زهرة متفتحة
+  const L=clamp(o.lev??1),G='#4caf50',GD='#2e7d32',sw=Math.sin(t*2.2)*4*L,c=o.color||'#ff7aa8';
+  el(0,10,92,18,'rgba(60,35,15,.18)');
+  g.fillStyle='#8d5a32';g.strokeStyle='#5d3a1d';g.lineWidth=5;g.beginPath();g.ellipse(0,6,78,26,0,Math.PI,TAU);g.closePath();g.fill();g.stroke();
+  for(let i=0;i<7;i++)el(-50+i*17,-4-rnd(i+410)*10,4,3,'#6b4226');
+  if(L<.12){el(0,-8,11,8,'#c58b4a');el(-3,-10,4,3,'rgba(255,255,255,.5)')}
+  else{const H=40+250*clamp((L-.1)/.9),top=-H,tx=sw;
+   g.strokeStyle=GD;g.lineWidth=9;g.beginPath();g.moveTo(0,-2);g.quadraticCurveTo(tx*.4+6,top*.55,tx,top);g.stroke();
+   g.strokeStyle=G;g.lineWidth=5;g.stroke();
+   const leaf=(lx,ly,ang,k)=>{g.save();g.translate(lx,ly);g.rotate(ang);g.scale(k,k);g.fillStyle=G;g.strokeStyle=GD;g.lineWidth=4;
+    g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(26,-24,58,0);g.quadraticCurveTo(26,20,0,0);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.moveTo(6,0);g.lineTo(46,0);g.stroke();g.restore()};
+   const lk=clamp((L-.1)/.25);leaf(tx*.3,top*.35,-.5+sw*.01,.6+.5*lk);leaf(tx*.3,top*.35,Math.PI+.5+sw*.01,.6+.5*lk);
+   if(L>.45)leaf(tx*.7,top*.7,-.3,.8*clamp((L-.45)/.2));
+   if(L>.55){const k=clamp((L-.55)/.45),open=clamp((L-.8)/.2);g.save();g.translate(tx,top);
+    if(open<=0){g.fillStyle=c;g.strokeStyle='#d6336c';g.lineWidth=4;g.beginPath();g.ellipse(0,-16*k,14+6*k,24*k+6,0,0,TAU);g.fill();g.stroke();
+     g.fillStyle=G;g.beginPath();g.moveTo(-16,0);g.quadraticCurveTo(0,-26*k,16,0);g.closePath();g.fill()}
+    else{for(let i=0;i<6;i++){g.save();g.rotate(i*TAU/6+t*.2);g.fillStyle=c;g.strokeStyle='#d6336c';g.lineWidth=4;
+      g.beginPath();g.ellipse(0,-30*open-8,18+8*open,30*open+8,0,0,TAU);g.fill();g.stroke();g.restore()}
+     el(0,0,22+6*open,22+6*open,rad(-6,-6,28,'#fff3b0','#ffc93c'));g.strokeStyle='#e0a100';g.lineWidth=4;g.beginPath();g.arc(0,0,22+6*open,0,TAU);g.stroke();
+     el(-8,-6,4,5,'#5c3b1e');el(8,-6,4,5,'#5c3b1e');g.strokeStyle='#5c3b1e';g.lineWidth=3;g.beginPath();g.arc(0,2,8,.2,Math.PI-.2);g.stroke()}
+    g.restore()}}}
  else if(kind==='bucket'){// دلو الرمل (أزرق افتراضياً: لون الحلقة)
   const c=o.color||'#3a86ff';g.strokeStyle='#495057';g.lineWidth=6;g.beginPath();g.arc(0,-40,56,Math.PI*1.08,Math.PI*1.92);g.stroke();
   g.fillStyle=lin(-50,40,c,c);g.beginPath();g.moveTo(-58,-44);g.lineTo(58,-44);g.lineTo(44,44);g.quadraticCurveTo(0,54,-44,44);g.closePath();g.fill();

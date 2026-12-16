@@ -1,0 +1,1668 @@
+{
+ "id": "ep007",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "بذرة مشمش",
+ "value": "الصبر",
+ "new_word": "بذرة",
+ "place": "garden",
+ "time": "day",
+ "lead": "mishmish",
+ "summary": "تزرع مشمش بذرة صغيرة وتريد الزهرة فوراً، فتكاد تحفر التراب لترى البذرة. يأتي المطر فتحزن، ثم تفهم أن المطر يسقي البذرة، فتصبر وتلعب مع أصدقائها حتى يخرج البرعم وتتفتح الزهرة.",
+ "song": {
+  "title": "صبراً صبراً",
+  "hook": "صبراً صبراً، تكبرُ البذرة!",
+  "bpm": 100,
+  "key": "major",
+  "gestures": [
+   "الإشارة إلى الصديق",
+   "رفع اليدين عالياً",
+   "تصفيق",
+   "الدوران"
+  ]
+ },
+ "format": "episode",
+ "target_seconds": 300,
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "مشمش جاثية عند التراب تنتظر البذرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "worried",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "متى تكبرين يا بذرتي؟"
+      }
+     ],
+     "narration": "مشمش تنتظرُ بذرتَها... متى تكبرُ؟",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "الزهرة تتفتح فجأة أمامها",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "surprised",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "زهرة!"
+      }
+     ],
+     "narration": "وفجأةً... زهرةٌ ورديّة!",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1,
+       "lfrom": 0.1,
+       "at": 0.3
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intro",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "شارة القناة: الأصدقاء يلوحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.85,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "حيُّ الأصدقاء! أهلاً أهلاً!"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "اسم الحلقة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "wave"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "mood": "happy",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "kind": "narrate",
+       "text": "بذرةُ مشمش"
+      }
+     ],
+     "narration": "بذرةُ مشمش.",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "صباح في الحديقة: ماما نجمة تعطي مشمش بذرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "mood": "happy"
+      },
+      {
+       "who": "mama",
+       "x": 0.64
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "هذه بذرةٌ صغيرة."
+      }
+     ],
+     "narration": "أعطت ماما نجمة مشمشَ بذرةً صغيرة.",
+     "time": "morning"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تتعجب من البذرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "surprised",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "ما هذه؟"
+      }
+     ],
+     "narration": "قالت مشمش: ما هذه؟ قالت ماما: بذرةٌ!",
+     "time": "morning",
+     "camera": {
+      "shot": "close",
+      "focus": "mishmish"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "مشمش تزرع البذرة في التراب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "proud",
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أزرعُ البذرةَ هنا!"
+      }
+     ],
+     "narration": "زرعت مشمش البذرةَ في التراب.",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ],
+     "sfx": [
+      "boing"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يأتي بدلو الماء ويسقي",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.36,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.2,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "ماءٌ للبذرة!"
+      }
+     ],
+     "narration": "وجاء نونو بالماء، وسقى البذرة.",
+     "props": [
+      {
+       "kind": "bucket",
+       "held_by": "nono",
+       "scale": 0.7
+      },
+      {
+       "kind": "plant",
+       "x": 0.6,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تنتظر وتنظر إلى التراب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "thinking",
+       "action": "think"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "متى تكبرين؟"
+      }
+     ],
+     "narration": "جلست مشمش تنتظر... ولم يحدث شيء!",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "دبدوب ولمعة يأتيان ويسألانها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.55,
+       "mood": "worried"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.78,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "ماذا تفعلين؟"
+      },
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أنتظرُ الزهرة!"
+      }
+     ],
+     "narration": "سألها دبدوب: ماذا تفعلين؟ قالت: أنتظرُ الزهرة!"
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تضحك بلطف",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "mood": "laugh",
+       "action": "hop",
+       "y": 0.72
+      },
+      {
+       "who": "mishmish",
+       "x": 0.7,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "البذرةُ تحتاجُ وقتاً!"
+      }
+     ],
+     "narration": "ضحكت لمعة: البذرةُ تحتاجُ وقتاً!",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تضرب بقدمها مستعجلة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "angry",
+       "action": "fists"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أريدُها الآن!"
+      }
+     ],
+     "narration": "لكنّ مشمش قالت: أريدُ الزهرةَ الآن!",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.75,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو ولمعة يغنيان",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "بذرةٌ صغيرة في التراب"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يغني ومشمش تستمع",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.62,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "شمسٌ وماءٌ، وننتظر"
+      }
+     ],
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.85,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تغني اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "action": "arms_up",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو ودبدوب يتمايلان",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "يوماً ويوماً، تكبرُ تكبر"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يغنون اللازمة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش تبتسم قليلاً",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "shy",
+       "action": "shy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "أنا أنتظرُ... لكن متى؟"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تختم اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "action": "arms_up",
+       "y": 0.72
+      },
+      {
+       "who": "mishmish",
+       "x": 0.66,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "في الصباح مشمش تركض إلى التراب: لا شيء",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "sad"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "لا شيء!"
+      }
+     ],
+     "narration": "في الصباح، ركضت مشمش إلى البذرة... لا شيء!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تريد أن تحفر لترى البذرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "angry",
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "سأحفرُ لأرى البذرة!"
+      }
+     ],
+     "narration": "قالت مشمش: سأحفرُ التراب لأرى البذرة!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.7,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يوقفها قلقاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "worried",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.6,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "لا يا مشمش! انتظري!"
+      }
+     ],
+     "narration": "صاح نونو: لا يا مشمش! انتظري!",
+     "time": "morning",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "يبدأ المطر ودبدوب يفتح المظلة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "surprised"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.66,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "مطر!"
+      }
+     ],
+     "narration": "وفجأةً... بدأ المطرُ يسقط!",
+     "effects": [
+      "rain"
+     ],
+     "props": [
+      {
+       "kind": "umbrella",
+       "held_by": "dabdoub"
+      }
+     ],
+     "sfx": [
+      "rain"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش حزينة تحت المظلة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "crying",
+       "action": "wipe"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "المطرُ يُفسدُ بذرتي!"
+      }
+     ],
+     "narration": "حزنت مشمش وقالت: المطرُ يُفسدُ بذرتي!",
+     "effects": [
+      "rain"
+     ],
+     "props": [
+      {
+       "kind": "umbrella",
+       "held_by": "dabdoub"
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، هل المطرُ يساعدُ البذرة؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "يا أصدقائي، هل المطرُ يساعدُ البذرة؟",
+     "effects": [
+      "rain"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تشرح",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.6
+      },
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "المطرُ يسقي البذرةَ لتكبر."
+      }
+     ],
+     "narration": "قالت ماما: المطرُ يسقي البذرةَ لتكبر.",
+     "effects": [
+      "rain"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تفكر",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "thinking",
+       "action": "think"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "إذن... أنتظر؟"
+      }
+     ],
+     "narration": "فكّرت مشمش: إذن... عليّ أن أنتظر.",
+     "effects": [
+      "rain"
+     ],
+     "props": [
+      {
+       "kind": "umbrella",
+       "held_by": "mishmish"
+      }
+     ],
+     "sfx": [
+      "idea"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يقترح اللعب أثناء الانتظار",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "point_self"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.66,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "ننتظرُ ونلعبُ معاً!"
+      }
+     ],
+     "narration": "قال دبدوب: ننتظرُ ونحن نلعبُ معاً!"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تبتسم وتقرر أن تصبر",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "proud",
+       "action": "arms_up"
+      },
+      {
+       "who": "nono",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "سأصبرُ!"
+      }
+     ],
+     "narration": "ابتسمت مشمش وقالت: سأصبرُ!",
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يلعبون بالكرة وهم ينتظرون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "jump"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.6,
+       "mood": "laugh",
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "إليكِ الكرة!"
+      }
+     ],
+     "narration": "لعب الأصدقاءُ بالكرة، وانتظروا معاً.",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.45,
+       "y": 0.88,
+       "bounce": true
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "المساء ومشمش نعسانة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "mood": "sleepy",
+       "bubble": "zzz"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.7,
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "تصبحين على خير!"
+      }
+     ],
+     "narration": "ومرّ اليوم... ونامت مشمش.",
+     "time": "evening",
+     "effects": [
+      "fireflies"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "صباح جديد: لمعة تنادي",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.35,
+       "mood": "surprised",
+       "action": "hop",
+       "y": 0.72,
+       "bubble": "!"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.66,
+       "mood": "sleepy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "انظري يا مشمش!"
+      }
+     ],
+     "narration": "وفي الصباح، صاحت لمعة: انظري!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.85,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0.3
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "برعم أخضر يخرج من التراب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "surprised",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "برعمٌ أخضر!"
+      }
+     ],
+     "narration": "خرجَ من البذرةِ برعمٌ صغيرٌ!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0.65,
+       "lfrom": 0.3
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تسقي البرعم بصبر",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أنا أصبرُ وأسقي."
+      }
+     ],
+     "narration": "سقت مشمش البرعمَ كلَّ يوم، بصبرٍ.",
+     "props": [
+      {
+       "kind": "bucket",
+       "held_by": "mishmish",
+       "scale": 0.7
+      },
+      {
+       "kind": "plant",
+       "x": 0.66,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 0.65
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "الزهرة تتفتح وقوس قزح",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "زهرتي!"
+      }
+     ],
+     "narration": "وأخيراً... تفتّحت زهرةٌ ورديّة!",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.62,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1,
+       "lfrom": 0.65,
+       "at": 0.25
+      }
+     ],
+     "effects": [
+      "rainbow",
+      "sparkles"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش تعانق نونو",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "action": "hug"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "صبرنا معاً!"
+      }
+     ],
+     "narration": "عانقت مشمش نونو: صبرنا معاً!",
+     "effects": [
+      "hearts"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش تبدأ الأغنية",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.62,
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "بذرةٌ صغيرة في التراب"
+      }
+     ],
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.85,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب ولمعة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.66,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "شمسٌ وماءٌ، وننتظر"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يرفعون أيديهم ببطء مثل النبتة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يدور",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "يوماً ويوماً، تكبرُ تكبر"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة مع التصفيق",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.12,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر الكلمة الجديدة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "action": "hop",
+       "y": 0.72
+      },
+      {
+       "who": "mishmish",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "بذرة، بذرة، صارت زهرةً!"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ونونو يدوران",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "action": "spin"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يقفز",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "action": "jump"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.7,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "نصبرُ نصبرُ، ننجحُ معاً"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يشيرون إلى الزهرة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "point"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ],
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.88,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة الأخيرة والقصاصات",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "cheer"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.58,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "action": "arms_up",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "صبراً صبراً، تكبرُ البذرة!"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "nono",
+       "x": 0.52,
+       "action": "hug"
+      },
+      {
+       "who": "mama",
+       "x": 0.75
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "مع الصبر، تكبرُ البذرةُ زهرة."
+      }
+     ],
+     "narration": "قالت ماما نجمة: مع الصبرِ، تكبرُ البذرةُ وتصيرُ زهرة.",
+     "time": "evening",
+     "effects": [
+      "hearts"
+     ],
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.12,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "لمعة نعسانة تمزح",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "sleepy",
+       "y": 0.72,
+       "bubble": "zzz"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "mood": "laugh"
+      },
+      {
+       "who": "nono",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "وأنا أصبرُ... حتى الصباح!"
+      }
+     ],
+     "narration": "وتثاءبت لمعة: وأنا سأصبرُ... حتى الصباح!",
+     "time": "evening",
+     "effects": [
+      "fireflies"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "الأصدقاء يلوحون عند الزهرة",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "nono",
+       "x": 0.5,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "إلى اللقاء!"
+      }
+     ],
+     "narration": "ودّعَ الأصدقاءُ وقالوا: إلى اللقاء!",
+     "time": "evening",
+     "props": [
+      {
+       "kind": "plant",
+       "x": 0.88,
+       "y": 0.86,
+       "scale": 1.8,
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "سؤال أخير للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.25,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "وأنتَ يا صديقي، ماذا ستزرع؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، ماذا ستزرع؟",
+     "time": "evening",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  }
+ ],
+ "youtube": {
+  "title": "مشمش والبذرة الصغيرة 🌱 قصة عن الصبر | أغنية صبراً صبراً للأطفال",
+  "keyword": "البذرة الصغيرة",
+  "tags": [
+   "بذرة مشمش",
+   "مشمش",
+   "قصة عن الصبر",
+   "الصبر للأطفال",
+   "زراعة البذور للأطفال",
+   "كيف تنمو النبتة",
+   "حي الأصدقاء",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "أناشيد أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "حلقة كاملة"
+  ],
+  "thumbnail": {
+   "place": "garden",
+   "time": "day",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "mishmish",
+     "x": 0.3,
+     "mood": "surprised",
+     "action": "arms_up"
+    },
+    {
+     "who": "nono",
+     "x": 0.72,
+     "mood": "laugh"
+    }
+   ],
+   "props": [
+    {
+     "kind": "plant",
+     "x": 0.5,
+     "y": 0.86,
+     "scale": 1.4,
+     "level": 1
+    }
+   ],
+   "effects": [
+    "rainbow"
+   ],
+   "headline": [
+    "زهرتي",
+    "كبرت!"
+   ],
+   "badge": {
+    "text": "صبراً!",
+    "side": "right",
+    "x": 40,
+    "y": 60
+   }
+  }
+ }
+}

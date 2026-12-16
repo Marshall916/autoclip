@@ -842,6 +842,43 @@ def test_cl4_sky_shows_clouds_and_beach_props_animate():
     assert (np.abs(early).sum(2) > 40).mean() < .001       # ولا تأتي إلا في منتصف اللقطة
 
 
+# ---------- ep007: نبتة تكبر على مراحل (بذرة ← برعم ← زهرة) وأفعال الصبر في قاموس التشكيل
+def test_plant_prop_grows_through_stages():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    assert "plant" in bible.PROPS
+
+    def story(**p):
+        sc = {"background": "day", "duration": 6, "tin": "cut", "tout": "cut", "actors": [{"who": "mishmish", "x": .3}],
+              "props": [{"kind": "plant", "x": .4, "y": .86, "scale": 1.4, **p}]}
+        return {"format": "shorts", "characters": characters(), "scenes": [sc]}
+
+    def pix(png):
+        return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)
+
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        r = {lev: pg.evaluate("(s)=>window.layout(s,0,2).props[0].r", story(level=lev)) for lev in (0, .3, 1)}
+        grow = [pg.evaluate("([s,t])=>window.layout(s,0,t).props[0].r", [story(level=1, lfrom=.1, at=.4), t]) for t in (.5, 5.5)]
+        seed, sprout, flower = (pix(make.grab(pg, story(level=lev), 0, 2)) for lev in (0, .3, 1))
+        b.close()
+    assert r[0] < r[.3] < r[1]                  # تكبر دائرة الحجب مع النبتة فيراها فحص التكوين
+    assert grow[0] < grow[1]                    # lfrom/at: تنمو داخل اللقطة
+    changed = lambda a, c: (np.abs(a - c).sum(2) > 60).mean()
+    assert changed(seed, flower) > 3 * changed(seed, sprout) > 0    # الساق والزهرة أكبر بكثير من البرعم
+
+
+def test_tashkeel_ep007_patience_words():
+    from kids_studio import tashkeel as T
+    model = "مَتَى تَكَبَّرَ؟ رَكِضَتْ وَقَالَتْ سَأَصْبَرُ، إِذِنْ لَأَرَى بِرَعَمٌ وَالْمَطِرُ يُفْسِّدُ"
+    out = T.merge("متى تكبرُ؟ ركضت وقالت سأصبرُ، إذن لأرى برعمٌ والمطر يفسدُ", model, model)
+    assert out.split() == ["مَتَى", "تَكْبُرُ؟", "رَكَضَتْ", "وَقَالَتْ", "سَأَصْبِرُ،", "إِذَنْ", "لِأَرَى", "بُرْعُمٌ", "وَالْمَطَرُ", "يُفْسِدُ"]
+
+
 # ---------- درس ep006: التشكيل على نص جديد (أفعال لم يرها الضبط: غضِب، عانَق، هتَف) وكلمات ملتبسة (عَلَم)
 def test_tashkeel_stems_and_uncertain_words():
     from kids_studio import tashkeel as T
