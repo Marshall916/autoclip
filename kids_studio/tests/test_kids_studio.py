@@ -895,3 +895,19 @@ def test_narration_estimate_is_calibrated(ep):
     d = narration.measure("هتفَ دبدوب: نجحنا!")
     if d is not None:      # Piper متاح: المقيس قريب من التقدير
         assert abs(d - narration.estimate("هتفَ دبدوب: نجحنا!")) < 1.0
+
+
+def test_youtube_emoji_selector_and_thumbnail_edge_tolerance():
+    from kids_studio import youtube as Y, thumbnail as TH
+    # 🏖️ = إيموجي + محدِّد العرض FE0F: إيموجي واحد، ولا يبقى المحدِّد في الوصف (درس ep006)
+    assert Y.emojis("دبدوب 🏖️ تعلّم") == ["🏖"]
+    ep = load(EP.with_name("ep006.json"))
+    first = Y.build_description(ep).split("\n")[0]
+    assert "️" not in first and first.startswith("دبدوب والقلعة الرملية — ")
+    # وجه يتجاوز الحافة قليلاً (11 من 192 بكسل): «ملاصق للحافة» لا «خارج الصورة»
+    m = {"faces": [{"who": "dabdoub", "x": 181, "y": 1039, "r": 192}, {"who": "nono", "x": 700, "y": 1015, "r": 186}],
+         "boxes": [], "cast": ["dabdoub", "nono"], "W": 1080, "H": 1920, "t": 2.2, "bytes": 300_000,
+         "moods": ["surprised", "worried"], "words": 2,
+         "lay": {"W": 1080, "H": 1920, "faces": [], "props": []}}
+    c = TH.check(m)
+    assert not any("خارج الصورة" in e for e in c.errors) and any("دبدوب" in w and "ملاصق" in w for w in c.warnings)

@@ -109,7 +109,10 @@ def check(m: dict):
     for i in review.frame_issues(m["lay"], 0, m["t"]):            # وجه مقطوع عند الحافة أو مغطّى بغرض
         c.err(i.detail)
     W, H = m["W"], m["H"]
-    shown = {f["who"] for f in m["faces"] if f["r"] <= f["x"] <= W - f["r"] and f["r"] <= f["y"] <= H - f["r"]}
+    # ظاهرة = لا يخرج من وجهها عن الإطار أكثر مما تقبله مراجعة التكوين (درس ep006: وجه تجاوز الحافة 11 بكسل
+    # من نصف قطر 192 عُدّ «خارج الصورة» بخطأ 30 نقطة، والصحيح تحذير «ملاصق للحافة»)
+    over = lambda f: max(-(f["x"] - f["r"]), f["x"] + f["r"] - W, -(f["y"] - f["r"]), f["y"] + f["r"] - H, 0)
+    shown = {f["who"] for f in m["faces"] if over(f) <= f["r"] * review.EDGE}
     for who in m["cast"]:
         if who not in shown and not any(i.who == who for i in review.frame_issues(m["lay"], 0, m["t"])):
             c.err(f"{CHARACTERS.get(who, {}).get('name', who)} خارج الصورة: ضاع جزء من القصة", 30)

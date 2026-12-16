@@ -28,7 +28,7 @@ CLICKBAIT = ["صدمة", "لن تصدق", "مرعب", "خطير جدا", "شاه
 KIDS_CTA = ["اكتب في التعليقات", "علق", "اترك تعليق", "comment"]
 COLORS = {"أحمر", "أصفر", "أزرق", "أخضر", "برتقالي", "بنفسجي", "وردي", "أبيض", "أسود", "بني"}
 _DIAC = re.compile(r"[ؐ-ًؚ-ٰٟـ]")
-_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF☀-➿⭐❤]")
+_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF☀-➿⭐❤\uFE0F\u200D]")   # مع محدِّد العرض FE0F والوصلة ZWJ (درس ep006: 🏖️)
 
 
 def norm(s: str) -> str:
@@ -38,7 +38,7 @@ def norm(s: str) -> str:
 
 
 def emojis(s: str) -> list[str]:
-    return _EMOJI.findall(s)
+    return [e for e in _EMOJI.findall(s) if e not in "\uFE0F\u200D"]   # المحدِّد والوصلة ليسا إيموجي مستقلاً
 
 
 def arabic_share(s: str) -> float:
