@@ -151,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--history")
     p = sub.add_parser("check"); p.add_argument("episode"); p.add_argument("--history"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("direct"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
+    p = sub.add_parser("cast", help="مراجعة تصميم الشخصيات وديناميكية الحركة (بعد كل حلقة)"); p.add_argument("-o", "--out", required=True); p.add_argument("--episode")
     p = sub.add_parser("review", help="هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟"); p.add_argument("episode")
     p = sub.add_parser("preview"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
     p = sub.add_parser("make"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--history"); p.add_argument("--force", action="store_true")
@@ -205,6 +206,12 @@ def main(argv: list[str] | None = None) -> int:
             from . import review
             print(review.report(review.check_story(story)))
         return 0
+    if a.cmd == "cast":
+        from . import cast
+        md, found = cast.run(a.out, load(a.episode) if a.episode else None)
+        print(md.read_text(encoding="utf-8").split("## المقاييس")[0])
+        print("التقرير والصور في:", a.out)
+        return 0 if not found else 1
     if a.cmd == "review":
         from . import review
         ep = load(a.episode)

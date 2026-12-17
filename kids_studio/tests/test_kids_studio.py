@@ -1163,3 +1163,67 @@ def test_no_close_up_on_umbrella_holder():
     assert director.choose_shot(shot, "act2", False) == ("medium", "mishmish")
     lay = {"W": 1920, "H": 1080, "faces": [], "props": [{"kind": "umbrella", "held_by": "mishmish", "x": 900, "y": 60, "r": 250}]}
     assert [i.kind for i in review.frame_issues(lay, 0, 1)] == ["prop_cut"]
+
+
+# ---------- مراجعة الشخصيات والحركة ١ (بعد ep008): قواعد الفحص تلتقط ما رأيناه في المحرك القديم
+def test_cast_review_rules_catch_old_engine_numbers():
+    from kids_studio import cast
+    cast_ = {"nono": {"kind": "rabbit"}, "lamaa": {"kind": "star"}}
+    old = [{"who": "nono", "action": "idle", "motion": .004, "pop": 0, "thin": 0, "min_w": .96, "ghost": 0},
+           {"who": "nono", "action": "hop", "motion": .145, "pop": .686, "thin": 0, "min_w": .81, "ghost": .09},
+           {"who": "nono", "action": "spin", "motion": .006, "pop": .001, "thin": .36, "min_w": .21, "ghost": .003},
+           {"who": "nono", "action": "wave", "motion": .004, "pop": 0, "thin": 0, "min_w": .96, "ghost": 0},
+           {"who": "lamaa", "action": "idle", "motion": .012, "pop": 0, "thin": 0, "min_w": .96, "ghost": 0},
+           {"who": "lamaa", "action": "wave", "motion": .012, "pop": 0, "thin": 0, "min_w": .96, "ghost": 0}]
+    found = cast.issues(cast.add_life(old), cast_)
+    assert any("hop" in x and "قفزة مفاجئة" in x for x in found)
+    assert any("hop" in x and "مزدوج" in x for x in found)
+    assert any("spin" in x and "خط رفيع" in x for x in found)
+    assert any("wave" in x and "تمثالاً" in x for x in found)
+    assert not any("لمعة" in x for x in found)        # النجمة بلا أذرع: لا يُطلب جسد يشارك في الإيماءة
+    ep = {"segments": [{"shots": [{"actors": [{"who": "nono", "action": "hop", "mood": "proud"}, {"who": "lamaa"}]}]}]}
+    use = cast.usage(ep)
+    assert use["action:hop"] == 1 and use["action:idle"] == 1 and use["mood:proud"] == 1
+
+
+# ---------- المحرك بعد المراجعة: قفز بلا طقطقة ولا شبح، دوران يُقرأ، وجسد يشارك في الإيماءة
+def test_cast_motion_passes_review():
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        rows = cast.review(pg, characters(), who=["nono"], secs=2,
+                           actions=("idle", "hop", "jump", "spin", "wave", "clap", "arms_up", "point", "hug"))
+        b.close()
+    by = {r["action"]: r for r in rows}
+    assert cast.issues(rows, characters()) == []
+    assert by["hop"]["pop"] < .35 and by["jump"]["pop"] < .3          # كانا 0.69 و0.41
+    assert by["spin"]["thin"] < .1 and by["spin"]["min_w"] > .4        # كان 36٪ من الوقت خطاً رفيعاً بعرض 0.21
+    assert min(by[g]["life"] for g in cast.GESTURES) >= 1.8            # كانت كلها 1.0
+
+
+# ---------- التعبير «فخور» يُقرأ ثقةً وفرحاً لا سخرية: العينان مفتوحتان (كانتا نصف مغمضتين بابتسامة جانبية)
+def test_proud_face_has_open_eyes():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    ch = characters()
+
+    def eyes(mood):
+        st = cast.scene(ch, "dabdoub", mood=mood, shot="close")
+        f = pg.evaluate(cast._RAW, [st, 1.3, "dabdoub"])[-1]
+        a = np.asarray(Image.open(io.BytesIO(make.grab(pg, st, 0, 1.3))).convert("RGB")).astype(int)
+        x, y, r = int(f[0]), int(f[1]), f[2]
+        box = a[int(y - .6 * r):int(y + .25 * r), int(x - .9 * r):int(x + .9 * r)]
+        return int(((box > 235).all(2)).sum())                         # بياض العينين (الدب بنّي: لا أبيض غيره هنا)
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        happy, proud = eyes("happy"), eyes("proud")
+        b.close()
+    assert proud > .85 * happy

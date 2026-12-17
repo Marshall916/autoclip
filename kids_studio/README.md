@@ -34,6 +34,7 @@ python -m kids_studio write ep004                    # كتابة بـ LLM مع 
 python -m kids_studio check episodes/ep003.json      # فحص السيناريو + كلمات التشكيل المشكوك فيها + مدة الرواية الفعلية بـPiper
 python -m kids_studio preview episodes/ep003.json -o shots/   # صورة لكل لقطة + shots/sheet.jpg
 python -m kids_studio review episodes/ep005.json        # هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟
+python -m kids_studio cast -o cast/ --episode episodes/ep008.json   # بعد كل حلقة: مراجعة تصميم الشخصيات وديناميكية الحركة (cast.md + صور)
 python -m kids_studio make episodes/ep003.json -o ep003.mp4   # الإخراج الكامل مع الفحص (موسيقى FluidSynth)
 python -m kids_studio fetch-voice                    # مرة واحدة: صوت Piper العربي وRhubarb من GitHub
 python -m kids_studio make episodes/ep003.json -o ep003.mp4 --voice   # مع تعليق صوتي ومزامنة شفاه
@@ -110,6 +111,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 |---|---|
 | `bible.py` | الشخصيات (الطباع والأدوار والألوان)، والأماكن وخلفياتها، والمحظورات |
 | `template.py` | قالب الحلقة 9 مقاطع = 300ث، وجداول الإيقاع حسب العمر، وحدود القبول |
+| `cast.py` | مراجعة الشخصيات والحركة بعد كل حلقة: لوحة التعابير وشرائط الحركة، ومقاييس pop/thin/ghost/life لكل شخصية وحركة؛ السجل في `CAST_REVIEW.md` |
 | `review.py` | مراجعة التكوين: وجه مقطوع عند حافة الإطار، أو غرض فوق وجه، أو وجهان متراكبان، في كل لقطة وفي الصورة المصغّرة |
 | `LESSONS.md` | ما تعلّمناه من كل حلقة وما تغيّر في الأداة بسببه (يُحدَّث بعد كل حلقة) |
 | `youtube.py` | حزمة يوتيوب: تقييم العنوان (طوله، والكلمة المفتاحية في أول 40 حرفاً، وإيموجي واحد، ولا إثارة ولا أسماء قنوات أخرى)، ووصف للأهل يُكتب من الحلقة، ووسوم تُكمَّل وتُنظَّف |

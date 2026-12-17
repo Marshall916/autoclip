@@ -209,8 +209,8 @@ function background(bg,t){
 const EYE=1.28; // أعين أكبر (مخطط الطفولة)
 // الرمشة ناعمة: إغلاق ثم فتح خلال 160ms بدل إطار مغلق واحد
 function face(mood,t,talk,seed,look=0,nose=null,vis=null,opt={}){
- {const M=g.getTransform();LAYOUT.faces.push({who:CUR_WHO,x:M.e,y:M.f,r:120*Math.hypot(M.a,M.b)})}
- const bph=(t+seed)%3.4,blink=mood==='sleepy'?.1:mood==='proud'?.55:(bph<.16?Math.min(1,1-.9*Math.sin(Math.PI*bph/.16)+.001):1),laugh=mood==='laugh',shy=mood==='shy',think=mood==='thinking',cry=mood==='crying';
+ {const M=g.getTransform();LAYOUT.faces.push({who:CUR_WHO,x:M.e,y:M.f,r:120*Math.hypot(M.a,M.b),w:Math.hypot(M.a,M.b)/(Math.hypot(M.c,M.d)||1)})}  // w: عرض الوجه إلى طوله (يقلّ في الدوران)
+ const bph=(t+seed)%3.4,blink=mood==='sleepy'?.1:(bph<.16?Math.min(1,1-.9*Math.sin(Math.PI*bph/.16)+.001):1),laugh=mood==='laugh',shy=mood==='shy',think=mood==='thinking',cry=mood==='crying';
  g.save();g.translate(look*22,0);g.scale(1-Math.abs(look)*.1,1);
  const BR={happy:[-54,0],sad:[-48,.55],surprised:[-68,0],worried:[-52,.5],shy:[-50,.15],sleepy:[-46,0],laugh:[-60,-.1],angry:[-40,-.75],proud:[-62,-.15],thinking:[-58,.25],crying:[-46,.7]},[by,tilt]=BR[mood]||BR.happy;
  g.lineCap='round';
@@ -234,7 +234,7 @@ function face(mood,t,talk,seed,look=0,nose=null,vis=null,opt={}){
  else if(mood==='angry'){g.arc(0,84,30,Math.PI*1.28,Math.PI*1.72);g.stroke()}
  else if(cry){g.beginPath();for(let x=-24;x<=24;x+=2){const y=56+Math.sin(x*.35+t*9)*4;x===-24?g.moveTo(x,y):g.lineTo(x,y)}for(let x=24;x>=-24;x-=2)g.lineTo(x,72+Math.sin(x*.2)*3);g.closePath();g.fillStyle='#7a1f3d';g.fill()}
  else if(think){g.moveTo(-14,52);g.quadraticCurveTo(6,46,24,42);g.stroke()}
- else if(mood==='proud'){g.arc(0,24,40,Math.PI*.18,Math.PI*.82);g.stroke()}
+ else if(mood==='proud'){g.arc(0,22,44,Math.PI*.14,Math.PI*.86);g.stroke();for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*38,40);g.lineTo(sx*46,32);g.stroke()}}  // ابتسامة واثقة واسعة بعينين مفتوحتين (لا جفون نصف مغمضة)
  else if(shy){g.arc(10,34,20,Math.PI*.25,Math.PI*.8);g.stroke()}
  else{g.arc(0,30,32,Math.PI*.2,Math.PI*.8);g.stroke()}
  if(nose){const k=opt.kind==='bear'?1.6:opt.kind==='rabbit'?.85:1.05,ny=16;g.beginPath();g.moveTo(-14*k,ny);g.quadraticCurveTo(0,ny-7*k,14*k,ny);g.quadraticCurveTo(10*k,ny+13*k,0,ny+15*k);g.quadraticCurveTo(-10*k,ny+13*k,-14*k,ny);g.closePath();g.fillStyle=nose;g.fill();
@@ -282,10 +282,13 @@ const JUMPY=['hop','jump','cheer'];
 function hopState(action,st,t,seed){
  if(!JUMPY.includes(action))return{dy:0,sq:1};
  const BT=st.bt??t,period=st.beat?(action==='hop'?st.beat:st.beat*2):(action==='hop'?.62:1.1);
- const u=((((BT+(st.beat?0:seed*.37))/period)%1)+1)%1,top=action==='hop'?70:140;
- if(u<.14){const k=Math.sin(u/.14*Math.PI);return{dy:k*10,sq:1-.13*k}}
- if(u<.86){const a=(u-.14)/.72,h=4*a*(1-a);return{dy:-h*top,sq:1+.11*(1-h)}}
- const k=Math.sin((u-.86)/.14*Math.PI);return{dy:k*9,sq:1-.15*k}}
+ const u=((((BT+(st.beat?0:seed*.37))/period)%1)+1)%1,top=action==='hop'?70:140,A=action==='hop'?.5:1;  // A: القفزة الصغيرة بمطّ وضغط أقل
+ // المط والضغط متصلان (درس مراجعة الشخصيات ١): التحضير ينتهي بمطّ الإقلاع والهبوط يبدأ منه، فلا «قفزة» للرأس في إطار واحد
+ if(u<.14){const a=u/.14,k=Math.sin(a*Math.PI);return{dy:k*10*A,sq:1+A*(-.13*k+.11*a*a)}}
+ if(u<.86){const a=(u-.14)/.72,h=4*a*(1-a);return{dy:-h*top,sq:1+A*.11*(1-h)}}
+ const a=(u-.86)/.14,k=Math.sin(a*Math.PI);return{dy:k*9*A,sq:1+A*(-.15*k+.11*(1-a)*(1-a))}}
+// الدوران: يتمهّل وجهاً لوجه ويسرع عند الجانب (درس مراجعة الشخصيات ١: كان 36٪ من الوقت خطاً رفيعاً)
+const SPIN_EASE=.85;function spinAngle(u){return TAU*(u-SPIN_EASE*Math.sin(4*Math.PI*u)/(4*Math.PI))}
 function hopDy(action,st,t,seed){return hopState(action,st,t,seed).dy}
 // إيماءة تلقائية من المزاج حين لا توجد حركة
 // مشية حسب المزاج (من جداول walk-cycle-character-motion، MIT): cad خطوة/ث، sw نصف الخطوة، B ارتفاع الحوض، lift رفع القدم،
@@ -426,13 +429,19 @@ function character(c,st,t,seed){
  const gest=action==='idle'?(MOOD_GEST[mood]||'idle'):action;
  if(gest==='fists')dy-=Math.max(0,Math.sin(t*7+seed))*6;
  if(mood==='laugh')dy-=Math.abs(Math.sin(t*9+seed))*12;
- if(action==='spin'){const per=st.beat?st.beat*4:1.6,u=(((BTm/per)%1)+1)%1,cz=Math.cos(u*TAU);fc*=cz>=0?1:-1;spinX=Math.max(.22,Math.abs(cz))}
+ if(action==='spin'){const per=st.beat?st.beat*4:1.6,u=(((BTm/per)%1)+1)%1,cz=Math.cos(spinAngle(u));fc*=cz>=0?1:-1;spinX=.5+.5*Math.abs(cz);dy-=Math.abs(Math.sin(spinAngle(u)))*14}
  const speak=st.speaking?1:0,listen=st.listening&&!speak?1:0;
  const go={t,bp,beat:st.beat,walk,ph2,air,arm:G?G.arm:1},enter=easeOutBack(clamp((t-.05)/.45));
  const hands=[-1,1].map(sx=>{let g_=gest;if(sx>0&&st.hold&&!['wave','point','clap','arms_up','hug','spin','cheer'].includes(gest))g_='hold';
   const r=handTarget('idle',sx,go),tg=handTarget(g_,sx,go);let hx=r[0]+(tg[0]-r[0])*enter,hy=r[1]+(tg[1]-r[1])*enter;
   if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
   return[hx,hy]});
+ // الجسد يشارك في الإيماءة (درس مراجعة الشخصيات ١): كانت الذراع وحدها تتحرك والجسد واقف كتمثال
+ {const e=enter;if(gest==='wave'){const w=Math.sin(st.beat?bp:t*11);tilt-=(.05+.015*w)*e;dy-=Math.abs(w)*4*e}
+  else if(gest==='clap'){const k=Math.abs(Math.cos(st.beat?bp/2:t*TAU*1.4));dy+=Math.pow(1-k,3)*9*e;sq-=Math.pow(1-k,3)*.025*e}
+  else if(gest==='arms_up'){sq+=(.035+.012*Math.sin(bp))*e;dy-=(5+4*Math.sin(bp))*e}
+  else if(gest==='point'){const n=Math.sin(t*3.2+seed);tilt+=(.07+.02*n)*e;sway+=(8+5*n)*e}
+  else if(gest==='hug'){const r=Math.sin(t*2.4+seed);tilt+=r*.05*e;sway+=r*9*e;sq-=.02*e}}
  if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy:JUMPY.includes(action)?hs.dy:0,sq,speak,listen});return}
  const P_=PAL[c.kind]||PAL.rabbit,{base,shade,inner,line}=P_;
  const LEG=c.kind==='bear'?22:26;
@@ -821,6 +830,7 @@ function blurred(fn,amount,keepAlpha){
  const k=Math.max(2,Math.round(amount)),sw=Math.round(VW/k),sh=Math.round(VH/k);
  BL.small.width=sw;BL.small.height=sh;const sx=BL.small.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(BL.full,0,0,sw,sh);
  main.save();main.setTransform(1,0,0,1,0,0);main.imageSmoothingQuality='high';main.drawImage(BL.small,0,0,VW,VH);main.restore()}
+const GHOST_STEP=3;  // أقصى مسافة (بوحدات العالم) بين نسختين متتاليتين من ضبابية الحركة
 function motionBlur(draw,t,N,shutter){
  const main=g,T=main.getTransform(),mk=()=>{const c=document.createElement('canvas');c.width=VW;c.height=VH;return c};
  if(!BL.mbA){BL.mbA=mk();BL.mbB=mk()}
@@ -944,9 +954,13 @@ function drawFrame(story,si,t){
   const xAt=from!==a.x?(τ=>(from+(a.x-from)*ease(τ/(sc.duration*.55)))*W):null;
   const st={xAt,travel:moving,peakV:xAt?Math.abs(a.x-from)*W/(sc.duration*.55)*1.5:0,x:px,y:ay*H,mood:a.mood||'happy',action:walking&&c.kind!=='star'?'walk':(a.action||'idle'),talk:talking?Math.abs(Math.sin(t*13))*Math.abs(Math.sin(t*3.1)):0,vis,visM:sc.lipsync?visMorph(sc.lipsync[a.who],t):null,face:fc,look,moving:walking,hold,beat:sc.beat,bt:(sc.t0||0)+t,speaking:talking||acting||(vis&&vis!=='X'),listening:!!(sc.lipsync&&Object.keys(sc.lipsync).some(w=>w!==a.who&&cueAt(sc.lipsync[w],t)!=='X'))||(sc.acting||[]).some(q=>q[0]!==a.who&&t>=q[1]&&t<q[2])};
   // ضبابية الحركة: إن تحركت الشخصية بسرعة نرسمها عدة مرات داخل زمن الغالق (نصف إطار) ونمزجها
-  const bY=τ=>JUMPY.includes(st.action)?hopState(st.action,{...st,bt:(sc.t0||0)+τ},τ,i*1.7).dy:0,f1=1/30;
+  const bY=τ=>{if(!JUMPY.includes(st.action))return 0;const h=hopState(st.action,{...st,bt:(sc.t0||0)+τ},τ,i*1.7);return h.dy-318*(h.sq-1)},f1=1/30;  // حركة الرأس: الحوض + المط والضغط
   const disp=Math.abs(bY(t)-bY(t-f1))+(xAt?Math.abs(xAt(t)-xAt(t-f1)):0)+(st.action==='spin'?28:0);
-  if(disp>7&&c.kind!=='star'){const sp=st.action==='spin',N=disp>20&&!sp?5:3;motionBlur(tt=>{const s2={...st,bt:(sc.t0||0)+tt,x:xAt?xAt(tt):px};character(c,s2,tt,i*1.7);st.hand=s2.hand},t,N,f1*(sp?.3:.5))}
+  if(disp>7&&c.kind!=='star'){const sp=st.action==='spin',N=disp>20&&!sp?5:3;
+   // نسخ الضبابية متقاربة (درس مراجعة الشخصيات ١): نسختان متباعدتان تُظهران عينين مزدوجتين «شبحاً» عند الهبوط، فنقصّر الغالق حتى
+   // لا تتجاوز المسافة بين نسختين متتاليتين GHOST_STEP
+   const sh=Math.min(sp?.3:.5,(N-1)*GHOST_STEP/disp);
+   motionBlur(tt=>{const s2={...st,bt:(sc.t0||0)+tt,x:xAt?xAt(tt):px};character(c,s2,tt,i*1.7);st.hand=s2.hand},t,N,f1*sh)}
   else character(c,st,t,i*1.7);
   o.hand=st.hand;
   if(a.bubble)bubble(a,c,px,ay*H,t,sc)});
