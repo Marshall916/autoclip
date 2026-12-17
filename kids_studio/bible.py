@@ -43,7 +43,7 @@ PLACES: dict[str, dict] = {
     "grandma":      {"name": "بيت الجدة", "bg": "majlis"},
     "village":      {"name": "الحيّ", "bg": {"morning": "village", "day": "village", "evening": "sunset", "night": "night"}},
     "beach":        {"name": "الشاطئ", "bg": {"morning": "beach", "day": "beach", "evening": "sunset", "night": "night"}},
-    "forest":       {"name": "الغابة", "bg": {"morning": "forest", "day": "forest", "evening": "sunset", "night": "night"}},
+    "forest":       {"name": "الغابة", "bg": "forest"},   # يرسم وقت اليوم بنفسه (ep008)
     "night_sky":    {"name": "السماء ليلاً", "bg": {"morning": "night", "day": "night", "evening": "night", "night": "night"}},
     "snow":         {"name": "الثلج", "bg": {"morning": "snow", "day": "snow", "evening": "snow", "night": "night"}},
 }

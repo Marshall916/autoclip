@@ -872,6 +872,37 @@ def test_plant_prop_grows_through_stages():
     assert changed(seed, flower) > 3 * changed(seed, sprout) > 0    # الساق والزهرة أكبر بكثير من البرعم
 
 
+# ---------- ep008: الفانوس ينطفئ ويضيء (level)، والغابة ترسم وقت اليوم بنفسها (لا سياج حديقة في الليل)
+def test_lantern_level_and_forest_time_of_day():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    assert bible.place_background("forest", "night") == ("forest", "night")
+
+    def story(tod="night", props=()):
+        sc = {"background": "forest", "tod": tod, "duration": 6, "tin": "cut", "tout": "cut",
+              "actors": [{"who": "nono", "x": .45}], "props": list(props)}
+        return {"format": "episode", "characters": characters(), "scenes": [sc]}
+
+    def pix(png):
+        return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)
+
+    lamp = lambda lev: [{"kind": "lantern", "held_by": "nono", "level": lev}]
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        off, on = (pix(make.grab(pg, story(props=lamp(lev)), 0, 2)) for lev in (0, 1))
+        day, night = (pix(make.grab(pg, story(tod), 0, 2)) for tod in ("day", "night"))
+        b.close()
+    bright = lambda a: a.sum(2).mean()
+    assert bright(on) > bright(off) + 2           # الفانوس المضاء يضيء ما حوله
+    sky = lambda a: a[:200].sum(2).mean()
+    assert sky(night) < .6 * sky(day)             # سماء الليل داكنة فعلاً
+    assert bright(night) < bright(day)
+
+
 def test_tashkeel_ep007_patience_words():
     from kids_studio import tashkeel as T
     model = "مَتَى تَكَبَّرَ؟ رَكِضَتْ وَقَالَتْ سَأَصْبَرُ، إِذِنْ لَأَرَى بِرَعَمٌ وَالْمَطِرُ يُفْسِّدُ"
