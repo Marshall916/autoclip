@@ -132,6 +132,20 @@ def _speed(sig: np.ndarray, factor: float, tmp: Path, name: str) -> np.ndarray:
     return read_wav(b).mean(1)
 
 
+# قوس الصوت عبر الحلقة (من أول «مشاهدة» لـep008s: جزء الهدوء كان الأعلى صوتاً، ‎−13.4 LUFS مقابل ‎−15.5 في الخطّاف):
+# الراوي يخفض صوته قليلاً في الهدوء قبل النوم وفي الوداع، فيكون الهدوء الأهدأ لا الأعلى
+NARR_RMS = 0.12
+NARR_GAIN_DB = {"calm": -2.5, "outro": -1.5}
+
+
+def level(sig: np.ndarray, kind: str) -> np.ndarray:
+    """يسوّي علوّ الجملة على NARR_RMS ثم يطبّق قوس الصوت حسب الجزء."""
+    rms = np.sqrt((sig ** 2).mean()) if len(sig) else 0
+    if rms > 0:
+        sig = sig * (NARR_RMS / rms) * 10 ** (NARR_GAIN_DB.get(kind, 0.0) / 20)
+    return sig
+
+
 def build(ep: dict, out: Path, sung_notes=None, voice_key: str | None = None, log=print) -> voice.VoiceTrack:
     """يركّب صوت الراوي على زمن الحلقة، ويعيد أزمنة التمثيل لكل لقطة (acting)."""
     vk = voice_key or bank()["narrator"]
@@ -169,9 +183,7 @@ def build(ep: dict, out: Path, sung_notes=None, voice_key: str | None = None, lo
                         sig = sig[: int(room * SR)]
                         sig[-int(.06 * SR):] *= np.linspace(1, 0, int(.06 * SR))
                 sig = voice.polish(sig, "narrator")
-                rms = np.sqrt((sig ** 2).mean()) if len(sig) else 0
-                if rms > 0:
-                    sig *= 0.12 / rms
+                sig = level(sig, kind)
                 i0 = int((a + START) * SR)
                 mix[i0:i0 + len(sig)] += sig[: len(mix) - i0]
                 track.lines += 1

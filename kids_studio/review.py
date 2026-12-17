@@ -8,7 +8,8 @@
 - crowded: وجهان متراكبان حتى يختفي أحدهما خلف الآخر.
 - blocked: غرض كبير على الأرض (قلعة رملية...) أمام جسد شخصية فيحجبه (من ep006: القلعة غطّت بطن دبدوب ونونو
   في الختام ولم يلتقطها الفحص لأنه كان ينظر إلى الوجوه فقط).
-- prop_cut: غرض على الأرض نصفه خارج الإطار (كومة البذرة في ep007s).
+- prop_cut: غرض على الأرض نصفه خارج الإطار (كومة البذرة في ep007s)، أو غرض في اليد مقطوع عند الحافة (فانوس ep008).
+- edge: الوجه كامل لكن الجسد (أذن، ذراع، كتف) مقطوع عند الحافة: الجار «نصفه خارج» في لقطات الشخصين المتوسطة (ep008).
 - missing: شخصية أعطاها المؤلف حركة في اللقطة لكنها خارج الإطار طوال اللقطة (من ep007: لقطة متوسطة على المتكلمة
   أخرجت مشمش وهي تعانق؛ كان الفحص يعدّ «خارج الإطار كلياً» مقبولاً دائماً).
 لا تُوقف الإخراج: تطبع تحذيرات في preview وmake، والأمر review يعرضها وحدها.
@@ -42,6 +43,8 @@ NAMES = {"nono": "نونو", "mishmish": "مشمش", "dabdoub": "دبدوب", "l
 
 
 OUT = 1.9                  # خروج 1.9 نصف قطر عن الحافة = الوجه خارج الإطار كلياً
+SIL = 1.3                  # الصورة الظلية (أذنان، خصلتا القطة، الذراعان) تمتد نحو 1.3 نصف قطر عن مركز الوجه
+SIL_CLIP = .1              # درس ep008: جسد مقطوع عند الحافة بأكثر من 10٪ من نصف القطر والوجه كامل = «edge» (الجار نصفه خارج)
 
 
 def off_frame(f: dict, W: float, H: float) -> float:
@@ -60,6 +63,8 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
             continue                       # خارج اللقطة كلياً: مقبول (ليست في هذه اللقطة)
         if over > f["r"] * EDGE:
             out.append(Issue(shot, t, "cut", f["who"], f"وجه {name} مقطوع عند حافة الإطار"))
+        elif max(f["r"] * SIL - f["x"], f["x"] + f["r"] * SIL - W, 0) > f["r"] * SIL_CLIP:
+            out.append(Issue(shot, t, "edge", f["who"], f"جسد {name} مقطوع عند حافة الإطار (الوجه كامل)"))
         for p in lay["props"]:
             d = math.hypot(p["x"] - f["x"], p["y"] - f["y"])
             if d < f["r"] * CORE + p["r"] * .5:
@@ -68,7 +73,8 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
                 out.append(Issue(shot, t, "blocked", f["who"], f"الغرض «{p['kind']}» يحجب جسد {name}"))
     for p in lay["props"]:                 # درس ep007: كومة البذرة نصفها خارج الإطار العمودي (x=.75 في الشورتس)
         tall = p.get("held_by") and p["kind"] == "umbrella" and 0 <= p["x"] <= W and p["y"] - p["r"] * .6 < 0   # قبة المظلة فوق الإطار
-        if tall or not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
+        held_cut = p.get("held_by") and p["kind"] != "umbrella" and (p["x"] - p["r"] * .4 < 0 or p["x"] + p["r"] * .4 > W)   # ep008: الفانوس في اليد عند الحافة
+        if tall or held_cut or not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
             out.append(Issue(shot, t, "prop_cut", p["kind"], f"الغرض «{p['kind']}» مقطوع عند حافة الإطار"))
     for i, a in enumerate(faces):
         for b in faces[i + 1:]:
@@ -99,7 +105,7 @@ def story_issues(story: dict, pg) -> list[Issue]:
             lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, i, t])
             seen_on |= {f["who"] for f in lay["faces"] if off_frame(f, lay["W"], lay["H"]) < f["r"] * OUT}
             for iss in frame_issues(lay, i, t):
-                if iss.kind == "cut" and iss.who in entering and k < .6:
+                if iss.kind in ("cut", "edge") and iss.who in entering and k < .6:
                     continue
                 key = (iss.shot, iss.kind, iss.who)
                 if key not in seen:

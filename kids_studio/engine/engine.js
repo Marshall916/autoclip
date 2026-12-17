@@ -827,6 +827,18 @@ function foreground(bg,t){
 let TOD='day';
 function cueAt(list,t){if(!list)return null;for(const c of list)if(t>=c[0]&&t<c[1])return c[2];return 'X'}
 const SHOTZ={wide:1,medium:1.38,close:1.85},SHOTV={wide:1.08,medium:1.38,close:1.75};
+const SIL_R=175,HOLD_R=1.3;   // نصف قطر الصورة الظلية بوحدات العالم (الوجه 135 + الأذن/الكتف)، ويتسع 1.3× لمن يحمل غرضاً
+// لا وجه نصفه في الإطار (درس ep005 عمودياً، ep008 أفقياً): إن اتسع الإطار للجميع نُزيح الكاميرا قليلاً ليظهروا كاملين،
+// وإلا نُخرج الجار كله بدل أن يبقى مقطوعاً عند الحافة، ما دامت الشخصية المحددة ظاهرة. half: نصف عرض الإطار في العالم
+function keepWhole(fx,fo,acts,half,sc){
+ const hold=o=>(sc.props||[]).some(q=>q.held_by===o.a.who)?HOLD_R:1,Rs=o=>SIL_R*(o.c.scale||1)*hold(o),Rf=o=>135*(o.c.scale||1);
+ const os=acts.filter(o=>o!==fo&&o.a.x>=0&&o.a.x<=1);if(!os.length)return fx;
+ const span=R=>{const all=[fo,...os];return[Math.min(...all.map(o=>o.px-R(o))),Math.max(...all.map(o=>o.px+R(o)))]};
+ const [lo,hi]=span(Rs),[lo2,hi2]=span(Rf);
+ if(hi-lo<=2*half)return clamp(fx,hi-half,lo+half);               // الجميع بصورهم الظلية كاملة
+ if(hi2-lo2<=2*half)return clamp((lo+hi)/2,hi2-half,lo2+half);    // الوجوه كاملة، والقصّ الصغير في الأطراف موزَّع على الجانبين
+ for(const o of os){const d=o.px-fx,m=Rs(o);if(Math.abs(d)>half-m&&Math.abs(d)<half+m){const nf=o.px-Math.sign(d)*(half+m);if(Math.abs(fo.px-nf)<=half-Rs(fo)||Math.abs(fo.px-nf)<=half-Rf(fo))fx=nf}}
+ return fx}
 // عمق الميدان بسرعة: نرسم في لوحة جانبية بنفس الكاميرا، ثم نصغّرها ونكبّرها (تنعيم = تضبيب).
 // مرشح blur في Canvas بطيء جداً بلا بطاقة رسومات (~10ث للإطار)، وهذه الطريقة ~15ms.
 const BL={};
@@ -931,19 +943,21 @@ function drawFrame(story,si,t){
   g.translate(VW/2,VH/2);g.rotate(cam.angle);g.scale(1.012,1.012);g.translate(-VW/2+cam.x,-VH/2+cam.y)}
  if(VERT){let base=SHOTV[sc.shot||'wide']||1.08,fx=W/2,fy=H*.62;
   // اللقطة الواسعة تتسع لكل من على الأرض وتقترب حين يقلّ عددهم
-  if(!fo){const xs=acts.filter(o=>o.a.x>=0&&o.a.x<=1).map(o=>o.a.x*W);if(xs.length){const lo=Math.min(...xs),hi=Math.max(...xs);fx=(lo+hi)/2;if((sc.shot||'wide')==='wide')base=clamp(VW/(hi-lo+360),.9,1.3)}}
+  // (الحافة تُحسب بالصورة الظلية لا بمركز الوجه: كانت أذن أو ذراع الطرفيّ تُقصّ قليلاً في لقطات الثلاثة — ep005/ep006/ep007s/ep008s)
+  if(!fo){const os=acts.filter(o=>o.a.x>=0&&o.a.x<=1),Rs=o=>SIL_R*(o.c.scale||1)*((sc.props||[]).some(q=>q.held_by===o.a.who)?HOLD_R:1);
+   if(os.length){const lo=Math.min(...os.map(o=>o.a.x*W-Rs(o))),hi=Math.max(...os.map(o=>o.a.x*W+Rs(o)));fx=(lo+hi)/2;if((sc.shot||'wide')==='wide')base=clamp(VW/((hi-lo+40)*Math.max(z0,z1)),.9,1.3)}}   // ×z1: الدفع البطيء للأمام يضيّق الإطار في آخر اللقطة
   const zz=base*(z0+(z1-z0)*ease(p));
   if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?260:180)*sc_}
   // لا وجه نصفه في الإطار (درس ep005): إن اتسع الإطار للجميع نُزيحه قليلاً ليظهروا كاملين،
   // وإلا نُخرج الجار كله بدل أن يبقى مقطوعاً عند الحافة، ما دامت الشخصية المحددة ظاهرة
-  if(fo){const half=VW/2/zz,R=o=>135*(o.c.scale||1),mf=R(fo),os=acts.filter(o=>o!==fo&&o.a.x>=0&&o.a.x<=1);   // R: نصف قطر الوجه في العالم
-   if(os.length){const lo=Math.min(fo.px-mf,...os.map(o=>o.px-R(o))),hi=Math.max(fo.px+mf,...os.map(o=>o.px+R(o)));
-    if(hi-lo<=2*half)fx=clamp(fx,hi-half,lo+half);
-    else for(const o of os){const d=o.px-fx,m=R(o);if(Math.abs(d)>half-m&&Math.abs(d)<half+m){const nf=o.px-Math.sign(d)*(half+m);if(Math.abs(fo.px-nf)<=half-mf)fx=nf}}}}
+  if(fo)fx=keepWhole(fx,fo,acts,VW/2/zz,sc);
   fx=clamp(fx,VW/(2*zz),W-VW/(2*zz));let ys=VH*.6;const gb=VH-250;if(ys+(H-fy)*zz<gb)ys=gb-(H-fy)*zz;
   g.translate(VW/2,ys);g.scale(zz,zz);g.translate(-fx,-fy);VTOP=fy-ys/zz;VBOT=fy+(VH-ys)/zz;VL=fx-VW/2/zz;VR=fx+VW/2/zz}
  else if(Z===1&&!fo){g.translate(W/2,H*.62);g.scale(z,z);g.translate(-W/2,-H*.62)}
  else{let fx=W/2,fy=H*.62;if(fo){const sc_=fo.c.scale||1;fx=fo.px;fy=fo.c.kind==='star'?fo.ay*H-200*sc_:fo.ay*H-(sc.shot==='close'?280:200)*sc_}
+  // درس ep008: الأفقي أيضاً. هنا نصف القطر هو الصورة الظلية كلها (أذن، كتف، الفانوس في اليد) لا الوجه وحده،
+  // لأن المراجعة كانت ترى الوجه كاملاً بينما جسد الجار وفانوسه مقطوعان عند الحافة
+  if(fo)fx=keepWhole(fx,fo,acts,W/2/z,sc);
   fx=clamp(fx,W/(2*z),W-W/(2*z));fy=clamp(fy,H/(2*z),H-H/(2*z));g.translate(W/2,H/2);g.scale(z,z);g.translate(-fx,-fy)}
  PAN=sc.pan?sc.pan[0]+(sc.pan[1]-sc.pan[0])*p:0;const CAM=g.getTransform();LAYOUT.cam=CAM;
  // عمق الميدان: الخلفية تضبب قليلاً في اللقطة المتوسطة والقريبة فتبرز الشخصية

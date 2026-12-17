@@ -11,6 +11,7 @@
 - thin: نسبة الوقت الذي يكون فيه عرض الشخصية أقل من نصف طولها (الدوران كان 36٪ خطاً رفيعاً).
 - ghost: أكبر مسافة بين نسختين متتاليتين من ضبابية الحركة: إن كبرت ظهرت عينان مزدوجتان (شبح) عند الهبوط.
 - life: حركة الرأس في الإيماءة ÷ حركته واقفاً. 1.0 = الذراع وحدها تتحرك والجسد تمثال.
+- slide: انزلاق القدم المرتكزة أثناء المشي الفعلي (متوسط حركتها الأفقية في الإطار بنصف قطر الوجه). القدم على الأرض لا تنزلق.
 الصور لعين المراجِع: المقاييس لا تحكم على الجمال، وما تراه العين يُسجَّل في CAST_REVIEW.md.
 """
 from __future__ import annotations
@@ -27,10 +28,11 @@ START = 1.0          # بعد دخول الإيماءة (easeOutBack ينتهي 
 MOODS = ("happy", "laugh", "surprised", "sad", "crying", "worried", "shy", "angry", "proud", "thinking", "sleepy")
 ACTIONS = ("idle", "walk", "hop", "jump", "cheer", "spin", "wave", "clap", "arms_up", "point", "hug")
 GESTURES = ("wave", "clap", "arms_up", "point", "hug")
-LIMITS = {"pop": .35, "thin": .10, "ghost": .06, "life": 1.8}
+LIMITS = {"pop": .35, "thin": .10, "ghost": .06, "life": 1.8, "slide": .03}
 NAMES = {"nono": "نونو", "mishmish": "مشمش", "dabdoub": "دبدوب", "lamaa": "لمعة", "mama": "ماما نجمة"}
 
 _RAW = "([s,t,w])=>{window.layout(s,0,t);return LAYOUT.faces.filter(f=>f.who===w).map(f=>[f.x,f.y,f.r,f.w??1])}"
+_FEET = "([s,t,w])=>{const L=window.layout(s,0,t);return {feet:L.feet.filter(f=>f.who===w).map(f=>[f.k,f.x,f.lift]),r:(L.faces.filter(f=>f.who===w).slice(-1)[0]||{r:1}).r}}"
 
 
 def scene(cast: dict, who: str, action: str = "idle", mood: str = "happy", shot: str = "wide") -> dict:
@@ -51,6 +53,22 @@ def measure(pg, cast: dict, who: str, action: str, secs: float = SECS) -> dict:
     return {"who": who, "action": action, "motion": round(sum(v) / len(v), 4), "pop": round(pop, 3),
             "thin": round(sum(f[3] < .5 for f in last) / len(last), 3), "min_w": round(min(f[3] for f in last), 2),
             "ghost": round(ghost, 3)}
+
+
+def slide(pg, cast: dict, who: str, secs: float = 2.5) -> float | None:
+    """انزلاق القدم المرتكزة (lift < 2) في مشية حقيقية من x=.15 إلى x=.85، بنصف قطر الوجه لكل إطار. None للنجوم."""
+    if cast.get(who, {}).get("kind") == "star":
+        return None
+    st = scene(cast, who, "idle")
+    st["scenes"][0]["actors"][0].update({"from": .15, "x": .85})
+    prev, moves = None, []
+    for k in range(int(.5 * FPS), int((.5 + secs) * FPS)):
+        L = pg.evaluate(_FEET, [st, k / FPS, who])
+        cur = {f[0]: (f[1], f[2]) for f in L["feet"]}
+        if prev:
+            moves += [abs(cur[j][0] - prev[j][0]) / L["r"] for j in cur if j in prev and cur[j][1] < 2 and prev[j][1] < 2]
+        prev = cur
+    return round(sum(moves) / len(moves), 4) if moves else 0.0
 
 
 def add_life(rows: list[dict]) -> list[dict]:
@@ -75,6 +93,8 @@ def issues(rows: list[dict], cast: dict | None = None) -> list[str]:
         star = cast and cast.get(r["who"], {}).get("kind") == "star"
         if "life" in r and not star and r["life"] < LIMITS["life"]:
             out.append(f"{name}/{a}: الجسد لا يشارك في الإيماءة (حركة الرأس {r['life']}× الوقوف) — يبدو تمثالاً تتحرك ذراعه")
+        if a == "walk" and (r.get("slide") or 0) > LIMITS["slide"]:
+            out.append(f"{name}/walk: القدم المرتكزة تنزلق على الأرض ({r['slide']} > {LIMITS['slide']}) — المشية «تتزحلق»")
     return out
 
 
@@ -91,6 +111,9 @@ def usage(ep: dict | None) -> Counter:
 
 def review(pg, cast: dict, who: list[str] | None = None, actions=ACTIONS, secs: float = SECS) -> list[dict]:
     rows = [measure(pg, cast, w, a, secs) for w in (who or list(cast)) for a in actions]
+    for r in rows:
+        if r["action"] == "walk":
+            r["slide"] = slide(pg, cast, r["who"])
     return add_life(rows)
 
 
@@ -136,9 +159,9 @@ def motion_sheet(pg, cast: dict, out: Path, who=("nono", "dabdoub"), actions=ACT
 
 
 def table(rows: list[dict], use: Counter | None = None) -> str:
-    head = "| الشخصية | الحركة | مرات في الحلقة | motion | pop | thin | ghost | life |\n|---|---|---|---|---|---|---|---|\n"
+    head = "| الشخصية | الحركة | مرات في الحلقة | motion | pop | thin | ghost | life | slide |\n|---|---|---|---|---|---|---|---|---|\n"
     line = lambda r: (f"| {NAMES.get(r['who'], r['who'])} | {r['action']} | {(use or {}).get('action:' + r['action'], '')} | "
-                      f"{r['motion']} | {r['pop']} | {r['thin']} | {r['ghost']} | {r.get('life', '')} |")
+                      f"{r['motion']} | {r['pop']} | {r['thin']} | {r['ghost']} | {r.get('life', '')} | {r.get('slide', '') if r.get('slide') is not None else ''} |")
     return head + "\n".join(line(r) for r in rows)
 
 
@@ -157,7 +180,7 @@ def run(out_dir: str | Path, ep: dict | None = None) -> tuple[Path, list[str]]:
         b.close()
     found, use = issues(rows, cast), usage(ep)
     md = ["# مراجعة الشخصيات والحركة", "",
-          f"الحدود: pop ≤ {LIMITS['pop']}، thin ≤ {LIMITS['thin']:.0%}، ghost ≤ {LIMITS['ghost']}، life ≥ {LIMITS['life']} (الإيماءات)", ""]
+          f"الحدود: pop ≤ {LIMITS['pop']}، thin ≤ {LIMITS['thin']:.0%}، ghost ≤ {LIMITS['ghost']}، life ≥ {LIMITS['life']} (الإيماءات)، slide ≤ {LIMITS['slide']} (المشي)", ""]
     if use:
         top = ", ".join(f"{k.split(':')[1]} ×{v}" for k, v in use.most_common() if k.startswith("mood:"))
         md += [f"الأمزجة في الحلقة: {top}", ""]

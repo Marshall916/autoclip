@@ -796,7 +796,7 @@ def test_review_flags_ground_prop_blocking_body():
     nono = {"who": "nono", "x": 732, "y": 1042, "r": 164}
     castle = {"kind": "sandcastle", "held_by": None, "x": 585, "y": 1416, "r": 259}   # ختام ep006 كما رُسم أولاً
     assert [i.kind for i in review.frame_issues(lay([nono], [castle]), 0, 1)] == ["blocked"]
-    assert review.frame_issues(lay([dict(nono, x=907)], [castle]), 0, 1) == []          # بعد إبعادهما: لا حجب
+    assert "blocked" not in [i.kind for i in review.frame_issues(lay([dict(nono, x=907)], [castle]), 0, 1)]   # بعد إبعادهما: لا حجب
     assert review.frame_issues(lay([nono], [dict(castle, r=60)]), 0, 1) == []            # غرض صغير عند القدمين مقبول
     assert review.frame_issues(lay([nono], [dict(castle, held_by="nono")]), 0, 1) == []  # المحمول في اليد مقبول
 
@@ -1269,3 +1269,89 @@ def test_watch_timeline_and_flagged_times():
                                  {"message": "4 مقطع انتقال قصير"}]}}
     assert watch.flagged_times(qa) == [206.0, 207.2, 208.2]
     assert watch.flagged_times(None) == [] and watch.stamp(83.4) == "01:23.4"
+
+
+# ---------- درس ep008 (٢): الجار «نصفه خارج» في اللقطة الأفقية المتوسطة — الوجه كامل لكن الجسد والفانوس مقطوعان
+def test_review_flags_clipped_body_and_held_prop():
+    from kids_studio import review
+    lay = lambda faces, props=(): {"W": 1920, "H": 1080, "faces": faces, "props": list(props)}
+    nono = {"who": "nono", "x": 143, "y": 560, "r": 169}            # لقطة 24 في ep008 قبل الإصلاح: الوجه داخل الإطار، الأذن والكتف خارجه
+    assert [i.kind for i in review.frame_issues(lay([nono]), 0, 3)] == ["edge"]
+    assert review.frame_issues(lay([{**nono, "x": 314}]), 0, 3) == []
+    lantern = {"kind": "lantern", "held_by": "nono", "x": 1900, "y": 600, "r": 99}
+    assert [i.kind for i in review.frame_issues(lay([], [lantern]), 0, 3)] == ["prop_cut"]
+    assert review.frame_issues(lay([], [{**lantern, "x": 1690}]), 0, 3) == []
+
+
+def test_landscape_medium_shot_keeps_neighbour_and_lantern_whole():
+    """لقطة 24 من ep008: ماما في البؤرة ونونو يحمل الفانوس عند x=.3 — كانت الكاميرا تتركه مقطوعاً عند الحافة اليسرى."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio import review
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    sc = {"background": "forest", "tod": "night", "duration": 6, "shot": "medium", "focus": "mama", "tin": "cut", "tout": "cut",
+          "actors": [{"who": "mama", "x": .6}, {"who": "nono", "x": .3, "mood": "worried"}],
+          "props": [{"kind": "lantern", "held_by": "nono", "level": 0}]}
+    story = {"format": "episode", "characters": characters(), "scenes": [sc]}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        issues = review.story_issues(story, pg)
+        lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, 0, 3])
+        b.close()
+    assert issues == []
+    nono = next(f for f in lay["faces"] if f["who"] == "nono")
+    assert nono["x"] - review.SIL * nono["r"] >= 0                     # كان x=143 مع r=169: الأذن والكتف خارج الإطار
+    lantern = next(q for q in lay["props"] if q["kind"] == "lantern")
+    assert lantern["x"] - lantern["r"] >= 0
+
+
+# ---------- قوس الصوت: الهدوء قبل النوم أهدأ من القصة (كان الأعلى صوتاً في ep008s: ‎−13.4 LUFS)
+def test_narration_level_arc_makes_calm_softest():
+    import numpy as np
+    from kids_studio import narration
+    rng = np.random.default_rng(3)
+    raw = rng.normal(0, .3, 24000).astype(np.float32)
+    rms = lambda s: float(np.sqrt((s ** 2).mean()))
+    assert abs(rms(narration.level(raw.copy(), "act1")) - narration.NARR_RMS) < 1e-3
+    db = lambda kind: 20 * np.log10(rms(narration.level(raw.copy(), kind)) / narration.NARR_RMS)
+    assert abs(db("calm") + 2.5) < .05 and abs(db("outro") + 1.5) < .05
+    assert db("calm") < db("outro") < 0 and abs(db("song_a")) < 1e-4
+    assert len(narration.level(np.zeros(0, dtype=np.float32), "calm")) == 0
+
+
+# ---------- انزلاق القدم: القدم المرتكزة لا تتزحلق أثناء المشي
+def test_cast_walk_has_no_foot_slide():
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    ch = characters()
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        s = cast.slide(pg, ch, "nono", secs=1.5)
+        rows = cast.review(pg, ch, who=["dabdoub"], actions=("walk",), secs=1.5)
+        b.close()
+    assert 0 <= s <= cast.LIMITS["slide"]
+    assert rows[0]["slide"] is not None and rows[0]["slide"] <= cast.LIMITS["slide"]
+    assert cast.issues(rows, ch) == []
+    assert cast.issues([{**rows[0], "slide": .2}], ch) and "تنزلق" in cast.issues([{**rows[0], "slide": .2}], ch)[0]
+
+
+def test_shorts_wide_three_shot_keeps_end_silhouettes_whole():
+    """لقطة 17 من ep008s: ثلاثة يمشون معاً في الشورتس — كانت ذراع دبدوب وأذنه عند الحافة اليمنى مقصوصتين مع الدفع للأمام."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio import review
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    sc = {"background": "forest", "tod": "night", "duration": 5, "tin": "cut", "tout": "cut",
+          "actors": [{"who": "nono", "x": .35, "action": "walk"}, {"who": "mishmish", "x": .5, "action": "walk"}, {"who": "dabdoub", "x": .65, "action": "walk"}],
+          "props": [{"kind": "lantern", "held_by": "nono", "level": 1}]}
+    story = {"format": "shorts", "characters": characters(), "scenes": [sc]}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        issues = review.story_issues(story, pg)
+        lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, 0, 4.9])
+        b.close()
+    assert issues == []
+    for f in lay["faces"]:
+        assert f["x"] - review.SIL * f["r"] >= -review.SIL_CLIP * f["r"] and f["x"] + review.SIL * f["r"] <= lay["W"] + review.SIL_CLIP * f["r"]
