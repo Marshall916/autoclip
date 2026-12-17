@@ -1227,3 +1227,45 @@ def test_proud_face_has_open_eyes():
         happy, proud = eyes("happy"), eyes("proud")
         b.close()
     assert proud > .85 * happy
+
+
+# ---------- من أداة المستخدم khayal-studio: بتلات وثلج وشهاب، داخل الإطار الأفقي والعمودي
+def test_khayal_effects_render_in_both_formats():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    assert {"petals", "snow", "shooting_star"} <= bible.EFFECTS
+
+    def story(fx, fmt, bg="forest", tod="day"):
+        sc = {"background": bg, "tod": tod, "duration": 6, "effects": fx, "actors": [{"who": "dabdoub", "x": .5}], "props": []}
+        return {"format": fmt, "characters": characters(), "scenes": [sc]}
+
+    def pix(st, t=2.6):
+        return np.asarray(Image.open(io.BytesIO(make.grab(pg, st, 0, t))).convert("RGB")).astype(int)
+    white = lambda a: int(((a.min(2) > 185) & (a.max(2) - a.min(2) < 45)).sum())   # أبيض/أبيض شفاف فوق الأخضر
+    pink = lambda a: int(((a[..., 0] > 240) & (a[..., 1] > 140) & (a[..., 1] < 215) & (a[..., 2] > 180)).sum())
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        for fmt in ("episode", "shorts"):
+            assert white(pix(story(["snow"], fmt))) > white(pix(story([], fmt))) + 1500
+            assert pink(pix(story(["petals"], fmt, "day"))) > pink(pix(story([], fmt, "day"))) + 100
+            night = story(["shooting_star"], fmt, tod="night")
+            assert white(pix(night, 2.6)) > white(pix(night, .5)) + 50     # الشهاب يعبر السماء بعد ربع المشهد
+        b.close()
+
+
+# ---------- مشاهدة الحلقة (من فكرة letmewatch): الخط الزمني من القصة واللحظات التي حذّر منها الفحص
+def test_watch_timeline_and_flagged_times():
+    from kids_studio import watch
+    ep = {"segments": [{"kind": "hook", "shots": [{"seconds": 6, "note": "n1", "narration": "جملة"}]},
+                       {"kind": "act1", "shots": [{"seconds": 5, "lines": [{"text": "أهلاً"}]}, {"seconds": 4}]}]}
+    tl = watch.timeline(ep)
+    assert [(s["n"], s["t0"], s["t1"], s["segment"]) for s in tl] == [(0, 0, 6, "hook"), (1, 6, 11, "act1"), (2, 11, 15, "act1")]
+    assert tl[1]["lines"] == "أهلاً"
+    qa = {"video": {"findings": [{"message": "3 حركة كبيرة داخل لقطة رآها الكاشف قطعاً (عند 206.0, 207.2, 208.2ث)"},
+                                 {"message": "4 مقطع انتقال قصير"}]}}
+    assert watch.flagged_times(qa) == [206.0, 207.2, 208.2]
+    assert watch.flagged_times(None) == [] and watch.stamp(83.4) == "01:23.4"

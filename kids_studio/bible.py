@@ -78,7 +78,8 @@ GESTURE_WORDS = (
     ("تلويح", "wave"), ("لوّح", "wave"), ("عناق", "hug"), ("حضن", "hug"), ("هتاف", "cheer"),
 )
 BUBBLES = {"heart", "house", "sun", "moon", "note", "flower", "zzz", "gift", "cake", "rain", "star", "?", "!"}
-EFFECTS = {"fireflies", "sparkles", "hearts", "confetti", "rain", "rainbow", "wave"}
+EFFECTS = {"fireflies", "sparkles", "hearts", "confetti", "rain", "rainbow", "wave",
+           "petals", "snow", "shooting_star"}   # الثلاثة الأخيرة من khayal-studio (أداة المستخدم)
 ENGINE_MUSIC = {"happy", "calm", "sad", "party", "adventure", "mystery", "lullaby", "triumph"}
 
 # المؤثرات الصوتية: أسماء دلالية يكتبها الكاتب ← أصوات المحرك

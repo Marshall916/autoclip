@@ -151,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--history")
     p = sub.add_parser("check"); p.add_argument("episode"); p.add_argument("--history"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("direct"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
+    p = sub.add_parser("watch", help="مشاهدة الحلقة بعد الإخراج: دفعات إطارات مربوطة بالقصة + علوّ الصوت لكل جزء"); p.add_argument("video"); p.add_argument("--episode", required=True); p.add_argument("-o", "--out", required=True); p.add_argument("--qa")
     p = sub.add_parser("cast", help="مراجعة تصميم الشخصيات وديناميكية الحركة (بعد كل حلقة)"); p.add_argument("-o", "--out", required=True); p.add_argument("--episode")
     p = sub.add_parser("review", help="هل تظهر الوجوه كاملة وواضحة في كل لقطة وفي الصورة المصغّرة؟"); p.add_argument("episode")
     p = sub.add_parser("preview"); p.add_argument("episode"); p.add_argument("-o", "--out", required=True); p.add_argument("--captions", action="store_true")
@@ -205,6 +206,13 @@ def main(argv: list[str] | None = None) -> int:
             print("لوحة المصغرات:", render.preview(story, a.out))
             from . import review
             print(review.report(review.check_story(story)))
+        return 0
+    if a.cmd == "watch":
+        from . import watch
+        qa = a.qa or str(Path(a.video).with_suffix(".qa.json"))
+        md = watch.run(a.video, load(a.episode), a.out, json.loads(Path(qa).read_text(encoding="utf-8")) if Path(qa).is_file() else None)
+        print(md.read_text(encoding="utf-8").split("## لحظات")[1] if "## لحظات" in md.read_text(encoding="utf-8") else "")
+        print("الدفعات والخط الزمني في:", a.out)
         return 0
     if a.cmd == "cast":
         from . import cast

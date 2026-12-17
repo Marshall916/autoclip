@@ -634,6 +634,14 @@ function effects(list,t,sc){
   if(f==='rain'){g.fillStyle='rgba(35,45,90,.28)';g.fillRect(VL-50,VTOP-50,VR-VL+100,VBOT-VTOP+100);g.strokeStyle='rgba(200,225,255,.8)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<170;i++){const y=(rnd(i+3)*H+t*(800+rnd(i+9)*400))%H,x=rnd(i)*W-y*.12;g.beginPath();g.moveTo(x,y);g.lineTo(x-12,y+50);g.stroke()}}
   if(f==='sparkles')for(let i=0;i<28;i++){const k=(t*.6+rnd(i))%1,x=ex(rnd(i+11)),y=Y0+rnd(i+22)*(820-Y0),r=Math.sin(k*Math.PI)*26;star(x,y,r,r*.25);g.fillStyle='#fff7b0';g.fill()}
   if(f==='hearts')for(let i=0;i<18;i++){const k=(t*.22+rnd(i))%1;g.globalAlpha=1-k;heart(ex(rnd(i+5))+Math.sin(t*2+i)*30,900-k*(900-Y0),1.2+rnd(i)*1.3,'#ff5c8a');g.globalAlpha=1}
+  // من أداة المستخدم «خيال ستوديو» (khayal-studio): بتلات وثلج وشهاب، مهدّأة لعمر 2–5 (أبطأ وأقل عدداً، ولا ومضات)
+  if(f==='petals')for(let i=0;i<46;i++){const span=VBOT-VTOP+160,k=((rnd(i+70)+t*(.035+rnd(i+71)*.045))%1),y=VTOP-80+k*span,x=ex(((rnd(i+72)*1.2+t*.02)%1.2)-.1)+Math.sin(t*1.2+i)*36,r=i<5?24:9+rnd(i+73)*8;
+   g.save();g.translate(x,y);g.rotate(t*1.4+i);g.scale(1,.55+.45*Math.abs(Math.sin(t*1.7+i)));g.beginPath();g.moveTo(0,-r);g.quadraticCurveTo(r*.9,0,0,r);g.quadraticCurveTo(-r*.9,0,0,-r);g.fillStyle=['#ffc1da','#ff9ec4','#ffe0ec'][i%3];g.globalAlpha=.9;g.fill();g.restore()}
+  if(f==='snow'){const span=VBOT-VTOP+40;for(let i=0;i<150;i++){const y=VTOP-20+(rnd(i+80)*span+t*(35+rnd(i+81)*55))%span,x=ex(rnd(i+82))+Math.sin(t*.9+i)*26,r=3+rnd(i+83)*rnd(i+84)*10;
+   g.globalAlpha=.85;el(x,y,r,r,'#ffffff');g.globalAlpha=1}}
+  if(f==='shooting_star'&&sc){const k=clamp((t-sc.duration*.25)/1.6);if(k>0&&k<1){const sy=(VERT?VTOP+120:40),x=ex(.18+k*.55),y=sy+k*230,a=Math.sin(k*Math.PI),q=g.createLinearGradient(x-240,y-100,x,y);
+   q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(255,255,240,'+a+')');g.strokeStyle=q;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(x-240,y-100);g.lineTo(x,y);g.stroke();
+   glow(x,y,46,'rgba(255,250,215,'+(.85*a)+')');star(x,y,16*a+4,6*a+2);g.fillStyle='rgba(255,247,190,'+a+')';g.fill()}}
   if(f==='confetti')for(let i=0;i<150;i++){const sp=1300-Y0+120,y=((rnd(i)*sp+t*(150+rnd(i+1)*170))%sp)+Y0-220,x=ex(rnd(i+2))+Math.sin(t*2+i)*40;g.save();g.translate(x,y);g.rotate(t*3+i);g.fillStyle=`hsl(${i*47%360},90%,60%)`;g.fillRect(-10,-6,20,12*Math.abs(Math.sin(t*4+i))+2);g.restore()}
  }
 }

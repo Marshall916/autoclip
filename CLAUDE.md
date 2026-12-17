@@ -10,6 +10,7 @@
 产品长期规划见 `ROADMAP.md`（账号 / 埋点 / 商业化分阶段）。当前阶段与现状见 `HANDOFF.md`。
 
 ## Kids Studio（儿童动画工具）
+- **组合技能**（`.claude/skills/`）：新视频用 `kids-episode`（从故事到汇报的完整流程），成片审看用 `kids-watch`（`python -m kids_studio watch`），持续升级用 `kids-evolve`（角色/运动复盘 + 经验 + 工具侦察）。它们合并了用户添加的 cartoon-studio、cartoon-video-routine、khayal-studio、letmewatch、vidiq-packaging-studio 的做法；与本文件冲突时以本文件为准。
 - **每次用户要一个新视频，都做一个新故事（不重做旧故事）并交付两个版本**（用户 2026-12 的长期要求）：
   1. **5 分钟完整版**：横屏 1920×1080，格式 `episode`（300 秒，9 段），剧集 `epNNN.json`；
   2. **Shorts 版**：竖屏 1080×1920，≤3 分钟（170 秒），剧集 `epNNNs.json`，`"adapted_from": "epNNN"`。
