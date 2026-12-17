@@ -16,7 +16,10 @@
      تُعامل كأنها تشكيل المؤلف لجذع الكلمة، ويُكمل النموذج ما تُرك بلا حركة (آخر الكلمة غالباً).
   ٥. uncertain(): كلمات يختلف فيها المحرّكان على حركات الجذع، أو كلمات ملتبسة (عَلَم/عِلْم)، ليشكّلها المؤلف
      قبل الإخراج. يعرضها الأمر check.
-إن لم تُثبَّت الحزمة يعمل libtashkeel وحده كما كان.
+  ٦. (جولة الأدوات ٤) محرّك ثالث CATT (Apache-2.0) يصوّت على حركات الجذع: إن اتفق مع libtashkeel ضد rawi
+     أُخذت قراءتهما (vote)، وuncertain() لا يعرض إلا ما اختلف فيه الثلاثة. القياس على ١٩٧ كلمة صعبة من حلقاتنا
+     دون القاموس: ٥٦% ← ٦٣% صحيحة، والكلمات المعروضة للمراجعة ٢٠٠ ← ٤٥.
+إن لم تُثبَّت الحزمة يعمل libtashkeel وحده كما كان، وإن غاب CATT يعمل المحرّكان كما كانا.
 """
 from __future__ import annotations
 
@@ -83,7 +86,39 @@ def tashkeel(text: str) -> str:
     rawi = _rawi()
     if rawi is None or not text.strip():
         return lib
-    return merge(text, rawi(_strip(text.strip())), lib)
+    bare = _strip(text.strip())
+    model, catt = rawi(bare), _catt()
+    if catt is not None:
+        model = vote(model, libtashkeel(bare), catt(bare))
+    return merge(text, model, lib)
+
+
+_PUNCT = "!؟?.,،:؛…\"«»()"
+_AR = re.compile("[\u0621-\u064a]")
+
+
+def vote(model: str, fallback: str, catt: str) -> str:
+    """(جولة الأدوات ٤) المحرّك الثالث CATT يحسم الخلاف على حركات الجذع بالأغلبية.
+    إن وافق rawi أحدَ المحرّكين يبقى كما هو؛ وإن انفرد بقراءة يؤخذ جذع CATT ويبقى آخر الكلمة (الإعراب) من rawi
+    لأنه أدق فيه. لا نغيّر إلا إذا اتفق CATT وlibtashkeel معاً (أغلبية حقيقية). CATT يحذف الترقيم والأرقام واللاتيني، فنطابق كلماته مع كلمات النص العربية بالترتيب."""
+    mw, fw, cw = _WORD.findall(model), _WORD.findall(fallback), _WORD.findall(catt)
+    ar = [k for k, w in enumerate(mw) if _AR.search(w)]
+    if len(mw) != len(fw) or len(ar) != len(cw):
+        return model
+    out = list(mw)
+    for k, c in zip(ar, cw):
+        a = mw[k]
+        core = a.strip(_PUNCT)
+        la, lc = _letters(core), _letters(c)
+        if len(la) < 2 or [x for x, _ in la] != [x for x, _ in lc]:
+            continue
+        sa, sc = _stem_vowels(a), _stem_vowels(c)
+        if sa == sc or sc != _stem_vowels(fw[k]):       # أغلبية حقيقية فقط: CATT وlibtashkeel معاً ضد rawi
+            continue
+        # CATT يحذف الشدة من مدخله أحياناً (لوّحت): الشدة التي وضعها rawi تبقى
+        stem = [x + (y if SHADDA in y or SHADDA not in ya else y + SHADDA) for (x, y), (_, ya) in zip(lc[:-1], la[:-1])]
+        out[k] = a.replace(core, "".join(stem) + "".join(x + y for x, y in la[-1:]), 1)
+    return " ".join(out)
 
 
 # نطق ثابت لأسماء الشخصيات وكلمات العائلة (بلا حركة إعراب في آخر الاسم: وقف طبيعي في حكايات الصغار)
@@ -101,6 +136,12 @@ STEMS = {"غضب": "غَضِبَ", "عانق": "عَانَقَ", "هتف": "هَ
          "اصبري": "اصْبِرِي", "بذرة": "بَذْرَة", "بذرتي": "بَذْرَتِي", "مطر": "مَطَر", "المطر": "الْمَطَر",
          "يفسد": "يُفْسِد", "برعم": "بُرْعُم", "البرعم": "الْبُرْعُم", "وردية": "وَرْدِيَّة", "تفتحت": "تَفَتَّحَتْ",
           "إذن": "إِذَنْ", "أرى": "أَرَى", "جلست": "جَلَسَتْ", "انتظرت": "انْتَظَرَتْ",
+         # من ep008: الليل والفانوس والشجاعة (لَعْبَ، تُخَفْ، فَانُوسِيٌّ، قَلَّقْتُ، صَدِّيق، شَجَاع، تُصْبِّحُونَ)
+         "لعب": "لَعِبَ", "تخف": "تَخَفْ", "نور": "نُور", "فانوس": "فَانُوس", "فانوسي": "فَانُوسِيْ", "زفير": "زَفِير", "شهيق": "شَهِيق",
+         "يضيء": "يُضِيء", "نجوم": "نُجُوم", "فوقنا": "فَوْقَنَا", "انطفأ": "انْطَفَأَ", "قلقت": "قَلِقَتْ",
+         "سألت": "سَأَلَتْ", "صديق": "صَدِيق", "تنفس": "تَنَفَّسَ", "نتنفس": "نَتَنَفَّس", "نمسك": "نُمْسِك",
+         "شجاع": "شُجَاع", "اتبعوني": "اتْبَعُونِي", "تصبحون": "تُصْبِحُونَ", "ودع": "وَدَّعَ", "خائف": "خَائِف",
+         "زهرة": "زَهْرَة",   # CATT وlibtashkeel معاً يقرآنها زُهْرَة
          # أدوات بنطق واحد يخطئ فيها النموذج أحياناً (لَنَّ، مَأْذَا)
          "لن": "لَنْ", "لم": "لَمْ", "هيا": "هَيَّا", "ماذا": "مَاذَا", "قال": "قَالَ", "قالت": "قَالَتْ"}
 # كلمات لها قراءتان شائعتان لا يفصل بينهما إلا المعنى: يشكّلها المؤلف دائماً
@@ -223,7 +264,60 @@ def uncertain(text: str) -> list[str]:
     rawi = _rawi()
     if rawi is None or not available() or not text.strip():
         return []
-    return disagreements(text, rawi(_strip(text.strip())), libtashkeel(text))
+    bare = _strip(text.strip())
+    model, lib = rawi(bare), libtashkeel(text)
+    words = disagreements(text, model, lib)
+    catt = _catt()
+    if catt is None or not words:
+        return words
+    # بثلاثة محرّكات: كلمة وافق فيها CATT أحدَهما حسمتها الأغلبية (vote)؛ تبقى التي اختلف فيها الثلاثة
+    cw = {w.strip(_PUNCT): w for w in _WORD.findall(catt(bare))}
+    mw = {_strip(w).strip(_PUNCT): w for w in _WORD.findall(model)}
+    fw = {_strip(w).strip(_PUNCT): w for w in _WORD.findall(lib)}
+    keep = []
+    for w in words:
+        c, m, f = next((v for k, v in cw.items() if _strip(k) == w), None), mw.get(w), fw.get(w)
+        if c is None or m is None or f is None or _stem_vowels(c) not in (_stem_vowels(m), _stem_vowels(f)) or w in HOMOGRAPHS:
+            keep.append(w)
+    return keep
+
+
+CATT_RELEASE = "https://github.com/abjadai/catt/releases/download/v2/ed_model_onnx.zip"
+
+
+def install_catt() -> Path:
+    """يجلب نموذج CATT (encoder-decoder، ~86MB) من إصدارات GitHub إلى مجلد الحزمة مرة واحدة.
+    الحزمة نفسها: pip install --no-deps catt-tashkeel (تطلب onnxruntime-gpu؛ يكفينا onnxruntime المثبت)."""
+    import io
+    import urllib.request
+    import zipfile
+    import catt_tashkeel
+    d = Path(catt_tashkeel.__file__).resolve().parent / "onnx_models" / "ed_model"
+    if not (d / "encoder.onnx").exists():
+        d.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(CATT_RELEASE) as r:
+            zipfile.ZipFile(io.BytesIO(r.read())).extractall(d)
+    _catt.cache_clear()
+    return d
+
+
+@lru_cache(maxsize=1)
+def _catt():
+    """CATT (Apache-2.0، github.com/abjadai/catt، حزمة catt-tashkeel) بنموذج encoder-decoder.
+    يعمل دون شبكة إن كانت ملفات onnx في مجلد الحزمة (يجلبها install_catt() من إصدارات GitHub)؛ وإلا None."""
+    try:
+        import contextlib
+        import io
+        import catt_tashkeel
+        d = Path(catt_tashkeel.__file__).resolve().parent / "onnx_models" / "ed_model"
+        if not ((d / "encoder.onnx").exists() and (d / "decoder.onnx").exists()):
+            return None
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = catt_tashkeel.CATTEncoderDecoder()
+            m.do_tashkeel("سلام", verbose=False)
+        return lru_cache(maxsize=4096)(lambda s: m.do_tashkeel(s, verbose=False))
+    except Exception:
+        return None
 
 
 @lru_cache(maxsize=1)
@@ -238,7 +332,9 @@ def _rawi():
 
 
 def engine() -> str:
-    return "text2tashkeel+libtashkeel" if _rawi() else "libtashkeel"
+    if not _rawi():
+        return "libtashkeel"
+    return "text2tashkeel+libtashkeel" + ("+catt" if _catt() else "")
 
 
 def libtashkeel(text: str) -> str:

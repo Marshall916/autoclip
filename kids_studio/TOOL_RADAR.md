@@ -28,6 +28,9 @@
 ## الخلفيات
 | الأداة | الترخيص | الحالة | ملاحظة |
 |---|---|---|---|
+| [brileta-sprites](https://github.com/mayz/brileta-sprites) | MIT | مراقبة | أشجار وصخور إجرائية بـTypeScript؛ صغير وجديد، وغاباتنا مرسومة الآن بوقت اليوم |
+| [Landscape-Generator-Parallax](https://github.com/raulcamaracarreon/Landscape-Generator-Parallax) | MIT | مراقبة | مولّد مناظر بطبقات؛ بلا نجوم، ونسخة أولى |
+| warpspeed / javascript-starfield | بلا ترخيص | مرفوض | حقول نجوم «فضائية» بلا ترخيص؛ نجومنا ترسمها الغابة بنفسها |
 | [explainer-video](https://github.com/doorlessai/explainer-video) | MIT | معتمد | ورق الألوان المائية، وغبار بوكيه، وكاميرا حيّة، وانتقالات |
 | [poisson-disk-sampling](https://github.com/kchapelier/poisson-disk-sampling) | MIT | معتمد | توزيع طبيعي للعشب والزهور والنجوم |
 | [simplex-noise.js](https://github.com/jwagner/simplex-noise.js) | MIT | معتمد | حركة الغيوم والماء |
@@ -42,6 +45,9 @@
 | [Piper TTS](https://github.com/OHF-Voice/piper1-gpl) (kareem) | GPL-3.0 (أداة منفصلة) | معتمد | صوت الراوي |
 | [text2tashkeel](https://github.com/TigreGotico/text2tashkeel) (rawi) | Apache-2.0 | **معتمد (الجولة ١)** | تشكيل أدق قبل Piper. نماذجه داخل حزمة PyPI ولا يحتاج شبكة. أخطاء التشكيل على جمل الأطفال نزلت من 17.5% إلى 4.0% |
 | [libtashkeel](https://github.com/mush42/libtashkeel) | MIT | معتمد (بديل) | يملأ الكلمة التي يغيّر rawi حروفها، ويعيد الشدة التي يُسقطها |
+| [CATT](https://github.com/abjadai/catt) (`catt-tashkeel`) | Apache-2.0 | معتمد (جولة ٤) | محرّك تشكيل ثالث يصوّت على حركات الجذع؛ النموذج من إصدارات GitHub (يعمل دون شبكة بعد التنزيل) |
+| [shakkelha](https://github.com/AliOsm/shakkelha) | MIT | مراقبة | نماذج Keras قديمة (2023)؛ CATT أحدث وأدق |
+| [farasapy](https://github.com/MagedSaeed/farasapy) | MIT | مرفوض | غلاف لخدمة Farasa (Java/شبكة)، ليس محلياً بالكامل |
 | [pedalboard](https://github.com/spotify/pedalboard) | GPL-3.0 | معتمد | تنظيف الصوت |
 | [pyloudnorm](https://github.com/csteinmetz1/pyloudnorm) | MIT | **معتمد (الجولة ٣)** | علو BS.1770 لكل جملة رواية مقابل الموسيقى: تخفيض الموسيقى صار تكيّفياً (6–15 dB) بهدف 12 LU. على مسارات ep006: أدنى فرق 9.9 ← 12.0 LU، والوسيط بقي 15.8. ومقياس «الراوي فوق الموسيقى» في QA صار يعمل |
 | [shortform-audio-kit](https://github.com/Korzgun/shortform-audio-kit) | MIT | مراقبة | مازج ffmpeg بثلاث طبقات وتخفيض جانبي؛ جديد جداً، وتخفيضنا التكيّفي يغطي الحاجة |
@@ -130,3 +136,22 @@
      - 15 ← 25 من 28 قطعاً على ep006، بلا قطع زائف.
 - **لم يُعتمد:** الأدوات الأخرى جديدة جداً، أو بلا ترخيص، أو لا تضيف شيئاً.
 - **الجولة القادمة:** تلقائياً بمهمة أسبوعية، ومع كل فيديو جديد.
+
+### الجولة ٤ (17 ديسمبر 2026، مع ep008 «فانوس نونو»)
+- **البحث:**
+  - الخلفيات: starfield canvas، night sky generator، procedural trees canvas، parallax background generator.
+  - الأصوات: arabic diacritization، arabic tts offline onnx، audio beat tracking.
+  - الحركة وديناميكيتها: easing functions، spring physics animation، 2d lighting canvas، firefly particles.
+  - الشخصيات: cartoon character svg generator، lip sync viseme.
+- **لماذا التشكيل:** في كل حلقة نضيف عشرات الكلمات يدوياً إلى قاموس STEMS لأن المحرّكين أخطآ فيها (ep008 وحدها: 22 كلمة).
+- **ما ثبّتناه: CATT (Apache-2.0)**، حزمة `catt-tashkeel` + نموذج encoder-decoder من إصدارات GitHub (`tashkeel.install_catt()`).
+  - **القياس** على 197 «كلمة صعبة» (كلمات القاموس في جملها الأصلية من ep005–ep008):
+    - كل محرّك وحده: rawi 108، libtashkeel 117، CATT-EO 136، **CATT-ED 150** (76%).
+    - خط الإنتاج كاملاً دون القاموس (كأنها حلقة جديدة بكلمات لم نرها): **56% ← 63%** صحيحة.
+    - الكلمات التي يعرضها `check` للمراجعة اليدوية: **200 ← 45** (−78%).
+  - **كيف:** تصويت بالأغلبية على حركات الجذع (`vote`): نغيّر قراءة rawi فقط إن اتفق CATT وlibtashkeel ضدها، ويبقى الإعراب من rawi.
+    جرّبنا أن نأخذ CATT كلما انفرد rawi (71%) لكنه أفسد كلمات صحيحة (سَقَتْ، لَوَّحَتْ)، فاخترنا الأغلبية الحقيقية.
+  - **الكلفة:** ~0.4 ث لكل جملة (دقيقة تقريباً للحلقة)، ونموذج 86MB خارج المستودع.
+  - **اختبار:** `test_catt_majority_vote_on_stem_vowels`.
+- **وأضفنا لهذه الحلقة:** الغابة ترسم وقت اليوم بنفسها (صباح/نهار/غروب/ليل بنجوم وقمر)، والفانوس ينطفئ ويضيء (`level`).
+- **للجولة القادمة:** أشجار brileta-sprites إن نضجت؛ وقياس دقة الإعراب (أواخر الكلمات) لـCATT مقابل rawi.

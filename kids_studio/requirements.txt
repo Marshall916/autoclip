@@ -12,3 +12,6 @@ pyloudnorm>=0.1.1          # MIT, round 3: BS.1770 loudness -> adaptive music du
 scenedetect>=0.6.4         # BSD-3, round 3: cut detection in video QA
 opencv-python-headless     # Apache-2.0, required by scenedetect
 pytest>=8
+catt-tashkeel==1.0.2       # Apache-2.0, round 4: third diacritizer that votes on stem vowels.
+                           # Install with --no-deps (it asks for onnxruntime-gpu), then fetch the model once:
+                           # python3 -c "from kids_studio import tashkeel; tashkeel.install_catt()"
