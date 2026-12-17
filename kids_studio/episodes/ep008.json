@@ -1,0 +1,1732 @@
+{
+ "id": "ep008",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "فانوس نونو",
+ "value": "الشجاعة",
+ "new_word": "فانوس",
+ "place": "forest",
+ "time": "night",
+ "lead": "nono",
+ "summary": "يلعب الأصدقاء في الغابة حتى يحلّ الظلام فيخاف نونو. تعطيه ماما نجمة فانوساً، لكن الريح تطفئه فيبكي. يتعلّم أن يتنفّس ببطء ويمسك يد صديقه، فيرى القمر والنجوم ويصير شجاعاً، ويضيء الفانوس من جديد.",
+ "song": {
+  "title": "فانوسي يضيء",
+  "hook": "فانوسي يضيءُ، وأنا لا أخاف!",
+  "bpm": 96,
+  "key": "major",
+  "gestures": [
+   "رفع اليدين عالياً",
+   "تصفيق",
+   "الإشارة إلى الصديق",
+   "الدوران"
+  ]
+ },
+ "format": "episode",
+ "target_seconds": 300,
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "نونو وحده في الظلام والفانوس مطفأ",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "worried",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "الظلام! أين النور؟"
+      }
+     ],
+     "narration": "الغابةُ مظلمة... ونونو خائفٌ!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "الفانوس يضيء فجأة بين يدي نونو",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "نورٌ!"
+      }
+     ],
+     "narration": "وفجأةً... أضاءَ الفانوس!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1,
+       "lfrom": 0,
+       "at": 0.3
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intro",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "شارة القناة: الأصدقاء يلوحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.85,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "حيُّ الأصدقاء! أهلاً أهلاً!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "اسم الحلقة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "mood": "happy",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "kind": "narrate",
+       "text": "فانوسُ نونو"
+      }
+     ],
+     "narration": "فانوسُ نونو.",
+     "time": "evening",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يلعبون في الغابة عند الغروب",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.72,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "واحد، اثنان، ثلاثة!"
+      }
+     ],
+     "narration": "لعبَ الأصدقاءُ في الغابةِ عند الغروب.",
+     "time": "evening"
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تشير إلى الشمس النازلة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "mood": "sleepy",
+       "action": "point",
+       "y": 0.72
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "الشمسُ تنامُ!"
+      }
+     ],
+     "narration": "ونزلت الشمسُ... وجاءَ الليل.",
+     "time": "evening"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يرتجف في الظلام",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "worried",
+       "action": "shy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أنا أخافُ الظلام!"
+      }
+     ],
+     "narration": "قالَ نونو: أنا أخافُ الظلام!",
+     "time": "night",
+     "camera": {
+      "shot": "close",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يطمئنه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.38,
+       "mood": "happy",
+       "action": "point_self"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "لا تخفْ يا نونو!"
+      }
+     ],
+     "narration": "قالَ دبدوب: لا تخفْ يا نونو!",
+     "time": "night",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "ماما نجمة تأتي بفانوس مضيء",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.62,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.36,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "هذا فانوسٌ لك!"
+      }
+     ],
+     "narration": "جاءت ماما نجمة بفانوسٍ مضيء.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "x": 0.5,
+       "y": 0.84,
+       "scale": 1.2
+      }
+     ],
+     "sfx": [
+      "sparkle"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يمسك الفانوس فرحاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "فانوسٌ!"
+      }
+     ],
+     "narration": "أمسَكَ نونو الفانوسَ... ما أجملَه!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "camera": {
+      "shot": "close",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "أضواء صغيرة تطير حولهم",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "surprised",
+       "action": "hop",
+       "y": 0.72
+      },
+      {
+       "who": "nono",
+       "x": 0.52,
+       "mood": "laugh"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.74,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "انظروا! أضواءٌ صغيرةٌ!"
+      }
+     ],
+     "narration": "وطارت أضواءٌ صغيرةٌ حولهم.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "effects": [
+      "fireflies"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو فخور بفانوسه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "proud"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "فانوسي يضيء!"
+      }
+     ],
+     "narration": "قالَ نونو: فانوسي يضيءُ الطريق!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو ولمعة يغنيان",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "فانوسي الصغيرُ يلمع"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يغني ومشمش تصفق",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.62,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "في الليلِ نمشي معاً"
+      }
+     ],
+     "time": "night",
+     "effects": [
+      "fireflies"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تغني اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "action": "arms_up",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ونونو يتمايلان",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "action": "hop"
+      },
+      {
+       "who": "nono",
+       "x": 0.65,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "نجومٌ وقمرٌ فوقَنا"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يغنون اللازمة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "نونو يرفع فانوسه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "proud"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "فانوس، فانوس، يلمعُ يلمع"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تختم اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "action": "arms_up",
+       "y": 0.72
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يمشون والريح تهب",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "walk"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "mood": "happy",
+       "action": "walk"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "هيّا إلى البيت!"
+      }
+     ],
+     "narration": "مشى الأصدقاءُ... وهبَّتِ الريحُ فجأة!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الريح تطفئ الفانوس",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "انطفأ فانوسي!"
+      }
+     ],
+     "narration": "انطفأ الفانوس! صارَ المكانُ مظلماً.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0,
+       "lfrom": 1,
+       "at": 0.3
+      }
+     ],
+     "sfx": [
+      "whoosh"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يبكي خائفاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "crying",
+       "action": "wipe"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أنا خائفٌ!"
+      }
+     ],
+     "narration": "خافَ نونو وبكى: أنا خائفٌ!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ودبدوب قلقان",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "worried",
+       "action": "think"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "ماذا نفعل؟"
+      }
+     ],
+     "narration": "قلقت مشمش وسألت: ماذا نفعل؟",
+     "time": "night",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، ماذا نفعلُ عندما نخاف؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "يا أصدقائي، ماذا نفعلُ عندما نخاف؟",
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تشرح",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.62
+      },
+      {
+       "who": "nono",
+       "x": 0.38,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "نتنفّسُ ببطءٍ، ونُمسِكُ يدَ صديقٍ."
+      }
+     ],
+     "narration": "قالت ماما: نتنفّسُ ببطءٍ، ونُمسِكُ يدَ صديقٍ.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يتنفس ببطء",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "thinking",
+       "action": "think"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "شهيقٌ... زفيرٌ..."
+      }
+     ],
+     "narration": "تنفّسَ نونو ببطء: شهيقٌ... زفيرٌ.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يمسك يد نونو",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "nono",
+       "x": 0.58,
+       "mood": "shy",
+       "action": "hug"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "أنا معك!"
+      }
+     ],
+     "narration": "أمسَكَ دبدوب يدَ نونو: أنا معك!",
+     "time": "night",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يرى القمر والنجوم",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "surprised",
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.66,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "القمر! والنجوم!"
+      }
+     ],
+     "narration": "نظرَ نونو إلى السماء... قمرٌ ونجومٌ!",
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يبتسم بشجاعة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "proud",
+       "action": "fists"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أنا لا أخاف!"
+      }
+     ],
+     "narration": "ابتسمَ نونو وقال: أنا لا أخاف!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ],
+     "sfx": [
+      "idea"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "لمعة تلمع لتساعد",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "mood": "happy",
+       "action": "arms_up",
+       "y": 0.72
+      },
+      {
+       "who": "nono",
+       "x": 0.7,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "سأضيءُ لكم!"
+      }
+     ],
+     "narration": "قالت لمعة: سأُضيءُ لكم!",
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ],
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 0
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الفانوس يضيء من جديد",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أضاءَ فانوسي!"
+      }
+     ],
+     "narration": "وأضاءَ الفانوسُ من جديدٍ!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1,
+       "lfrom": 0,
+       "at": 0.35
+      }
+     ],
+     "effects": [
+      "fireflies"
+     ],
+     "sfx": [
+      "magic"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تهتف لنونو",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "laugh",
+       "action": "cheer"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "mood": "proud"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "أنتَ شجاعٌ يا نونو!"
+      }
+     ],
+     "narration": "صاحت مشمش: أنتَ شجاعٌ يا نونو!",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يمشون معاً إلى البيت",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.34,
+       "mood": "happy",
+       "action": "walk"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "happy",
+       "action": "walk"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.66,
+       "mood": "happy",
+       "action": "walk"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "هيّا معاً!"
+      }
+     ],
+     "narration": "ومشى الأصدقاءُ إلى البيتِ معاً.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يحمل الفانوس أمامهم",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "proud",
+       "action": "walk"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.66,
+       "mood": "happy",
+       "action": "walk"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "اتبعوني!"
+      }
+     ],
+     "narration": "ونونو يحملُ الفانوسَ أمامهم.",
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "نونو يعانق أصدقاءه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.42,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.6,
+       "action": "hug"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "معاً لا نخاف!"
+      }
+     ],
+     "narration": "عانقَ نونو مشمش: معاً لا نخاف!",
+     "time": "night",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "نونو يهتف بفخر",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.45,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أنا شجاعٌ!"
+      }
+     ],
+     "narration": "قالَ نونو: أنا شجاعٌ!",
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "sparkle"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو يبدأ الأغنية",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.62,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "فانوسي الصغيرُ يلمع"
+      }
+     ],
+     "time": "night",
+     "props": [
+      {
+       "kind": "lantern",
+       "held_by": "nono",
+       "level": 1
+      }
+     ],
+     "effects": [
+      "fireflies"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب ولمعة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.66,
+       "action": "hop",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "في الليلِ نمشي معاً"
+      }
+     ],
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يرفعون أيديهم إلى النجوم",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.72,
+       "action": "arms_up",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يدور",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "نتنفّسُ ببطءٍ، شهيقٌ زفيرٌ"
+      }
+     ],
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة مع التصفيق",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر الكلمة الجديدة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "action": "hop",
+       "y": 0.72
+      },
+      {
+       "who": "nono",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "فانوس، فانوس، يلمعُ يلمع"
+      }
+     ],
+     "time": "night",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش ودبدوب يدوران",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "action": "spin"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يشير إلى صديقه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.62,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أُمسِكُ يدَ صديقي"
+      }
+     ],
+     "time": "night"
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يشيرون إلى القمر",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "point"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "اللازمة الأخيرة والقصاصات",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "cheer"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.58,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "action": "arms_up",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "فانوسي يضيءُ، وأنا لا أخاف!"
+      }
+     ],
+     "time": "night",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.52,
+       "action": "hug"
+      },
+      {
+       "who": "mama",
+       "x": 0.75
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "الشجاعةُ: نتنفّسُ، ونُمسِكُ يدَ صديقٍ."
+      }
+     ],
+     "narration": "قالت ماما نجمة: الشجاعةُ أن نتنفّسَ بهدوء، ونُمسِكَ يدَ صديقٍ.",
+     "time": "night",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "لمعة نعسانة تتثاءب",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "sleepy",
+       "y": 0.72,
+       "bubble": "zzz"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.32,
+       "mood": "laugh"
+      },
+      {
+       "who": "nono",
+       "x": 0.68,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "تصبحونَ على خيرٍ!"
+      }
+     ],
+     "narration": "وتثاءبت لمعة: تصبحونَ على خيرٍ!",
+     "time": "night",
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "الأصدقاء يلوحون والفانوس مضيء",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "إلى اللقاء!"
+      }
+     ],
+     "narration": "ودّعَ الأصدقاءُ وقالوا: إلى اللقاء!",
+     "time": "night",
+     "effects": [
+      "fireflies"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "سؤال أخير للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "وأنتَ يا صديقي، هل أنتَ شجاعٌ؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، هل أنتَ شجاعٌ؟",
+     "time": "night",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  }
+ ],
+ "youtube": {
+  "title": "نونو يخاف الظلام 🏮 قصة عن الشجاعة للأطفال | أغنية فانوسي يضيء",
+  "keyword": "يخاف الظلام",
+  "tags": [
+   "فانوس نونو",
+   "نونو",
+   "الخوف من الظلام",
+   "خوف الأطفال من الظلام",
+   "قصة عن الشجاعة",
+   "الشجاعة للأطفال",
+   "حي الأصدقاء",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "أناشيد أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "حلقة كاملة"
+  ],
+  "thumbnail": {
+   "place": "forest",
+   "time": "night",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "nono",
+     "x": 0.32,
+     "mood": "laugh"
+    },
+    {
+     "who": "dabdoub",
+     "x": 0.7,
+     "mood": "happy"
+    }
+   ],
+   "props": [
+    {
+     "kind": "lantern",
+     "held_by": "nono",
+     "level": 1
+    }
+   ],
+   "headline": [
+    "لا",
+    "أخاف!"
+   ],
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 116,
+   "top": 24,
+   "badge": {
+    "text": "فانوسي!",
+    "side": "right",
+    "x": 40,
+    "y": 60
+   }
+  }
+ }
+}

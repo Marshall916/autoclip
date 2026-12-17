@@ -162,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("install-orchestra", help="sfizz وعيّنات VSCO-2-CE وVCSL (CC0) وصدى Dragonfly")
     p = sub.add_parser("youtube", help="عنوان يوتيوب وصورة مصغّرة ووسوم الشورتس من الحلقة"); p.add_argument("episode"); p.add_argument("-o", "--out", default=".")
     p = sub.add_parser("qa"); p.add_argument("video"); p.add_argument("--target", type=float); p.add_argument("--format", choices=sorted(T.FORMATS), default=T.DEFAULT_FORMAT); p.add_argument("--age", default="2-5"); p.add_argument("--json", action="store_true")
+    p.add_argument("--episode", help="الحلقة: مواضع القطع الحقيقية منها (حركة كبيرة داخل لقطة ليست قطعاً)")
     p = sub.add_parser("fix-audio"); p.add_argument("src"); p.add_argument("dst")
     a = ap.parse_args(argv)
 
@@ -268,7 +269,11 @@ def main(argv: list[str] | None = None) -> int:
         print(review.report(review.check_thumbnail(ep), "الصورة المصغّرة"))
         return 0
     if a.cmd == "qa":
-        rep = media_qa.check(a.video, a.target or T.fmt(a.format).target_seconds, a.age, fmt=a.format)
+        edits = None
+        if a.episode:
+            ep = json.loads(Path(a.episode).read_text(encoding="utf-8"))
+            edits = _edits({"scenes": [{"duration": sh["seconds"]} for seg in ep["segments"] for sh in seg["shots"]]})
+        rep = media_qa.check(a.video, a.target or T.fmt(a.format).target_seconds, a.age, fmt=a.format, edits=edits)
         _print(rep, a.json, "الفيديو")
         return 0 if rep.ok else 1
     if a.cmd == "remix":
