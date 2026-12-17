@@ -125,6 +125,15 @@ def _tashkeel_review(ep: dict) -> None:
             print("  - ملتبسة:", x)
 
 
+def _edits(story: dict) -> list[float]:
+    """مواضع القطع الحقيقية (بداية كل مشهد بعد الأول) بالثواني، لفحص الفيديو."""
+    t, out = 0.0, []
+    for sc in story["scenes"][:-1]:
+        t += float(sc["duration"])
+        out.append(round(t, 3))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="kids_studio", description="أداة حلقات الأطفال (المرحلة 1)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -230,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
             dlg = adir / "dialogue.json"
             dialogue = json.loads(dlg.read_text(encoding="utf-8")) if dlg.exists() else None
         vrep = media_qa.check(out, float(ep.get("target_seconds", T.fmt(ep).target_seconds)), ep.get("age_band", "2-5"),
-                              fmt=T.fmt(ep).name, dialogue=dialogue)
+                              fmt=T.fmt(ep).name, dialogue=dialogue, edits=_edits(story))
         print(vrep.text("الفيديو"))
         if (ep.get("youtube") or {}).get("title") or T.fmt(ep).name == "shorts":   # كل نسخة: عنوان وصورة مصغّرة ووسوم بجانب الفيديو
             from . import thumbnail

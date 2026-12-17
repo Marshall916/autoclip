@@ -128,7 +128,10 @@ def loudness(path: str | Path) -> dict:
     return json.loads(m.group(0))
 
 
-TRANSITION = 0.4
+# مقطع أقصر من هذا انتقالٌ لا لقطة. درس ep008: انتقال «الصفحة» (TWIN.page 0.5ث قبل القطع وبعده) يغطي الإطار
+# بلون فاتح؛ في مشهد ليلي يراه الكاشف قطعين بينهما «لقطة» 0.53ث. أقصر لقطة حقيقية عندنا 4ث، فالحد 2×0.5 آمن.
+TRANSITION = 1.0
+EDIT_SLACK = 0.75
 LIMITER = "alimiter=limit=0.71:level=false:asc=1"   # ‎-3 dBFS
 
 
@@ -170,7 +173,8 @@ def frame_size(path: str | Path) -> tuple[int, int]:
 
 
 def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: str = "2-5",
-          photosensitivity: bool = True, fmt: str | None = None, dialogue: dict | None = None) -> Report:
+          photosensitivity: bool = True, fmt: str | None = None, dialogue: dict | None = None,
+          edits: list[float] | None = None) -> Report:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg غير مثبت")
     r = Report()
@@ -190,11 +194,18 @@ def check(path: str | Path, target_seconds: float = T.TARGET_SECONDS, age_band: 
 
     # نتجاهل ظهور الصورة في البداية واختفاءها في النهاية
     cuts = [c for c in scene_cuts(path) if 0.5 < c < dur - 1.0]
+    if edits:
+        # درس ep008: قفزة «هتاف» كبيرة في لقطة قريبة يراها الكاشف قطعاً (لقطة 1.2ث وهمية). نعرف مواضع القطع
+        # الحقيقية من القصة، فالقطع البعيد عنها حركةٌ داخل اللقطة لا قطع (الانتقال يمتد 0.5ث حول القطع)
+        moves = [c for c in cuts if min(abs(c - e) for e in edits) > EDIT_SLACK]
+        if moves:
+            r.warn("motion_cut", f"{len(moves)} حركة كبيرة داخل لقطة رآها الكاشف قطعاً (عند {', '.join(f'{c:.1f}' for c in moves[:4])}ث)")
+        cuts = [c for c in cuts if c not in moves]
     bounds = [0.0] + cuts + [dur]
-    # مقطع أقصر من الانتقال (تلاشٍ 0.35ث بين المشهدين) ليس لقطة: الكاشف يلتقط بداية التلاشي ونهايته قطعين
+    # مقطع أقصر من الانتقال (تلاشٍ، أو صفحة/ستارة) ليس لقطة: الكاشف يلتقط بداية الانتقال ونهايته قطعين
     trans = [b - a for a, b in zip(bounds, bounds[1:]) if 0.05 < b - a < TRANSITION]
     if trans:
-        r.warn("transition", f"{len(trans)} مقطع انتقال قصير (<{TRANSITION:g}ث) عُدّ تلاشياً لا لقطة")
+        r.warn("transition", f"{len(trans)} مقطع انتقال قصير (<{TRANSITION:g}ث) عُدّ انتقالاً لا لقطة")
     shots = [b - a for a, b in zip(bounds, bounds[1:]) if b - a >= TRANSITION]
     r.metrics.update(cuts=len(cuts), mean_shot=round(mean(shots), 2), min_shot=round(min(shots), 2))
     if min(shots) < pace.min_shot:

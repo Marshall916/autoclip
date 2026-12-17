@@ -903,6 +903,41 @@ def test_lantern_level_and_forest_time_of_day():
     assert bright(night) < bright(day)
 
 
+# ---------- درس ep008: القمر يظهر في الإطار العمودي أيضاً (كان عند x=1560 خارج الشورتس)
+def test_forest_moon_is_inside_vertical_frame():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    sc = {"background": "forest", "tod": "night", "duration": 6, "tin": "cut", "tout": "cut", "actors": [{"who": "dabdoub", "x": .5}]}
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        im = np.asarray(Image.open(io.BytesIO(make.grab(pg, {"format": "shorts", "characters": characters(), "scenes": [sc]}, 0, 2))).convert("L"))
+        b.close()
+    sky = im[: im.shape[0] * 2 // 5]
+    assert (sky > 200).sum() > 1000            # قرص القمر لا النجوم الصغيرة وحدها (قبل الإصلاح ~570، بعده ~1400)
+
+
+# ---------- درس ep008: انتقال الصفحة الليلي ليس لقطة، وقفزة داخل لقطة ليست قطعاً
+def test_video_qa_ignores_page_transition_and_motion_inside_a_shot(monkeypatch):
+    import numpy as np
+    from kids_studio import media_qa as M
+    # قطعات حقيقية كل 5ث؛ صفحة حول 90 (90.8 و91.3)، وقفزة هتاف عند 112.0 و113.2
+    edits = [5.0 * k for k in range(1, 34)]
+    det = [e for e in edits if e not in (90.0, 115.0)] + [89.8, 90.33, 112.0, 113.23]
+    monkeypatch.setattr(M, "duration", lambda p: 170.0)
+    monkeypatch.setattr(M, "scene_cuts", lambda p: sorted(det))
+    monkeypatch.setattr(M, "luma_series", lambda p: (np.zeros(300), 30))
+    monkeypatch.setattr(M, "has_audio", lambda p: False)
+    codes = lambda r: {f["code"] for f in r.to_dict()["findings"] if f["level"] == "fail"}
+    assert "short_shot" in codes(M.check("x.mp4", 170, photosensitivity=False))          # بلا القصة: لقطة 1.2ث وهمية
+    r = M.check("x.mp4", 170, photosensitivity=False, edits=edits)
+    assert "short_shot" not in codes(r)
+    assert any(f["code"] == "motion_cut" for f in r.to_dict()["findings"])
+
+
 # ---------- جولة الأدوات ٤: CATT يصوّت؛ نغيّر جذع rawi فقط إن اتفق CATT وlibtashkeel ضده
 def test_catt_majority_vote_on_stem_vowels():
     from kids_studio import tashkeel as T

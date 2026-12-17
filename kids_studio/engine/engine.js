@@ -530,9 +530,16 @@ function prop(kind,x,y,s,t,o={}){
   const L=clamp(o.lev??1),fl=L<1&&L>0?.75+.25*Math.sin(t*37):1;if(L>0)glow(0,10,150+50*L,'rgba(255,200,80,'+((.45+.15*Math.sin(t*3))*L*fl)+')');
   g.strokeStyle='#b8860b';g.lineWidth=6;g.beginPath();g.arc(0,-92,16,Math.PI,TAU);g.stroke();
   g.fillStyle='#c9a227';g.beginPath();g.moveTo(-40,-70);g.lineTo(40,-70);g.lineTo(26,-90);g.lineTo(-26,-90);g.closePath();g.fill();
-  const GL=['#ff6b6b','#4dabf7','#ffd43b','#69db7c'];g.globalAlpha=.4+.6*L;for(let i=0;i<4;i++){g.fillStyle=GL[i];g.beginPath();g.moveTo(-40+i*20,-70);g.lineTo(-20+i*20,-70);g.lineTo(-14+i*14,40);g.lineTo(-28+i*14,40);g.closePath();g.fill()}
-  g.strokeStyle='#c9a227';g.lineWidth=5;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(-40+i*20,-70);g.lineTo(-28+i*14,40);g.stroke()}
-  g.globalAlpha=1;g.fillStyle='#c9a227';g.beginPath();g.moveTo(-30,40);g.lineTo(30,40);g.lineTo(0,74);g.closePath();g.fill();if(L>0)glow(0,-10,46,'rgba(255,245,200,'+(.8*L*fl)+')')}
+  // درس ep008: أربعة ألواح ملوّنة بين خمسة قضبان = 8 خطوط متباينة؛ في لقطة قريبة يتأرجح فيها الفانوس رآها IRIS
+  // «نمطاً متكرراً» خطراً. زجاج واحد دافئ بضلع في الوسط، والألوان جواهر صغيرة على الإطار
+  const mix=(a,b)=>'rgb('+[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*L)).join(',')+')';
+  const gl=g.createLinearGradient(-40,0,40,0);gl.addColorStop(0,mix([120,104,80],[255,204,110]));gl.addColorStop(.5,mix([150,132,104],[255,244,196]));gl.addColorStop(1,mix([120,104,80],[255,204,110]));
+  g.fillStyle=gl;g.beginPath();g.moveTo(-40,-70);g.lineTo(40,-70);g.lineTo(28,40);g.lineTo(-28,40);g.closePath();g.fill();
+  if(L>0){g.globalAlpha=L*fl;g.fillStyle='#ff9f43';g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(16,-8,0,6);g.quadraticCurveTo(-16,-8,0,-38);g.fill();el(0,-6,6,9,'#fff3c4');g.globalAlpha=1}
+  g.strokeStyle='#c9a227';g.lineWidth=6;g.lineJoin='round';g.beginPath();g.moveTo(-40,-70);g.lineTo(40,-70);g.lineTo(28,40);g.lineTo(-28,40);g.closePath();g.stroke();
+  g.lineWidth=4;g.beginPath();g.moveTo(0,-70);g.lineTo(0,-44);g.moveTo(0,14);g.lineTo(0,40);g.stroke();
+  ['#ff6b6b','#4dabf7','#69db7c'].forEach((c,i)=>el(-22+i*22,-79,5,5,c));
+  g.fillStyle='#c9a227';g.beginPath();g.moveTo(-30,40);g.lineTo(30,40);g.lineTo(0,74);g.closePath();g.fill();if(L>0)glow(0,-10,46,'rgba(255,245,200,'+(.8*L*fl)+')')}
  else if(kind==='cup'){el(0,30,52,12,'#e9ecef');g.fillStyle='#ffffff';g.beginPath();g.moveTo(-34,-20);g.lineTo(34,-20);g.quadraticCurveTo(30,26,0,28);g.quadraticCurveTo(-30,26,-34,-20);g.fill();
   g.strokeStyle='#4dabf7';g.lineWidth=6;g.beginPath();g.moveTo(-30,-6);g.lineTo(30,-6);g.stroke();g.strokeStyle='#ffffff';g.lineWidth=9;g.beginPath();g.arc(40,2,14,-1.3,1.3);g.stroke();el(0,-20,34,7,'#8a5433')}
  else if(kind==='umbrella'){// محمولة: اليد على المقبض والمظلة فوق الرأس (درس ep007: كانت عند الوجه كالمروحة)
@@ -688,8 +695,9 @@ const NEWBG={
  forest(t){// وقت اليوم (درس ep008: الغابة مساءً وليلاً كانت تنتقل إلى الحديقة بسياجها وألعابها فتنقطع القصة)
   const P=FOREST_TOD[TOD]||FOREST_TOD.day;g.fillStyle=lin(0,720,P.sky[0],P.sky[1]);g.fillRect(-3000,-3000,W+6000,H+6000);
   if(TOD==='night'){for(let i=0;i<150;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*(1+rnd(i+9)*2)+i));el(wrapX(rnd(i)*W,PAN*.05),rnd(i+500)*560,1.5+rnd(i+3)*2.5,1.5+rnd(i+3)*2.5,'#fff')}g.globalAlpha=1;
-   const mx=wrapX(1560,PAN*.08);glow(mx,170,240,'rgba(255,250,200,.4)');el(mx,170,80,80,rad(mx,170,80,'#fffdf0','#f2dc8c'));el(mx-22,152,16,16,'rgba(210,180,90,.35)');el(mx+24,192,11,11,'rgba(210,180,90,.35)')}
-  else if(TOD==='evening'){const sx=wrapX(1500,PAN*.08);glow(sx,560,360,'rgba(255,190,120,.6)');el(sx,560,95,95,rad(sx,560,95,'#fff1d0','#ff9f5a'))}
+   // درس ep008: القمر عند x=1560 خارج الإطار العمودي فلم يظهر في الشورتس؛ في العمودي نضعه داخل حافته اليمنى
+    const mx=VERT?VR-190:wrapX(1560,PAN*.08),my=VERT?VTOP+260:170;glow(mx,my,240,'rgba(255,250,200,.4)');el(mx,my,80,80,rad(mx,my,80,'#fffdf0','#f2dc8c'));el(mx-22,my-18,16,16,'rgba(210,180,90,.35)');el(mx+24,my+22,11,11,'rgba(210,180,90,.35)')}
+  else if(TOD==='evening'){const sx=VERT?VR-200:wrapX(1500,PAN*.08);glow(sx,560,360,'rgba(255,190,120,.6)');el(sx,560,95,95,rad(sx,560,95,'#fff1d0','#ff9f5a'))}
   for(let i=0;i<14;i++)pine(wrapX(i*160+40,PAN*.12),700,.55,P.far[0],P.far[1]);
   if(P.rays)for(let i=0;i<6;i++){const x=240+i*300+Math.sin(t*.4+i)*30;g.fillStyle='rgba('+P.rays+','+(.07+.03*Math.sin(t+i))+')';g.beginPath();g.moveTo(x,0);g.lineTo(x+110,0);g.lineTo(x-170,H);g.lineTo(x-380,H);g.closePath();g.fill()}
   hill(780,40,.005,1,P.hill1[0],P.hill1[1],PAN*.25);for(let i=0;i<8;i++)pine(wrapX(i*270+80,PAN*.35),820,.9,P.mid[0],P.mid[1]);
