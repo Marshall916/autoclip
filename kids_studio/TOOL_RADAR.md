@@ -188,3 +188,15 @@
 المهارات المركّبة الجديدة في `.claude/skills/`: `kids-episode` (الحلقة من الفكرة إلى التقرير)، `kids-watch` (مشاهدة الفيديو بعد الإخراج)،
 `kids-evolve` (مراجعة الشخصيات والحركة + الدروس + جولة الأدوات).
 
+
+## أدوات Claude Code والتوكينز
+الأدوات هنا لا تدخل في الفيديو نفسه، بل في بيئة Claude Code التي تنتجه: هدفها وقت أقل وتوكينز أقل في كل جلسة دون أي تغيير في المخرجات.
+
+| الأداة | الترخيص | الحالة | ملاحظة |
+|---|---|---|---|
+| [AITMPL / claude-code-templates](https://github.com/davila7/claude-code-templates) (aitmpl.com) | MIT | **معتمد جزئياً (2026-12-18، بطلب المستخدم)** | كتالوج من آلاف المكوّنات لـClaude Code (وكلاء، أوامر، مهارات، hooks، إعدادات). أخذنا منه **الإعدادات فقط**: ستة متغيرات بيئة في `.claude/settings.json` توقف الطلبات الخلفية (اقتراح السؤال التالي، ملخص الغياب، عنوان الجلسة، ملخصات الوكلاء، تذكيرات الهدف) وتبكّر ضغط الجلسة الخاملة إلى 100 ألف توكن. مصدر الأرقام في الكتالوج: محادثة من 3 أوامر نزلت من 7 طلبات (~85 ألف توكن) إلى 4 (~40 ألف) بالإجابات نفسها. تحققنا من وجود الأسماء الستة في Claude Code 2.1.352. التفاصيل في `.claude/README.md` |
+| AITMPL: سطر الأوامر `npx claude-code-templates` | MIT | مراقبة | يحمّل المكوّنات من GitHub وقت التشغيل ويرسل إحصاءات استخدام مجهولة إلى aitmpl.com (يُعطَّل بـ`CCT_NO_TRACKING=true`). ليس محلياً فلا نثبّته في خط الإنتاج؛ ننسخ الملفات التي نحتاجها يدوياً بعد قراءتها |
+| AITMPL: وكلاء `ffmpeg-clip-team` (video-editor، audio-mixer، audio-quality-controller) | MIT | مراقبة | توجيهات عامة لـffmpeg بلا كود؛ خط إنتاجنا (`render.py`، `media_qa.py`، `music.py`) أدق منها، وكل وكيل يضيف وصفه إلى سياق كل جلسة |
+| AITMPL: مهارات `skills/video` (remotion، motion-canvas، manim، sora، hyperframes) | MIT | مرفوض | محركات أو خدمات بديلة سبق رفضها (انظر «ديناميكية الحركة») أو تحتاج شبكة وحسابات |
+| AITMPL: `settings/environment/performance-optimization.json` | MIT | مرفوض | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000` يقطع مخرجاتنا الطويلة، و`DISABLE_NON_ESSENTIAL_MODEL_CALLS` لم يعد موجوداً في نسخة Claude Code الحالية |
+| AITMPL: `hooks/monitoring/context-timeline` و`settings/statusline/context-monitor` | MIT | مراقبة | مراقبة السياق في الطرفية والمتصفح؛ تحتاج جهازاً محلياً، وجلساتنا سحابية |
