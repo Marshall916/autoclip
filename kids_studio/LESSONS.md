@@ -132,3 +132,9 @@
 
 اختبارات: `test_review_flags_clipped_body_and_held_prop`، `test_landscape_medium_shot_keeps_neighbour_and_lantern_whole`، `test_shorts_wide_three_shot_keeps_end_silhouettes_whole`، `test_narration_level_arc_makes_calm_softest`، `test_cast_walk_has_no_foot_slide`.
 يبقى للتحقق في `watch` على الحلقة التالية: علوّ المزيج النهائي (صوت + موسيقى) في calm مقابل القصة.
+
+### درس من المراجعة اليومية للأدوات (2026-12-18): «أداة منفصلة» يجب أن تكون منفصلة فعلاً
+| ما رأيناه | السبب | ما تغيّر في الأداة | قبل ← بعد |
+|---|---|---|---|
+| `pip-licenses` يعلّم piper-tts وpedalboard (GPL-3.0) وكلاهما `import` في `voice.py` رغم أن TOOL_RADAR يصفهما «أداة منفصلة» | كُتب الكود بالمكتبة لأنها أسهل، وبقي الوصف في الوثائق فقط | Piper يُشغَّل بـsubprocess (`_CliVoice`)، وpedalboard استُبدلت بـ`polish.py` (scipy) بالسلسلة نفسها ومعايرة مقيسة | 2 مكتبتا GPL مستوردتان ← 0؛ LUFS وميل الطيف ضمن 1 dB؛ +1.1 ث لكل سطر كلام |
+| 21 اختباراً تسقط في بيئة نظيفة بـ`Executable doesn't exist` | `playwright>=1.40` يجلب أحدث إصدار ومتصفحه غير مثبت | `playwright==1.63.0` مطابق للمتصفح المثبت | 21 فاشلاً ← 0 دون ربط يدوي |

@@ -54,7 +54,7 @@ story.json + music.wav + voice.wav ─► engine/make.py (رسم + مزج + خف
 - **libtashkeel (MIT)** و**simplex-noise (MIT)**: منسوخان مع رخصتيهما (`third_party/libtashkeel/LICENSE`، `engine/vendor/LICENSE-simplex-noise`).
 - **Baloo Bhaijaan 2 (OFL)**: مسموح تضمينه واستعماله في الفيديو، والرخصة بجانبه. لا يُباع الخط منفرداً.
 - **GeneralUser GS**: يسمح بالاستعمال التجاري للموسيقى الناتجة. المؤلف لا يضمن 100% مصدر كل عينة، ولم تُسجَّل شكوى منذ 2000.
-- **pedalboard (GPL-3.0)**: مثل Piper، مكتبة تُستدعى أثناء الإنتاج.
+- **pedalboard (GPL-3.0)**: أُزيلت في 2026-12-18 وحلّت محلها `kids_studio/polish.py` (scipy)؛ وPiper صار يُستدعى من سطر الأوامر لا كمكتبة (انظر TOOL_RADAR، الجولة اليومية).
 
 ## 2. المرشحون للمرحلة التالية (لم تُستورد بعد)
 

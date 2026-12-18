@@ -55,7 +55,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 - للإخراج: المحرك المضمّن `kids_studio/engine/` (أو `KIDS_STUDIO_ENGINE=/path`) مع `numpy` و`playwright` (Chromium).
 - للموسيقى: `apt install fluidsynth fluid-soundfont-gm` و`pip install pretty_midi` (وإلا تُستعمل موسيقى المحرك المولّدة).
 - كل الاعتماديات: `pip install -r kids_studio/requirements.txt` (ومنها pyloudnorm وPySceneDetect من جولة الأدوات ٣).
-- للصوت: `pip install piper-tts pedalboard onnxruntime text2tashkeel` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
+- للصوت: `pip install piper-tts scipy onnxruntime text2tashkeel` ثم `python -m kids_studio fetch-voice` (يُنزّل أيضاً SoundFont GeneralUser GS).
 - لفحص الصرع الاحترافي (اختياري): `python -m kids_studio install-iris` (يحتاج cmake وninja وlibav*-dev).
 - لآلات الأوركسترا الحقيقية وصدى القاعة (اختياري، مستحسن): `python -m kids_studio install-orchestra` (يبني sfizz وDragonfly بـcmake/make، وينزّل نحو 1GB من عيّنات CC0). بدونه تبقى الموسيقى على SoundFont. للمقارنة: `KIDS_STUDIO_ORCHESTRA=0`.
 - الاختبارات: `python -m pytest kids_studio/tests -q`
@@ -125,7 +125,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `director.py` | التحويل لصيغة المحرك: أحجام اللقطات تلقائياً (عامة/متوسطة/قريبة)، والأدوات، ووقت اليوم، والرقص على النبض، ومزامنة الشفاه |
 | `music.py` | لحن الأغنية الخاص بالحلقة وموسيقى المقاطع بآلات حقيقية (pretty_midi + FluidSynth + FluidR3_GM) |
 | `orchestra.py` | آلات أوركسترا مسجّلة (sfizz + VSCO-2-CE/VCSL بـCC0) وصدى Dragonfly، ومعايرتها مقابل SoundFont |
-| `voice.py` | تعليق صوتي بـPiper لكل شخصية (مع تشكيل آلي وتنظيف بـpedalboard)، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
+| `voice.py` | تعليق صوتي بـPiper (برنامج منفصل) لكل شخصية (مع تشكيل آلي وتنظيف في `polish.py`)، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
 | `tashkeel.py` | تشكيل النص العربي آلياً: text2tashkeel (rawi، Apache-2.0) مع قواعد دمج تحفظ تشكيل المؤلف، وlibtashkeel (MIT) بديلاً ومرجعاً |
 | `third_party/`، `engine/vendor/` | نماذج وخطوط ومكتبات مستوردة مع رخصها (انظر `docs/research/OPEN_SOURCE_TOOLS.md`) |
 | `engine/` | المحرك المضمّن (مطوَّر من cartoon-studio): التعابير والأماكن والأدوات والكاميرا والمزج |
