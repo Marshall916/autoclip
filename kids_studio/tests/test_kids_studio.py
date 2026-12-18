@@ -1414,3 +1414,55 @@ def test_star_gestures_move_the_whole_body():
     assert cast.issues(rows, characters()) == []                      # النجوم لم تعد معفاة من life
     assert min(by[g]["life"] for g in cast.GESTURES) >= 1.8            # كانت 0.98–1.03
     assert max(by[g]["pop"] for g in cast.GESTURES) < .35              # الإيماءة لا تطقطق
+
+# ---------- المراجعة اليومية للأدوات (2026-12-18): لا مكتبة GPL مربوطة بكودنا
+def test_piper_is_a_separate_program_not_an_import(monkeypatch, tmp_path):
+    from kids_studio import voice
+    monkeypatch.delenv("KIDS_STUDIO_PIPER_LIB", raising=False)
+    fake = tmp_path / "piper"
+    fake.write_text("#!/bin/sh\nexit 0\n")
+    monkeypatch.setenv("KIDS_STUDIO_PIPER", str(fake))
+    P, Cfg = voice._piper()
+    assert P is voice._CliVoice and Cfg is voice._CliConfig
+    v = P.load(tmp_path / "m.onnx")
+    cmd = v.command(tmp_path / "o.wav", Cfg(length_scale=1.18, noise_scale=.55, noise_w_scale=.7))
+    assert cmd[0] == str(fake) and cmd[1:3] == ["-m", str(tmp_path / "m.onnx")]
+    assert cmd[cmd.index("--length-scale") + 1] == "1.18" and "--noise-w-scale" in cmd
+    # بلا الأمر piper: «غير متاح» برسالة واضحة، لا استيراد
+    monkeypatch.setenv("KIDS_STUDIO_PIPER", str(tmp_path / "missing"))
+    monkeypatch.setattr(voice.shutil, "which", lambda _: None)
+    monkeypatch.setattr(voice.sys, "executable", str(tmp_path / "elsewhere" / "py"))
+    ok, why = voice.available()
+    assert not ok and "piper" in why
+
+
+def test_polish_chain_is_gpl_free_and_keeps_the_shape(monkeypatch):
+    import sys
+    import numpy as np
+    from kids_studio import polish, voice
+    from kids_studio.music import SR
+    monkeypatch.delenv("KIDS_STUDIO_POLISH", raising=False)
+    t = np.arange(int(2.0 * SR)) / SR
+    # صوت تجريبي: نغمة منخفضة (300 Hz) وأخرى في نطاق الحروف (3200 Hz) وإزاحة مستمرة، ونصفه الثاني أعلى بـ12 dB
+    sig = 0.2 * np.sin(2 * np.pi * 300 * t) + 0.2 * np.sin(2 * np.pi * 3200 * t) + 0.15
+    sig[len(sig) // 2:] *= 4.0
+    out = voice.polish(sig, "narrator")
+    assert "pedalboard" not in sys.modules
+    assert len(out) == len(sig) and np.isfinite(out).all()
+    assert abs(out.mean()) < 0.01 * abs(sig.mean())                      # المرشح العالي أزال الإزاحة
+    spec_in, spec_out = np.abs(np.fft.rfft(sig)), np.abs(np.fft.rfft(out))
+    f = np.fft.rfftfreq(len(sig), 1 / SR)
+    band = lambda s, lo, hi: (s[(f >= lo) & (f < hi)] ** 2).sum()
+    gain_hi = 10 * np.log10(band(spec_out, 3000, 3400) / band(spec_in, 3000, 3400))
+    gain_lo = 10 * np.log10(band(spec_out, 250, 350) / band(spec_in, 250, 350))
+    assert gain_hi - gain_lo > 3.0                                         # 3200 Hz رُفع نسبةً إلى 300 Hz
+    # الضاغط يقلّص فرق المستوى بين النصف الهادئ والنصف العالي (12 dB → أقل من 8)
+    rms = lambda x: np.sqrt((x ** 2).mean())
+    half = len(sig) // 2
+    assert 20 * np.log10(rms(out[half + SR // 4:]) / rms(out[SR // 4: half])) < 8.0
+    assert polish.compress(np.zeros(0), SR).size == 0
+    # الغرفة تترك ذيلاً قصيراً بعد توقف الصوت، ولا يزيد على 0.5 ثانية
+    burst = np.zeros(SR); burst[: SR // 10] = np.sin(2 * np.pi * 1000 * t[: SR // 10])
+    tail = polish.reverb(burst, SR, wet=0.10)
+    assert np.abs(tail[SR // 10 + SR // 100: SR // 10 + SR // 5]).max() > 1e-3
+    assert np.abs(tail[SR // 10 + SR // 2:]).max() < 1e-3

@@ -42,13 +42,13 @@
 ## الأصوات
 | الأداة | الترخيص | الحالة | ملاحظة |
 |---|---|---|---|
-| [Piper TTS](https://github.com/OHF-Voice/piper1-gpl) (kareem) | GPL-3.0 (أداة منفصلة) | معتمد | صوت الراوي |
+| [Piper TTS](https://github.com/OHF-Voice/piper1-gpl) (kareem) | GPL-3.0 (أداة منفصلة) | معتمد | صوت الراوي. منذ 2026-12-18 يُستدعى فعلاً من سطر الأوامر (`piper`) لا كمكتبة؛ `KIDS_STUDIO_PIPER_LIB=1` يعيد الاستيراد للمقارنة |
 | [text2tashkeel](https://github.com/TigreGotico/text2tashkeel) (rawi) | Apache-2.0 | **معتمد (الجولة ١)** | تشكيل أدق قبل Piper. نماذجه داخل حزمة PyPI ولا يحتاج شبكة. أخطاء التشكيل على جمل الأطفال نزلت من 17.5% إلى 4.0% |
 | [libtashkeel](https://github.com/mush42/libtashkeel) | MIT | معتمد (بديل) | يملأ الكلمة التي يغيّر rawi حروفها، ويعيد الشدة التي يُسقطها |
 | [CATT](https://github.com/abjadai/catt) (`catt-tashkeel`) | Apache-2.0 | معتمد (جولة ٤) | محرّك تشكيل ثالث يصوّت على حركات الجذع؛ النموذج من إصدارات GitHub (يعمل دون شبكة بعد التنزيل) |
 | [shakkelha](https://github.com/AliOsm/shakkelha) | MIT | مراقبة | نماذج Keras قديمة (2023)؛ CATT أحدث وأدق |
 | [farasapy](https://github.com/MagedSaeed/farasapy) | MIT | مرفوض | غلاف لخدمة Farasa (Java/شبكة)، ليس محلياً بالكامل |
-| [pedalboard](https://github.com/spotify/pedalboard) | GPL-3.0 | معتمد | تنظيف الصوت |
+| [pedalboard](https://github.com/spotify/pedalboard) | GPL-3.0 | **أُزيل (2026-12-18)** | كانت تُستورد كمكتبة خلافاً لقاعدة GPL. حلّت محلها `polish.py` (numpy + scipy، BSD) بالسلسلة نفسها. الاستعادة: `pip install pedalboard` و`KIDS_STUDIO_POLISH=pedalboard` |
 | [pyloudnorm](https://github.com/csteinmetz1/pyloudnorm) | MIT | **معتمد (الجولة ٣)** | علو BS.1770 لكل جملة رواية مقابل الموسيقى: تخفيض الموسيقى صار تكيّفياً (6–15 dB) بهدف 12 LU. على مسارات ep006: أدنى فرق 9.9 ← 12.0 LU، والوسيط بقي 15.8. ومقياس «الراوي فوق الموسيقى» في QA صار يعمل |
 | [shortform-audio-kit](https://github.com/Korzgun/shortform-audio-kit) | MIT | مراقبة | مازج ffmpeg بثلاث طبقات وتخفيض جانبي؛ جديد جداً، وتخفيضنا التكيّفي يغطي الحاجة |
 | [sfizz](https://github.com/sfztools/sfizz) + [VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) + [VCSL](https://github.com/sgossner/VCSL) | BSD / CC0 | معتمد | أوركسترا الأغاني |
@@ -173,6 +173,20 @@
 - **مرفوض:** `cahilfoley/react-snowfall` (MIT، React فقط؛ ثلجنا موجود في `engine.js` وناجح في IRIS)، `AndrewRayCode/easing-utils` (بلا رخصة)، `MarkMelGen` (رخصة غير محددة).
 - **وأضفنا لهذه الحلقة من دون أداة خارجية:** إيماءات النجمتين (`starGesture`، انظر CAST_REVIEW ٢)، تحذير `prop_gesture` في `check`، مرشّح أسماء القنوات بكلمات كاملة.
 - **للجولة القادمة:** تجربة bezier-easing فعلاً؛ pytheory لألحان الأغاني؛ ومقارنة EPI-LENS بـIRIS على حلقة.
+
+### الجولة اليومية (18 ديسمبر 2026، «مراجع الأدوات اليومي»، الفرع `claude/daily-tools-20261218`)
+- **سبب الجولة:** `pip-licenses` أظهر أن `piper-tts` و`pedalboard` (GPL-3.0) يُستوردان كمكتبات في `voice.py`، خلافاً لقاعدة «GPL أداة منفصلة فقط».
+- **ما تغيّر:**
+  1. **Piper عبر سطر الأوامر** (`voice._CliVoice`): الأمر `piper` الذي تثبته الحزمة نفسها، بالمعاملات نفسها (length/noise/noise-w). القياس على جملة رواية:
+     المدة 8.94 ← 8.96 ث (الفرق من عشوائية VITS لا من الطريقة)، وRMS 0.164 مقابل 0.153. **الكلفة:** 1.38 ث للسطر بدل 0.27 (تحميل النموذج في كل استدعاء)؛
+     `KIDS_STUDIO_PIPER_LIB=1` يعيد السرعة القديمة عند الحاجة.
+  2. **polish.py بدل pedalboard** (مرشحات RBJ + ضاغط + غرفة اصطناعية). على ثلاث جمل (راوٍ، نونو، ماما) مقابل pedalboard:
+     LUFS ‎−16.71/‎−16.78/‎−17.16 مقابل ‎−16.89/‎−17.15/‎−17.59؛ ميل الطيف (3 kHz/300 Hz) ضمن 1 dB؛ عامل الذروة 7.00 مقابل 6.98 بعد معايرة الهجوم؛
+     الارتباط 0.94–0.96. أسرع (0.08 ث مقابل 0.03 ث لـpedalboard على 9 ث من الصوت، لكن بلا مكتبة مترجمة).
+  3. **playwright==1.63.0**: التثبيت الحر جلب 1.66 الذي يطلب متصفحاً غير موجود (`chromium_headless_shell-1259`) فسقط 21 اختباراً؛ بالتثبيت تمر كلها دون أي ربط يدوي.
+  4. وصف `kids-episode` يصرّح بأسبقيته داخل المستودع على `cartoon-studio` و`cartoon-video-routine`.
+- **الاختبارات:** 95 ← 97 ناجحاً (`test_piper_is_a_separate_program_not_an_import`، `test_polish_chain_is_gpl_free_and_keeps_the_shape`).
+- **ما لم يُعتمد:** rtk (ضغط مخرجات الأوامر): مقيس في scratch ‎−25.8% إجمالاً، لكن hook يُسقط `python3 -m` من pytest ويخفي traceback؛ مراقبة.
 
 ### مهارات المستخدم المضافة (2026-12-17) — دمجها في الأداة
 | المهارة | ما أخذناه | الحالة |

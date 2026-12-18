@@ -1,11 +1,13 @@
 """التعليق الصوتي ومزامنة الشفاه.
 
 مستورد من المصادر المفتوحة:
-- Piper TTS (piper-tts على PyPI، GPL-3.0، OHF-Voice/piper1-gpl): يُستدعى كمكتبة منفصلة لتحويل النص العربي إلى كلام.
+- Piper TTS (piper-tts على PyPI، GPL-3.0، OHF-Voice/piper1-gpl): برنامج منفصل يُستدعى من سطر الأوامر (الأمر `piper`)
+  لتحويل النص العربي إلى كلام؛ لا يُستورد في كودنا (قاعدة GPL في TOOL_RADAR). الاستيراد كمكتبة بقي اختيارياً
+  بـKIDS_STUDIO_PIPER_LIB=1 للمقارنة فقط.
   الصوت: ar_JO-kareem-medium (من إصدار tts-models في k2-fsa/sherpa-onnx). صوت رجل بالغ أردني،
   فنرفع طبقته لكل شخصية بمرشح rubberband في ffmpeg.
 - libtashkeel (MIT): تشكيل النص آلياً قبل القراءة (tashkeel.py).
-- pedalboard (Spotify، GPL-3.0): تنظيف الصوت وغرفة صغيرة.
+- تنظيف الصوت وغرفة صغيرة في polish.py (numpy + scipy، BSD)؛ حلّت محل pedalboard (GPL-3.0) في 2026-12-18.
 - Rhubarb Lip Sync (DanielSWolf، رخصة MIT مع مكونات أخرى): يُستدعى كبرنامج خارجي، يحلل الصوت (-r phonetic
   لأنه لا يعرف العربية) ويعطي أشكال الفم A–H وX، ويرسمها المحرك (mouthShape).
 
@@ -17,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sys
 import subprocess
 import tarfile
 import tempfile
@@ -65,22 +68,72 @@ def rhubarb_bin() -> str | None:
     return None
 
 
+def piper_bin() -> str | None:
+    """الأمر `piper` الذي تثبته حزمة piper-tts: بجوار مفسّر بايثون الحالي، أو من KIDS_STUDIO_PIPER، أو من PATH."""
+    for p in (os.environ.get("KIDS_STUDIO_PIPER"), Path(sys.executable).with_name("piper"), shutil.which("piper")):
+        if p and Path(p).is_file():
+            return str(p)
+    return None
+
+
+@dataclass
+class _CliConfig:
+    """ما نمرّره لسطر أوامر piper؛ الأسماء نفسها التي في SynthesisConfig."""
+    length_scale: float = 1.0
+    noise_scale: float = 0.667
+    noise_w_scale: float = 0.8
+
+
+class _CliVoice:
+    """Piper كبرنامج منفصل (GPL-3.0): يُشغَّل بـsubprocess ويكتب WAV، فلا تُربط مكتبته بكودنا."""
+
+    def __init__(self, model: Path, binary: str):
+        self.model, self.binary = Path(model), binary
+
+    @classmethod
+    def load(cls, model) -> "_CliVoice":
+        binary = piper_bin()
+        if not binary:
+            raise FileNotFoundError("الأمر piper غير موجود")
+        return cls(model, binary)
+
+    def command(self, out: Path, cfg: _CliConfig) -> list[str]:
+        return [self.binary, "-m", str(self.model), "-f", str(out),
+                "--length-scale", f"{cfg.length_scale:g}", "--noise-scale", f"{cfg.noise_scale:g}",
+                "--noise-w-scale", f"{cfg.noise_w_scale:g}"]
+
+    def synthesize_wav(self, text: str, wf, syn_config: _CliConfig | None = None) -> None:
+        cfg = syn_config or _CliConfig()
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "p.wav"
+            subprocess.run(self.command(out, cfg), input=" ".join(text.split()) + "\n", text=True,
+                           capture_output=True, check=True)
+            with wave.open(str(out), "rb") as r:
+                wf.setparams(r.getparams())
+                wf.writeframes(r.readframes(r.getnframes()))
+
+
 def _piper():
-    try:
-        from piper_tts import PiperVoice, SynthesisConfig
-    except ImportError:
-        import warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            from piper import PiperVoice, SynthesisConfig
-    return PiperVoice, SynthesisConfig
+    """(فئة الصوت، فئة الإعدادات). الافتراضي سطر الأوامر؛ KIDS_STUDIO_PIPER_LIB=1 يعيد استيراد المكتبة للمقارنة."""
+    if os.environ.get("KIDS_STUDIO_PIPER_LIB") == "1":
+        try:
+            from piper_tts import PiperVoice, SynthesisConfig
+        except ImportError:
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                from piper import PiperVoice, SynthesisConfig
+        return PiperVoice, SynthesisConfig
+    if not piper_bin():
+        raise ImportError("piper")
+    return _CliVoice, _CliConfig
 
 
 def available() -> tuple[bool, str]:
     try:
         _piper()
     except ImportError:
-        return False, "piper-tts غير مثبت (pip install piper-tts)"
+        return False, "الأمر piper غير موجود (pip install piper-tts يثبته بجوار بايثون)"
     if not voice_model():
         return False, "نموذج الصوت غير موجود: شغّل kids-studio fetch-voice"
     if not rhubarb_bin():
@@ -131,21 +184,25 @@ def prepare_text(text: str) -> str:
 
 
 def polish(sig: np.ndarray, who: str) -> np.ndarray:
-    """تنظيف الصوت بـpedalboard (Spotify، GPL-3.0) إن وُجد: إزالة الهدير، وحضور أوضح، وضغط لطيف، وغرفة صغيرة."""
-    try:
-        import pedalboard as pb
-    except ImportError:
-        return sig
-    room = 0.10 if who != "narrator" else 0.05
-    board = pb.Pedalboard([
-        pb.HighpassFilter(cutoff_frequency_hz=100),
-        pb.PeakFilter(cutoff_frequency_hz=300, gain_db=-2.0, q=1.0),     # أقل «علبية»
-        pb.PeakFilter(cutoff_frequency_hz=3200, gain_db=3.0, q=0.9),     # وضوح الحروف
-        pb.HighShelfFilter(cutoff_frequency_hz=9000, gain_db=-3.0),      # أقل صفيراً بعد رفع الطبقة
-        pb.Compressor(threshold_db=-20, ratio=3, attack_ms=5, release_ms=90),
-        pb.Reverb(room_size=0.18, damping=0.6, wet_level=room, dry_level=1.0, width=0.6),
-    ])
-    return board(sig.astype(np.float32)[None, :], SR)[0].astype(np.float64)
+    """تنظيف الصوت (polish.py، بلا GPL): إزالة الهدير، وحضور أوضح، وضغط لطيف، وغرفة صغيرة.
+    KIDS_STUDIO_POLISH=pedalboard يعيد السلسلة القديمة للمقارنة إن كانت المكتبة مثبتة."""
+    if os.environ.get("KIDS_STUDIO_POLISH") == "pedalboard":
+        try:
+            import pedalboard as pb
+        except ImportError:
+            return sig
+        room = 0.10 if who != "narrator" else 0.05
+        board = pb.Pedalboard([
+            pb.HighpassFilter(cutoff_frequency_hz=100),
+            pb.PeakFilter(cutoff_frequency_hz=300, gain_db=-2.0, q=1.0),
+            pb.PeakFilter(cutoff_frequency_hz=3200, gain_db=3.0, q=0.9),
+            pb.HighShelfFilter(cutoff_frequency_hz=9000, gain_db=-3.0),
+            pb.Compressor(threshold_db=-20, ratio=3, attack_ms=5, release_ms=90),
+            pb.Reverb(room_size=0.18, damping=0.6, wet_level=room, dry_level=1.0, width=0.6),
+        ])
+        return board(sig.astype(np.float32)[None, :], SR)[0].astype(np.float64)
+    from . import polish as _polish
+    return _polish.polish(sig, SR, who)
 
 
 def _tts(voice, cfg_cls, text: str, length: float, out: Path) -> None:

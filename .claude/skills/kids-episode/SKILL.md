@@ -1,6 +1,6 @@
 ---
 name: kids-episode
-description: "Full production routine for a new Arabic kids cartoon video in this repo (kids_studio): new story, 5-minute landscape episode + 170 s Shorts, render, QA, YouTube package (Arabic title, description, tags, thumbnail), post-episode review, tool upgrades and the Arabic report. Use it whenever the user asks for a new video, episode, Shorts, cartoon or story («فيديو جديد»، «حلقة جديدة»، «قصة جديدة»، «شورتس») even if they name only one version."
+description: "Full production routine for a new Arabic kids cartoon video in this repo (kids_studio): new story, 5-minute landscape episode + 170 s Shorts, render, QA, YouTube package (Arabic title, description, tags, thumbnail), post-episode review, tool upgrades and the Arabic report. Use it whenever the user asks for a new video, episode, Shorts, cartoon or story («فيديو جديد»، «حلقة جديدة»، «قصة جديدة»، «شورتس») even if they name only one version. Inside this repository it takes precedence over the account skills cartoon-studio and cartoon-video-routine, whose routines it already contains."
 ---
 
 # kids-episode — new video, start to finish
