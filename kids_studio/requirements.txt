@@ -2,12 +2,13 @@
 # Each dependency must have a permissive license and run offline. Adoption reasons are in TOOL_RADAR.md.
 numpy>=2.0
 pillow>=10
-playwright>=1.40           # Chromium renders the Canvas 2D engine
+playwright==1.63.0         # Chromium renders the Canvas 2D engine. Pinned to the browser revision pre-installed in
+                           # this environment (/opt/pw-browsers chromium-1243); a newer wheel asks for a browser that is not there (daily audit 2026-12-18)
 pretty_midi>=0.2.10        # song MIDI
 piper-tts>=1.2             # narrator voice (separate GPL-3.0 tool, not linked into our code)
 onnxruntime>=1.17          # libtashkeel
 text2tashkeel>=0.1.0       # Apache-2.0, round 1: diacritization
-pedalboard>=0.9            # GPL-3.0 (separate tool): audio cleanup
+scipy>=1.10                # BSD-3: voice polish (EQ, compressor, small room) replaced pedalboard (GPL-3.0 library) on 2026-12-18
 pyloudnorm>=0.1.1          # MIT, round 3: BS.1770 loudness -> adaptive music ducking under the narrator
 scenedetect>=0.6.4         # BSD-3, round 3: cut detection in video QA
 opencv-python-headless     # Apache-2.0, required by scenedetect
