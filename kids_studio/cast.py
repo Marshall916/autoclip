@@ -80,7 +80,7 @@ def add_life(rows: list[dict]) -> list[dict]:
 
 
 def issues(rows: list[dict], cast: dict | None = None) -> list[str]:
-    """ما تجاوز الحدود، بالعربية. النجوم تطفو ولا أذرع لها: لا يُطلب منها جسد يشارك في الإيماءة."""
+    """ما تجاوز الحدود، بالعربية. النجوم أيضاً تُحاسب على life منذ المراجعة ٢: لا أذرع لها فالجسد كله يومئ (starGesture)."""
     out = []
     for r in rows:
         name, a = NAMES.get(r["who"], r["who"]), r["action"]
@@ -90,8 +90,7 @@ def issues(rows: list[dict], cast: dict | None = None) -> list[str]:
             out.append(f"{name}/{a}: الشخصية خط رفيع {r['thin']:.0%} من الوقت (أقل عرض {r['min_w']}) — لا تُقرأ صورتها الظلية")
         if r["ghost"] > LIMITS["ghost"]:
             out.append(f"{name}/{a}: نسخ ضبابية الحركة متباعدة ({r['ghost']:.2f} > {LIMITS['ghost']}) — يظهر وجه مزدوج")
-        star = cast and cast.get(r["who"], {}).get("kind") == "star"
-        if "life" in r and not star and r["life"] < LIMITS["life"]:
+        if "life" in r and r["life"] < LIMITS["life"]:
             out.append(f"{name}/{a}: الجسد لا يشارك في الإيماءة (حركة الرأس {r['life']}× الوقوف) — يبدو تمثالاً تتحرك ذراعه")
         if a == "walk" and (r.get("slide") or 0) > LIMITS["slide"]:
             out.append(f"{name}/walk: القدم المرتكزة تنزلق على الأرض ({r['slide']} > {LIMITS['slide']}) — المشية «تتزحلق»")

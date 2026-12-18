@@ -1,0 +1,1081 @@
+{
+ "id": "ep009s",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "كوب دبدوب الدافئ",
+ "value": "اللطف",
+ "new_word": "دافئ",
+ "place": "snow",
+ "time": "day",
+ "lead": "dabdoub",
+ "summary": "يهطل الثلج الأول ويلعب الأصدقاء به، ودبدوب يحمل كوبه الدافئ المفضّل. تأتي لمعة الصغيرة لتلعب فتبرد وترتجف. يجرّبون القفز والدوران فلا تدفأ. تسأل ماما نجمة الطفل، وتتذكّر مشمش كوب دبدوب. يتردّد دبدوب ثم يعطيه للمعة بلطف، فتدفأ هي ويدفأ قلبه. يتعلّم الأصدقاء أن اللطف يدفئ الجميع.",
+ "song": {
+  "title": "كوب دافئ وقلب دافئ",
+  "hook": "كوبٌ دافئٌ، وقلبٌ دافئ!",
+  "bpm": 100,
+  "key": "major",
+  "gestures": [
+   "ضم اليدين كأنهما حول كوب",
+   "تصفيق",
+   "وضع اليد على القلب",
+   "العناق"
+  ]
+ },
+ "format": "shorts",
+ "target_seconds": 170,
+ "adapted_from": "ep009",
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب يأتي بكوبه الدافئ",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "walk",
+       "from": 0.05
+      },
+      {
+       "who": "lamaa",
+       "x": 0.68,
+       "y": 0.72,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "كوبٌ دافئٌ لكِ!"
+      }
+     ],
+     "narration": "وجاءَ دبدوب بكوبٍ دافئ!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الثلج الأول يهطل والأصدقاء يفرحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "surprised",
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.72,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "الثلجُ! الثلجُ يهطل!"
+      }
+     ],
+     "narration": "هطلَ الثَّلْجُ الأوّلُ على حيِّ الأصدقاء.",
+     "time": "morning",
+     "effects": [
+      "snow"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يحمل كوبه الدافئ المفضّل",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "mood": "proud"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "هذا كوبي الدافئ!"
+      }
+     ],
+     "narration": "وحملَ دبدوب كوبَه الدافئَ المفضّل.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تأتي لتلعب",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.34,
+       "y": 0.72,
+       "mood": "happy",
+       "action": "hop",
+       "from": 0.05
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.6,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "أنا ألعبُ معكم!"
+      }
+     ],
+     "narration": "وجاءت لمعةُ الصغيرةُ لتلعب.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "effects": [
+      "snow"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تبدأ ترتجف",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "y": 0.72,
+       "mood": "worried",
+       "bubble": "!"
+      },
+      {
+       "who": "nono",
+       "x": 0.66,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "برررر! أنا أبرد!"
+      }
+     ],
+     "narration": "ولكن... بعدَ قليلٍ ارتجفت لمعة: أنا أبرد!",
+     "time": "day",
+     "effects": [
+      "snow"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "الأصدقاء قلقون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.28,
+       "mood": "worried"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "worried",
+       "action": "think"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.72,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "لمعةُ تبرد!"
+      }
+     ],
+     "narration": "قلقَ الأصدقاء: لمعةُ تَبْرُد!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "دبدوب ونونو يغنيان",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.65,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "الثلجُ يهطلُ أبيضَ أبيض"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      }
+     ],
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "effects": [
+      "snow"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "لمعة تغني اللازمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر الكلمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "دافئ، دافئ، دافئٌ دافئ"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الجميع يقفزون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.28,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "mood": "worried",
+       "action": "hop"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.72,
+       "mood": "laugh",
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "واحد، اثنان، هوب!"
+      }
+     ],
+     "narration": "قفزَ الأصدقاءُ: واحد، اثنان، هوب!",
+     "time": "day",
+     "effects": [
+      "snow"
+     ],
+     "sfx": [
+      "boing"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة ما زالت ترتجف",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "y": 0.72,
+       "mood": "sad",
+       "bubble": "!"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "ما زلتُ أبرد..."
+      }
+     ],
+     "narration": "لكنَّ لمعةَ ما زالت تَبْرُد.",
+     "time": "day",
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تدور ثم تتوقف باردة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "mood": "sad",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "برررر..."
+      }
+     ],
+     "narration": "دارت لمعةُ... وما زالت تَبْرُد.",
+     "time": "day",
+     "effects": [
+      "snow"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تسأل الطفل المشاهد",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "يا أصدقائي، ماذا نفعلُ عندما يبردُ صديقُنا؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "يا أصدقائي، ماذا نفعلُ عندما يبردُ صديقُنا؟",
+     "time": "day"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تتذكر الكوب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.34,
+       "mood": "surprised",
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.66,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "كوبُ دبدوبِ الدافئ!"
+      }
+     ],
+     "narration": "تذكّرت مشمش: كوبُ دبدوبِ الدافئ!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "sfx": [
+      "idea"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يتردد",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "mood": "shy",
+       "action": "shy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "لكنَّه... كوبي أنا."
+      }
+     ],
+     "narration": "تردّدَ دبدوب: لكنَّه كوبي أنا...",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "dabdoub"
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "دبدوب يعطي الكوب للمعة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "point"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.62,
+       "y": 0.72,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "كوبي الدافئُ لكِ!"
+      }
+     ],
+     "narration": "وقالَ بلطفٍ: كوبي الدافئُ لكِ!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "lamaa"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تشرب وتدفأ",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "y": 0.72,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "دافئٌ! شكراً يا دبدوب!"
+      }
+     ],
+     "narration": "شربت لمعة: دافئٌ! شكراً يا دبدوب!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "cup",
+       "held_by": "lamaa"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "نونو يعانق لمعة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "y": 0.72,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "وعناقٌ دافئٌ!"
+      }
+     ],
+     "narration": "وعانقَها نونو: وعناقٌ دافئٌ!",
+     "time": "day",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يشعر بالدفء في قلبه",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.45,
+       "mood": "proud",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "قلبي دافئٌ أيضاً!"
+      }
+     ],
+     "narration": "ضحكَ دبدوب: قلبي دافئٌ أيضاً!",
+     "time": "day",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "الجميع يهتفون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "laugh",
+       "action": "cheer"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "y": 0.72,
+       "mood": "laugh",
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "مرحى!"
+      }
+     ],
+     "narration": "وهتفَ الجميع: مرحى!",
+     "time": "day",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب يبدأ الأغنية",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "mood": "happy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.62,
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "الثلجُ يهطلُ أبيضَ أبيض"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "snow"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يضمون أيديهم كأنها حول كوب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.3,
+       "action": "point_self"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "point_self"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.72,
+       "y": 0.72,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يدور",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "صديقي يبردُ، ماذا أفعل؟"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "snow"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر الكلمة الجديدة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.45,
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "دافئ، دافئ، دافئٌ دافئ"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب ولمعة يتعانقان",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "action": "hug"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.62,
+       "y": 0.72,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "الجميع يشيرون إلى الثلج",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "point"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.45,
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "action": "point"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "قلبي دافئٌ عندما أُعطي"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "snow"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "اللازمة الأخيرة والقصاصات",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "action": "cheer"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.58,
+       "action": "wave"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "y": 0.72,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كوبٌ دافئٌ، وقلبٌ دافئ!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "عناق وماما نجمة تلخص القيمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "hug"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.52,
+       "y": 0.72,
+       "mood": "happy"
+      },
+      {
+       "who": "mama",
+       "x": 0.75
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "اللطفُ: نُعطي ما نُحبُّ لمن يحتاجُه."
+      }
+     ],
+     "narration": "قالت ماما نجمة: اللطفُ أن نُعطيَ ما نُحبُّ لمن يحتاجُه.",
+     "time": "evening",
+     "effects": [
+      "hearts"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الأصدقاء يلوحون في الثلج",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "إلى اللقاء!"
+      }
+     ],
+     "narration": "إلى اللقاء يا أصدقاء!",
+     "time": "evening",
+     "effects": [
+      "snow"
+     ]
+    }
+   ]
+  }
+ ],
+ "youtube": {
+  "title": "دبدوب يعطي كوبه الدافئ ☕ قصة عن اللطف | أغنية كوب دافئ",
+  "keyword": "قصة عن اللطف",
+  "tags": [
+   "كوب دبدوب الدافئ",
+   "دبدوب",
+   "قصة عن اللطف",
+   "اللطف للأطفال",
+   "العطاء للأطفال",
+   "يوم الثلج",
+   "الثلج للأطفال",
+   "حي الأصدقاء",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "أناشيد أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "kids shorts"
+  ],
+  "thumbnail": {
+   "place": "snow",
+   "time": "day",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "dabdoub",
+     "x": 0.3,
+     "mood": "laugh"
+    },
+    {
+     "who": "lamaa",
+     "x": 0.7,
+     "y": 0.72,
+     "mood": "surprised"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cup",
+     "held_by": "dabdoub"
+    }
+   ],
+   "headline": [
+    "كوبٌ",
+    "دافئ!"
+   ],
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 132,
+   "top": 24,
+   "badge": {
+    "text": "لكِ!",
+    "side": "right",
+    "x": 40,
+    "y": 60
+   }
+  }
+ }
+}

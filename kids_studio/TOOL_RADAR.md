@@ -156,6 +156,24 @@
 - **وأضفنا لهذه الحلقة:** الغابة ترسم وقت اليوم بنفسها (صباح/نهار/غروب/ليل بنجوم وقمر)، والفانوس ينطفئ ويضيء (`level`).
 - **للجولة القادمة:** أشجار brileta-sprites إن نضجت؛ وقياس دقة الإعراب (أواخر الكلمات) لـCATT مقابل rawi.
 
+### الجولة ٥ (18 ديسمبر 2026، مع ep009 «كوب دبدوب الدافئ»)
+- **البحث (`gh api search/repositories`):**
+  - الشخصيات/الصورة المصغّرة: wcag contrast ratio python، thumbnail text contrast.
+  - الحركة وديناميكيتها: bezier-easing، easing-utils، spring animation canvas 2d، joox animation engine.
+  - الأصوات/الموسيقى: pytheory، musicpy، children song generator.
+  - الخلفيات: canvas snowfall، react-snowfall، procedural winter scene.
+  - السلامة: photosensitive epilepsy checker (EPI-LENS، media-qa).
+- **ما ثبّتناه: `wcag-contrast-ratio` 0.9 (MIT، gsnedders)** مضمّنة في `kids_studio/vendor/wcag_contrast_ratio/` مع رخصتها (عجلة PyPI لا تُبنى على بايثون 3.13، والحزمة 30 سطراً).
+  - **لماذا:** عنوان الصورة المصغّرة أصفر بحدّ بنفسجي؛ لم يكن عندنا رقم يقول إنه يُقرأ على ثلج فاتح أو ليل داكن.
+  - **كيف:** `thumbnail.text_contrast` يقيس نسبة WCAG 2.0 للتعبئة وللحدّ مقابل متوسط لون الخلفية تحت صندوق العنوان (من إطار المحرك قبل الطبقة)؛ `check` يحذّر إن كان الأعلى منهما < 3.0 (الحد الأدنى للنص الكبير).
+  - **القياس** (الأعلى من التعبئة/الحدّ، أفقي / عمودي): ep005 5.6/7.1، ep006 6.9/6.9، ep007 8.4/7.6، ep007s 9.8/8.6، ep008 11.4/10.6 (في الليل تحمل التعبئة الصفراء)، ep008s 13.0/11.5، ep009 8.2/9.2، ep009s 5.2/5.6 (على الثلج يحمل الحدّ البنفسجي). أدنى قيمة ممكنة مع هذه اللوحة ≈ 3.4، فالفحص يحرس أي تغيير قادم للألوان.
+  - **اختبار:** `test_thumbnail_text_contrast_measured_with_wcag`.
+- **تجربة:** `gre/bezier-easing` (MIT، 1.8k★، ملف واحد بلا تبعيات): منحنيات cubic-bezier لتحضير/تجاوز الإيماءات بدل `easeOutBack` الواحد؛ نجرّبه عندما نضبط توقيت إيماءات النجمة الجديدة.
+- **مراقبة:** `kennethreitz/pytheory` (MIT، نظرية موسيقى: سلالم وأوتار لتوليد ألحان أغانٍ أغنى)، `Rainbow-Dreamer/musicpy` (LGPL-2.1، أشمل لكن الرخصة أثقل)، `Pi-0r-Tau/EPI-LENS` (MIT، فحص حساسية ضوئية في المتصفح؛ نقارن نتائجه بـIRIS عندنا)، `mateopinto56-go/media-qa` (MIT، فحوص ومضات بـffmpeg)، `joox-animation-engine` (Apache-2.0، صغير جداً).
+- **مرفوض:** `cahilfoley/react-snowfall` (MIT، React فقط؛ ثلجنا موجود في `engine.js` وناجح في IRIS)، `AndrewRayCode/easing-utils` (بلا رخصة)، `MarkMelGen` (رخصة غير محددة).
+- **وأضفنا لهذه الحلقة من دون أداة خارجية:** إيماءات النجمتين (`starGesture`، انظر CAST_REVIEW ٢)، تحذير `prop_gesture` في `check`، مرشّح أسماء القنوات بكلمات كاملة.
+- **للجولة القادمة:** تجربة bezier-easing فعلاً؛ pytheory لألحان الأغاني؛ ومقارنة EPI-LENS بـIRIS على حلقة.
+
 ### مهارات المستخدم المضافة (2026-12-17) — دمجها في الأداة
 | المهارة | ما أخذناه | الحالة |
 |---|---|---|

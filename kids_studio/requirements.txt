@@ -15,3 +15,5 @@ pytest>=8
 catt-tashkeel==1.0.2       # Apache-2.0, round 4: third diacritizer that votes on stem vowels.
                            # Install with --no-deps (it asks for onnxruntime-gpu), then fetch the model once:
                            # python3 -c "from kids_studio import tashkeel; tashkeel.install_catt()"
+# wcag-contrast-ratio 0.9 (MIT, round 5) is vendored in kids_studio/vendor/wcag_contrast_ratio/ with its LICENSE:
+# the PyPI sdist no longer builds on Python 3.13. Used for thumbnail text contrast.

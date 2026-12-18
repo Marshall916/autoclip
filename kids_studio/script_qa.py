@@ -11,6 +11,9 @@ from . import bible, narration
 from . import template as T
 from .episode import all_text, count_phrase, count_word, iter_lines, iter_shots, normalize, shot_seconds, words
 
+# حركات تشغل اليدين: غرض محمول فيها يرتفع مع اليد أمام الوجه (درس ep009: الكوب غطّى وجه دبدوب وهو يصفّق)
+HANDS_BUSY = ("clap", "arms_up", "cheer", "wave", "spin", "hug")
+
 
 @dataclass
 class Finding:
@@ -226,6 +229,11 @@ def _check_shot(r: Report, ep: dict, shot: dict, kind: str, where: str, pace) ->
             r.warn("prop_keys", f"حقول أداة غير مدعومة: {sorted(extra)}", where)
         if p.get("held_by") and p["held_by"] not in present:
             r.fail("prop_holder", f"{p['held_by']} يمسك {p.get('kind')} وهو ليس في اللقطة", where)
+        elif p.get("held_by"):
+            # درس ep009: من يصفّق أو يرفع ذراعيه وفي يده كوب يرفع الكوب أمام وجهه (المراجعة رأته يغطي الوجه)
+            act = next((a.get("action", "idle") for a in shot.get("actors", []) if a.get("who") == p["held_by"]), "idle")
+            if act in HANDS_BUSY:
+                r.warn("prop_gesture", f"{p['held_by']} يمسك {p.get('kind')} وهو يؤدي {act}: الغرض يرتفع أمام الوجه — احذفه من هذه اللقطة أو غيّر الحركة", where)
         if not p.get("held_by") and "x" not in p:
             r.warn("prop_place", f"أداة {p.get('kind')} بلا x ولا held_by", where)
     cam = shot.get("camera", {})

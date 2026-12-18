@@ -442,7 +442,7 @@ function character(c,st,t,seed){
   else if(gest==='arms_up'){sq+=(.035+.012*Math.sin(bp))*e;dy-=(5+4*Math.sin(bp))*e}
   else if(gest==='point'){const n=Math.sin(t*3.2+seed);tilt+=(.07+.02*n)*e;sway+=(8+5*n)*e}
   else if(gest==='hug'){const r=Math.sin(t*2.4+seed);tilt+=r*.05*e;sway+=r*9*e;sq-=.02*e}}
- if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy:JUMPY.includes(action)?hs.dy:0,sq,speak,listen});return}
+ if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy,sq,speak,listen,gest,bp,enter});return}
  const P_=PAL[c.kind]||PAL.rabbit,{base,shade,inner,line}=P_;
  const LEG=c.kind==='bear'?22:26;
  LS=fc<0?-1:1;el(x+sway*s-18*s,y+8,124*s*(1+Math.min(0,dy)/500),24*s,'rgba(40,30,80,.18)');
@@ -514,10 +514,22 @@ function character(c,st,t,seed){
   const H1=hands[1];st.hand=[x+sway*s+fc*spinX*s*(2-sq)*H1[0],y+dy*s+s*sq*(H1[1]+lag*46-LEG)];
 }
 // النجمتان: حدّ مزدوج، تظليل، ولمعة تلمع حولها نجوم صغيرة، وماما برموش
+// إيماءات النجمة (مراجعة الشخصيات ٢): لا أذرع لها، فالجسد كله يومئ — تتأرجح للتلويح، تنطّ للتصفيق، ترتفع وتتمدد
+// لرفع الذراعين والهتاف، تميل نحو ما تشير إليه، وتتمايل في العناق. كانت قبلها تطفو فقط (life ≈ 1.0 في كل إيماءة)
+function starGesture(gest,t,seed,o,beat){
+ const e=o.enter??1,bp=o.bp??t*TAU*1.6,fc=o.fc||1;let dy=0,rot=0,sx=0,sq=1;
+ if(gest==='wave'){const w=Math.sin(beat?bp:t*11);rot=w*.22*e;dy=-Math.abs(w)*14*e}
+ else if(gest==='clap'){const k=Math.pow(1-Math.abs(Math.cos(beat?bp/2:t*TAU*1.4)),3);dy=k*22*e;sq=1-k*.09*e}
+ else if(gest==='arms_up'||gest==='cheer'){dy=-(16+12*Math.sin(bp))*e;sq=1+(.05+.02*Math.sin(bp))*e}
+ else if(gest==='point'){const n=Math.sin(t*3.2+seed);rot=fc*(.18+.06*n)*e;sx=fc*(34+24*n)*e;dy=-12*n*e}
+ else if(gest==='hug'){const r=Math.sin(t*2.4+seed);rot=r*.18*e;sx=r*42*e;dy=-Math.abs(r)*8*e;sq=1-.02*e}
+ else if(gest==='think'){rot=-.12*e;dy=4*e}
+ else if(gest==='shy'){rot=.1*e;sq=1-.05*e}
+ return{dy,rot,sx,sq}}
 function starChar(c,st,t,seed,o){
- const {x,y,mood}=st,s=c.scale||1,fy=y-200+Math.sin(t*2+seed)*22+o.dy;
+ const {x:x0,y,mood}=st,s=c.scale||1,G=starGesture(o.gest,t,seed,o,st.beat),x=x0+G.sx*s,fy=y-200+Math.sin(t*2+seed)*22+o.dy+G.dy*s;
  st.hand=[x+o.fc*150*s,fy+40*s];glow(x,fy,260*s,mood==='sad'?'rgba(190,200,255,.4)':'rgba(255,235,120,.75)');
- g.save();g.translate(x,fy);g.scale(s*o.spinX*(2-o.sq),s*o.sq);g.rotate(Math.sin(t*1.7)*.09+(st.moving?o.fc*.18:0)+o.speak*Math.sin(t*6)*.04);
+ g.save();g.translate(x,fy);g.scale(s*o.spinX*(2-o.sq)*(2-G.sq),s*o.sq*G.sq);g.rotate(Math.sin(t*1.7)*.09+(st.moving?o.fc*.18:0)+o.speak*Math.sin(t*6)*.04+G.rot);
  // النجمة بنفس أسلوب بقية الشخصيات: لون مسطح، ظل ملوّن حاد، حدّ خارجي بالسماكة نفسها، رؤوس مستديرة
  g.lineJoin='round';star(0,0,165,92);g.lineWidth=46+OW*2;g.strokeStyle='#b8730a';g.stroke();g.lineWidth=46;g.strokeStyle='#ffd23f';g.stroke();g.fillStyle='#ffd23f';g.fill();
  const ls=1;g.save();star(0,0,165,92);g.clip();el(-ls*78,96,150,118,'#f6b12d');g.restore();el(ls*62,-72,36,18,'rgba(255,255,255,.5)',-ls*-.6);

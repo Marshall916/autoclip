@@ -84,8 +84,9 @@ def keywords(ep: dict) -> list[str]:
 
 
 def _brand_hits(text: str) -> list[str]:
+    """أسماء القنوات الأخرى ككلمات كاملة (مع سوابق الجر والعطف وأل): «الدوران» في ملخص ep009 ليس «دورا»."""
     t = norm(text)
-    return [b for b in BRANDS if norm(b) in t]
+    return [b for b in BRANDS if re.search(r"(?<![\w])(?:[وف]?(?:[بلك]?ال|[بلك])?)" + re.escape(norm(b)) + r"(?![\w])", t)]
 
 
 def check_title(ep: dict) -> Check:

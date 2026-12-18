@@ -9,6 +9,8 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
+from PIL import Image
+
 from . import bible, director
 from . import template as T
 from .youtube import tags_length  # noqa: F401  (واجهة قديمة)
@@ -70,6 +72,24 @@ html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;--u:{u}}}
 
 
 SAFE_BOTTOM = .8     # في رفّ الشورتس يُكتب عنوان الفيديو فوق آخر 20% من الصورة المصغّرة
+# جولة الأدوات ٥: تباين نص الصورة المصغّرة مع ما خلفه (WCAG 2.0 عبر wcag-contrast-ratio، MIT).
+# العنوان أصفر بحافة بنفسجية: يُقرأ إن تباين لونُه أو حافتُه مع الخلفية ≥ 3 (حد النص الكبير AA)
+HEAD_FILL, HEAD_EDGE = (0xff, 0xe1, 0x4d), (0x3b, 0x1d, 0x6e)
+MIN_CONTRAST = 3.0
+
+
+def text_contrast(frame: "Image.Image", box: dict, k: float) -> dict:
+    """تباين لون العنوان وحافته مع متوسط لون الخلفية خلف مستطيل النص (الإطار قبل رسم النص، بمقاس المحرك ÷k)."""
+    from .vendor import wcag_contrast_ratio as wcag
+    W, H = frame.size
+    x0, y0 = max(0, int(box["x0"] / k)), max(0, int(box["y0"] / k))
+    x1, y1 = min(W, int(box["x1"] / k)), min(H, int(box["y1"] / k))
+    if x1 <= x0 or y1 <= y0:
+        return {"fill": 21.0, "edge": 21.0}
+    px = frame.crop((x0, y0, x1, y1)).convert("RGB").resize((8, 8))
+    bg = tuple(sum(c[i] for c in px.getdata()) / 64 / 255 for i in range(3))
+    f = lambda rgb: round(wcag.rgb(tuple(v / 255 for v in rgb), bg), 2)
+    return {"fill": f(HEAD_FILL), "edge": f(HEAD_EDGE)}
 TIMESTAMP = (.8, .84)  # في الفيديو الأفقي يغطي يوتيوب الزاوية اليمنى السفلى بمدة الفيديو (من 80% عرضاً و84% ارتفاعاً)
 EXPRESSIVE = {"surprised", "laugh", "happy", "proud", "angry", "crying", "shy"}
 
@@ -111,10 +131,13 @@ def render(ep: dict, out: str | Path, spec: dict | None = None) -> tuple[Path, d
         pg.screenshot(path=str(out), type="jpeg", quality=90)
         br.close()
     k = w / lay["W"]                      # المحرك يرسم بمقاس الصيغة (1920×1080 للأفقي) والصورة تُصغَّر إلى w×h
+    import io
+    frame = Image.open(io.BytesIO(base64.b64decode(img)))
+    contrast = [text_contrast(frame, bx, k) for bx in boxes if bx["kind"] == "head"]
     faces = [{**f, "x": f["x"] * k, "y": f["y"] * k, "r": f["r"] * k} for f in lay["faces"]]
     props = [{**p, "x": p["x"] * k, "y": p["y"] * k, "r": p["r"] * k} for p in lay.get("props", [])]
     return out, {"lay": lay, "t": t, "cast": [a["who"] for a in spec["actors"]], "faces": faces, "props": props, "boxes": boxes,
-                 "W": w, "H": h, "vertical": vertical, "bytes": out.stat().st_size,
+                 "W": w, "H": h, "vertical": vertical, "bytes": out.stat().st_size, "contrast": contrast,
                  "moods": [a.get("mood", "happy") for a in spec["actors"]], "words": len(" ".join(lines).split())}
 
 
@@ -176,6 +199,9 @@ def check(m: dict):
     fs = min((b["fs"] for b in m["boxes"] if b["kind"] == "head"), default=0)
     if fs and fs < (.11 if m.get("vertical", True) else .14) * short_side:
         c.warn(f"خط العنوان {fs:.0f}px صغير على شاشة الهاتف")
+    for ct in m.get("contrast", []):     # جولة الأدوات ٥: نص لا يتباين مع ما خلفه لا يُقرأ في الخلاصة
+        if max(ct["fill"], ct["edge"]) < MIN_CONTRAST:
+            c.warn(f"تباين العنوان مع الخلفية ضعيف ({max(ct['fill'], ct['edge']):.1f} < {MIN_CONTRAST:g})", 10)
     if m["bytes"] > 2_000_000:
         c.err("الملف أكبر من 2MB")
     return c                              # عند التعادل يُقدَّم بديل المؤلف (A)

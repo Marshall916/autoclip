@@ -1180,7 +1180,7 @@ def test_cast_review_rules_catch_old_engine_numbers():
     assert any("hop" in x and "مزدوج" in x for x in found)
     assert any("spin" in x and "خط رفيع" in x for x in found)
     assert any("wave" in x and "تمثالاً" in x for x in found)
-    assert not any("لمعة" in x for x in found)        # النجمة بلا أذرع: لا يُطلب جسد يشارك في الإيماءة
+    assert any("لمعة" in x and "تمثالاً" in x for x in found)   # منذ المراجعة ٢ النجمة أيضاً تومئ بجسدها (كانت معفاة)
     ep = {"segments": [{"shots": [{"actors": [{"who": "nono", "action": "hop", "mood": "proud"}, {"who": "lamaa"}]}]}]}
     use = cast.usage(ep)
     assert use["action:hop"] == 1 and use["action:idle"] == 1 and use["mood:proud"] == 1
@@ -1355,3 +1355,62 @@ def test_shorts_wide_three_shot_keeps_end_silhouettes_whole():
     assert issues == []
     for f in lay["faces"]:
         assert f["x"] - review.SIL * f["r"] >= -review.SIL_CLIP * f["r"] and f["x"] + review.SIL * f["r"] <= lay["W"] + review.SIL_CLIP * f["r"]
+
+
+# ---------- جولة الأدوات ٥: تباين نص الصورة المصغّرة مع ما خلفه (wcag-contrast-ratio، MIT، مضمّن)
+def test_thumbnail_text_contrast_measured_with_wcag():
+    from PIL import Image
+    from kids_studio import thumbnail
+    from kids_studio.vendor import wcag_contrast_ratio as wcag
+    assert wcag.passes_AA(wcag.rgb((1, 1, 1), (0, 0, 0)))
+    assert round(wcag.rgb((1, 1, 1), (0, 0, 0)), 1) == 21.0
+    box = {"kind": "head", "x0": 0, "y0": 0, "x1": 100, "y1": 50, "fs": 40}
+    light = thumbnail.text_contrast(Image.new("RGB", (200, 100), (235, 245, 255)), box, 1.0)   # سماء الثلج
+    night = thumbnail.text_contrast(Image.new("RGB", (200, 100), (20, 24, 60)), box, 1.0)      # سماء الليل
+    mid = thumbnail.text_contrast(Image.new("RGB", (200, 100), (120, 100, 150)), box, 1.0)     # بنفسجي متوسط: أسوأ حالة
+    assert light["edge"] >= 3 > light["fill"] and night["fill"] >= 3 > night["edge"]
+    # الأصفر بحافة بنفسجية داكنة تصميم يضمن 3.4 على الأقل مع أي خلفية (أسوأها بين اللونين)؛ الفحص يحرس تغيير الألوان مستقبلاً
+    assert max(mid.values()) >= thumbnail.MIN_CONTRAST
+    f = [{"who": "nono", "x": 540, "y": 900, "r": 220}]
+    base = {"faces": f, "boxes": [], "lay": {"W": 1080, "H": 1920, "faces": f, "props": []}, "t": 1, "cast": ["nono"], "W": 1080, "H": 1920, "vertical": True,
+            "bytes": 1000, "moods": ["laugh"], "words": 2, "props": []}
+    assert thumbnail.check({**base, "contrast": [light]}).warnings == []
+    assert any("تباين" in w for w in thumbnail.check({**base, "contrast": [{"fill": 1.6, "edge": 1.4}]}).warnings)
+
+
+# ---------- درس ep009: غرض في اليد مع حركة تشغل اليدين → تحذير مبكر في check (المراجعة كانت تراه بعد الرسم فقط)
+def test_check_warns_held_prop_in_two_hand_gesture(ep):
+    shot = ep["segments"][2]["shots"][0]
+    shot["actors"][0]["action"] = "clap"
+    shot["props"] = [{"kind": "cup", "held_by": shot["actors"][0]["who"]}]
+    r = script_qa.check(ep)
+    w = [f for f in r.findings if f.code == "prop_gesture"]
+    assert w and w[0].level == "warn" and "clap" in w[0].message
+    shot["actors"][0]["action"] = "point"
+    assert "prop_gesture" not in codes(script_qa.check(ep))
+
+
+# ---------- مرشّح أسماء القنوات الأخرى يطابق كلمات كاملة (كان «دورا» يُمسك داخل «الدوران»)
+def test_brand_filter_matches_whole_words():
+    from kids_studio import youtube as Y
+    assert Y._brand_hits("ثم نتعلم الدوران معاً") == []
+    assert Y._brand_hits("أغاني دورا للأطفال") == ["دورا"]
+    assert Y._brand_hits("مثل كوكوميلون وبيبي شارك") == ["كوكوميلون", "بيبي شارك"]
+    assert Y._brand_hits("like paw patrol") == ["paw patrol"]
+    assert Y._brand_hits("ولدورا") == ["دورا"]            # مع سابقة و+ل
+
+
+# ---------- مراجعة الشخصيات ٢: النجمتان تومئان بالجسد كله (كانت life ≈ 1.0 في كل إيماءة: تطفوان فقط)
+def test_star_gestures_move_the_whole_body():
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        rows = cast.review(pg, characters(), who=["lamaa"], secs=2, actions=("idle",) + cast.GESTURES)
+        b.close()
+    by = {r["action"]: r for r in rows}
+    assert cast.issues(rows, characters()) == []                      # النجوم لم تعد معفاة من life
+    assert min(by[g]["life"] for g in cast.GESTURES) >= 1.8            # كانت 0.98–1.03
+    assert max(by[g]["pop"] for g in cast.GESTURES) < .35              # الإيماءة لا تطقطق
