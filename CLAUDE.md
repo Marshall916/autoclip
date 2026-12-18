@@ -33,3 +33,7 @@
   2. 结果记入 `kids_studio/TOOL_RADAR.md`（采用 / 试用 / 观察 / 拒绝 + 许可 + 原因），已拒绝的不再重复评估；
   3. 每轮至少采用并安装一项（pip/npm 依赖写进 `kids_studio/requirements.txt` 或 vendor 目录，带许可文件），有可测量的前后对比并加测试；
   4. 在给用户的汇报里说明这一轮找到了什么、采用了什么。
+
+## 协调 / Coordination
+- 本仓库由 **SUPREME-MIND-CORE**（`https://github.com/Marshall916/SUPREME-MIND-CORE`）统筹：项目登记、跨项目决策和用户长期要求的汇总记录在那里（`projects/registry.json`、`memory/user_requirements.md`）。本文件仍是本仓库的唯一权威指令；SUPREME-MIND-CORE 只协调，不覆盖这里的规则。
+- This repository is coordinated by SUPREME-MIND-CORE (registry, cross-project decisions, consolidated user requirements). This file remains the sole authority for work inside this repository.
