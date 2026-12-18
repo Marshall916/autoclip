@@ -174,6 +174,22 @@
 - **وأضفنا لهذه الحلقة من دون أداة خارجية:** إيماءات النجمتين (`starGesture`، انظر CAST_REVIEW ٢)، تحذير `prop_gesture` في `check`، مرشّح أسماء القنوات بكلمات كاملة.
 - **للجولة القادمة:** تجربة bezier-easing فعلاً؛ pytheory لألحان الأغاني؛ ومقارنة EPI-LENS بـIRIS على حلقة.
 
+### الجولة ٦ (18 ديسمبر 2026، مع ep010 «لمعة تقول شكراً»)
+- **البحث (`gh api search/repositories`):**
+  - الشخصيات: cartoon face generator svg، cartoon eye blink، lipsync / viseme.
+  - الخلفيات: procedural trees javascript، procedural building generator canvas، watercolor procedural texture.
+  - الأصوات: melody generation children، arabic text to speech offline، arabic diacritics restoration، audio ducking sidechain.
+  - حركة الشخصيات وديناميكيتها: spring animation javascript، anticipation overshoot easing، squash and stretch tween، follow through.
+- **ما ثبّتناه: `gre/bezier-easing` (MIT، 1.8k★)** في `engine/vendor/bezier-easing.js` مع رخصته (74 سطراً، بلا تبعيات؛ كان «تجربة» في الجولة ٥).
+  - **لماذا:** دخول كل إيماءة كان بمنحنى `easeOutBack` الذي ينطلق بأقصى سرعة من الإطار الأول: طقطقة صغيرة في الرأس عند بدء كل تلويح/إشارة.
+  - **كيف:** `gestureEnter` = cubic-bezier(.45, −.22, .35, 1.18): سرعة صفر في البداية، تحضير صغير عكس الاتجاه، ثم تجاوز خفيف (مبدأ Anticipation + Overshoot).
+  - **القياس** (قفزة سرعة الرأس في نافذة الدخول 0–0.8ث، بنصف قطر الوجه): نونو تلويح 0.044 ← 0.007، إشارة 0.075 ← 0.017، رفع الذراعين 0.052 ← 0.013؛ لمعة إشارة 0.11 ← 0.029، رفع 0.089 ← 0.022 (تلويح لمعة 0.063 ← 0.065: أرجحتها جيبية ولا يؤثر فيها الدخول).
+  - **اختبار:** `test_gesture_entry_has_no_pop` (< 0.03).
+- **مراقبة:** `catdad/canvas-confetti` (ISC، 12.9k★؛ قصاصاتنا موجودة، نقارن الشكل لاحقاً)، `christophschuhmann/cartoon-face-generator` (MIT، جديد جداً، 100 وصفة تعبير بمعالم ثابتة: قد يفيد في تنويع «فخور/سعيد»)، `mush42/hareef` (MIT، نماذج تشكيل حديثة: نقارنه بـCATT عندما تتوفر أوزانه على مضيف مسموح)، `Korzgun/shortform-audio-kit` (MIT، خلط ثلاثي الطبقات بـffmpeg؛ لدينا تخفيض تكيفي)، `Hamza5/Pipeline-diacritizer` (MIT، قديم 2021).
+- **مرفوض:** `dgreenheck/ez-tree` (MIT لكن Three.js ثلاثي الأبعاد)، `motiondivision/motion` و`GSAP` (DOM/React وليس Canvas؛ GSAP رخصته خاصة)، `hecomi/uLipSync` (Unity)، `bytedance/LatentSync`/`facefusion` (تزامن شفاه بالتعلم العميق على وجوه حقيقية: خارج أسلوبنا وثقيل)، `Robert-GitHubUserName/LipSync` (بلا رخصة).
+- **وأضفنا لهذه الحلقة من دون أداة خارجية:** الحيّ يرسم وقت اليوم بنفسه (صباح/نهار/غروب/ليل بقمر ونوافذ مضاءة) بدل أن يتحوّل إلى حديقة الغروب.
+- **للجولة القادمة:** cartoon-face-generator لتنويع التعابير؛ مقارنة hareef بـCATT؛ pytheory للألحان.
+
 ### مهارات المستخدم المضافة (2026-12-17) — دمجها في الأداة
 | المهارة | ما أخذناه | الحالة |
 |---|---|---|

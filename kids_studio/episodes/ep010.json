@@ -1,0 +1,1742 @@
+{
+ "id": "ep010",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "لمعة تقول شكراً",
+ "value": "الشكر",
+ "new_word": "شكراً",
+ "place": "village",
+ "time": "day",
+ "lead": "lamaa",
+ "summary": "تزور لمعة الصغيرة أصدقاءها في الحي. يقطف لها دبدوب تفاحة، وتعطيها مشمش كرتها، ويعيد لها نونو بالونها، لكنها تأخذ كل شيء وتطير فرحة من دون كلمة، فيحزن الأصدقاء. تسأل لمعة ماما نجمة، فتعلمها كلمة «شكراً». تعود لمعة وتقولها لكل صديق، فتفرح القلوب. يتعلم الأصدقاء أن كلمة شكراً صغيرة لكنها تجعل القلب كبيراً.",
+ "song": {
+  "title": "شكراً شكراً",
+  "hook": "شُكْراً، شُكْراً، كلمةٌ جميلة!",
+  "bpm": 104,
+  "key": "major",
+  "gestures": [
+   "وضع اليد على القلب",
+   "تصفيق",
+   "التلويح",
+   "رفع الذراعين"
+  ]
+ },
+ "format": "episode",
+ "target_seconds": 300,
+ "youtube": {
+  "title": "لمعة تتعلم كلمة شكراً 🌟 قصة عن الشكر للأطفال | أغنية شكراً شكراً",
+  "keyword": "كلمة شكرا للأطفال",
+  "tags": [
+   "لمعة تقول شكرا",
+   "كلمة شكرا للأطفال",
+   "قصة عن الشكر",
+   "آداب الشكر للأطفال",
+   "الامتنان للأطفال",
+   "تعليم الأطفال شكرا",
+   "حي الأصدقاء",
+   "لمعة النجمة",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "أناشيد أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "حلقة كاملة"
+  ],
+  "thumbnail": {
+   "place": "village",
+   "time": "day",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "lamaa",
+     "x": 0.32,
+     "y": 0.72,
+     "mood": "laugh"
+    },
+    {
+     "who": "dabdoub",
+     "x": 0.7,
+     "mood": "surprised"
+    }
+   ],
+   "props": [
+    {
+     "kind": "apple",
+     "held_by": "dabdoub"
+    }
+   ],
+   "headline": [
+    "شُكْراً",
+    "يا دبدوب!"
+   ],
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 116,
+   "top": 24,
+   "badge": {
+    "text": "عفواً!",
+    "side": "left",
+    "x": 40,
+    "y": 40
+   }
+  }
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "بالون لمعة يطير",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "worried",
+       "y": 0.72,
+       "bubble": "!"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "بالوني! بالوني يطير!"
+      }
+     ],
+     "narration": "بالونُ لمعةَ يطيرُ بعيداً!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "balloon",
+       "x": 0.7,
+       "y": 0.25,
+       "yfrom": 0.6,
+       "color": "#ffd43b"
+      }
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "نونو يقفز ويمسكه",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.38,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.68,
+       "mood": "surprised",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أمسكتُه! خُذي بالونَكِ!"
+      }
+     ],
+     "narration": "قفزَ نونو وأمسكَ البالون!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "balloon",
+       "held_by": "nono",
+       "fly": false,
+       "color": "#ffd43b"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "jump",
+      "chime"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intro",
+   "shots": [
+    {
+     "seconds": 5,
+     "note": "الحي صباحاً والأصدقاء",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy"
+      }
+     ],
+     "narration": "في حيِّ الأصدقاءِ يومٌ جميل.",
+     "time": "morning",
+     "effects": [
+      "petals"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تأتي للزيارة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.7,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "اليومَ تزورُ لمعةُ أصدقاءَها!"
+      }
+     ],
+     "narration": "واليومَ تزورُ لمعةُ الصغيرةُ أصدقاءَها.",
+     "time": "morning",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "لمعة تريد تفاحة عالية",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "mood": "worried",
+       "y": 0.72,
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "التُّفّاحةُ عاليةٌ جداً!"
+      }
+     ],
+     "narration": "أرادت لمعةُ تُفّاحةً، لكنَّها عاليةٌ جداً.",
+     "time": "day"
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يقطفها ويعطيها",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.38,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.68,
+       "mood": "surprised",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "خُذي يا لمعة!"
+      }
+     ],
+     "narration": "مَدَّ دبدوب يدَهُ الطويلةَ وقطفَها لها.",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تأخذها وتطير بلا كلمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.68,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "تُفّاحة! يَمّي!"
+      }
+     ],
+     "narration": "أخذتْها لمعةُ وطارتْ فرحةً... ولم تَقُلْ شيئاً.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "apple",
+       "held_by": "lamaa"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تعطيها كرتها",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "point"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "العبي بكرتي يا لمعة!"
+      }
+     ],
+     "narration": "وأعطتْها مشمشُ كُرتَها الملوَّنة.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "ball",
+       "held_by": "mishmish"
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تلعب بالكرة وتبتعد",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.4,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.72,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "كُرة! كُرة!"
+      }
+     ],
+     "narration": "لعبتْ لمعةُ بالكرةِ وابتعدتْ... ولم تَقُلْ شيئاً.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.52,
+       "y": 0.8,
+       "bounce": true
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يعيد البالون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "point"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "وهذا بالونُكِ يا لمعة!"
+      }
+     ],
+     "narration": "وأعادَ نونو البالونَ الأصفرَ إلى لمعة.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "balloon",
+       "held_by": "nono",
+       "fly": false,
+       "color": "#ffd43b"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "الأصدقاء الثلاثة يتساءلون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "worried"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "sad"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "worried"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "هل لمعةُ فرحانةٌ بنا؟"
+      }
+     ],
+     "narration": "نظرَ الأصدقاءُ إلى بعضِهم: هل لمعةُ فرحانةٌ بنا؟",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "سؤال للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "thinking"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "عندما يُساعدُكَ أحدٌ، ماذا تقول؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، عندما يُساعدُكَ أحدٌ، ماذا تقول؟",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو يبدأ الأغنية",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.65,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "عندما يُساعدُني صديقي"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "petals"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تغني",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "عندما يُعطيني تُفّاحة"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "day"
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يغني من القلب",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "happy",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كلمةٌ صغيرةٌ من القلبِ"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تدور",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يصفق",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "laugh",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "نقولُها ونبتسمُ معاً"
+      }
+     ],
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "رفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.52,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "ماما نجمة تختم",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "لمعة تلاحظ أصدقاءها حزينين",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "surprised",
+       "y": 0.72,
+       "bubble": "?"
+      },
+      {
+       "who": "nono",
+       "x": 0.6,
+       "mood": "sad"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.82,
+       "mood": "sad"
+      }
+     ],
+     "narration": "نظرتْ لمعةُ فرأتْ أصدقاءَها حزينين.",
+     "time": "day"
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تسأل ماما",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "worried",
+       "y": 0.72
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "ماما، لماذا أصدقائي حزينون؟"
+      }
+     ],
+     "narration": "طارتْ لمعةُ إلى ماما نجمة وسألتْها.",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما تسأل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "thinking"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "thinking",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "دبدوب أعطاكِ تُفّاحة. ماذا قُلتِ له؟"
+      }
+     ],
+     "narration": "قالت ماما: دبدوب أعطاكِ تُفّاحة. ماذا قُلتِ له؟",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تفكر",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "thinking",
+       "y": 0.72,
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "همم... لم أقُلْ شيئاً!"
+      }
+     ],
+     "narration": "فكَّرتْ لمعة... لم تَقُلْ شيئاً!",
+     "time": "day",
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "ماما تعلمها الكلمة",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "surprised",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "عندما يُساعدُنا أحدٌ نقولُ: شُكْراً!"
+      }
+     ],
+     "narration": "قالت ماما: عندما يُساعدُنا أحدٌ نقولُ: شُكْراً!",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "idea"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تكرر الكلمة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "hop",
+       "bubble": "heart"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "شُكْراً! شُكْراً!"
+      }
+     ],
+     "narration": "كرَّرتْها لمعة: شُكْراً! شُكْراً!",
+     "time": "day",
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما تشرح",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "كلمةٌ صغيرةٌ تُفرِحُ القلب."
+      }
+     ],
+     "narration": "شُكْراً كلمةٌ صغيرة، لكنَّها تُفرِحُ القلب.",
+     "time": "day",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تريد أن تذهب",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "proud",
+       "y": 0.72,
+       "action": "point"
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "سأقولُها لأصدقائي!"
+      }
+     ],
+     "narration": "قالت لمعة: سأقولُها لأصدقائي كلِّهم!",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "سؤال للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "هل تقولُ شُكْراً لماما وبابا؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، هل تقولُ شُكْراً لماما وبابا؟",
+     "time": "day",
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "لمعة تطير نحو الحي",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop",
+       "from": 0.2
+      }
+     ],
+     "narration": "وطارتْ لمعةُ مسرعةً نحوَ أصدقائها.",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "شكراً لدبدوب",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.35,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.68,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "شُكْراً يا دبدوب على التُّفّاحة!"
+      }
+     ],
+     "narration": "قالت لمعة: شُكْراً يا دبدوب على التُّفّاحة!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "apple",
+       "held_by": "dabdoub"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "دبدوب يفرح",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "عفواً يا لمعة!"
+      }
+     ],
+     "narration": "فرحَ دبدوب وقال: عفواً يا لمعة!",
+     "time": "day",
+     "effects": [
+      "hearts"
+     ],
+     "sfx": [
+      "chime"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "شكراً لمشمش",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.35,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "point"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.68,
+       "mood": "laugh"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "شُكْراً يا مشمش على الكرة!"
+      }
+     ],
+     "narration": "وقالت لمشمش: شُكْراً على الكرة!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "ball",
+       "held_by": "mishmish"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "شكراً لنونو",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.35,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "wave"
+      },
+      {
+       "who": "nono",
+       "x": 0.68,
+       "mood": "laugh",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "شُكْراً يا نونو على البالون!"
+      }
+     ],
+     "narration": "وقالت لنونو: شُكْراً على البالون!",
+     "time": "day"
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يعانقها",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.4,
+       "mood": "laugh",
+       "action": "hug"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "عفواً! أنتِ صديقتُنا!"
+      }
+     ],
+     "narration": "عانقَها نونو وقال: أنتِ صديقتُنا!",
+     "time": "day",
+     "effects": [
+      "hearts"
+     ],
+     "sfx": [
+      "magic"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع فرحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.22,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.8,
+       "mood": "laugh",
+       "action": "arms_up"
+      }
+     ],
+     "narration": "وصارَ الجميعُ فَرِحين!",
+     "time": "day",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 5,
+     "note": "ماما تبتسم",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "proud"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "أحسنتِ يا لمعة!"
+      }
+     ],
+     "narration": "ابتسمتْ ماما نجمة: أحسنتِ يا لمعة!",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الجميع يغني من جديد",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "عندما يُساعدُني صديقي"
+      },
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "petals"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تغني",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "عندما يُعطيني تُفّاحة"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "evening"
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يغني",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "happy",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كلمةٌ صغيرةٌ من القلبِ"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تدور",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو ومشمش يرقصان",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.65,
+       "mood": "laugh",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "نقولُها ونبتسمُ معاً"
+      }
+     ],
+     "time": "evening"
+    },
+    {
+     "seconds": 6,
+     "note": "غنّوا معنا",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "غنُّوا معنا يا أصدقاء!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "الجميع يرفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.22,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.8,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "تصفيق",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "laugh",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "شُكْراً لماما، شُكْراً لبابا"
+      }
+     ],
+     "time": "evening"
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تلوح",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "sing",
+       "text": "شُكْراً لكلِّ صديق!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "الختام الكبير",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.22,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.42,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.8,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "شُكْراً، شُكْراً، كلمةٌ جميلة!"
+      }
+     ],
+     "time": "evening",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "المساء وماما تلخص",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "sleepy",
+       "y": 0.72
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "الشُّكرُ كلمةٌ صغيرةٌ تجعلُ القلبَ كبيراً."
+      }
+     ],
+     "narration": "قالت ماما نجمة: الشُّكرُ كلمةٌ صغيرةٌ تجعلُ القلبَ كبيراً.",
+     "time": "evening",
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "الأصدقاء ينامون في هدوء",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "sleepy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "sleepy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "sleepy"
+      }
+     ],
+     "narration": "ونامَ الأصدقاءُ وقلوبُهم فرحة.",
+     "time": "night",
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "الأصدقاء يلوحون",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "happy",
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "happy",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "إلى اللقاء!"
+      }
+     ],
+     "narration": "ودّعَ الأصدقاءُ وقالوا: إلى اللقاء!",
+     "time": "evening",
+     "effects": [
+      "petals"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "سؤال أخير للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.5,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.25,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "وأنتَ، لمن تقولُ شُكْراً اليوم؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، لمن تقولُ شُكْراً اليوم؟",
+     "time": "evening",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1414,3 +1414,60 @@ def test_star_gestures_move_the_whole_body():
     assert cast.issues(rows, characters()) == []                      # النجوم لم تعد معفاة من life
     assert min(by[g]["life"] for g in cast.GESTURES) >= 1.8            # كانت 0.98–1.03
     assert max(by[g]["pop"] for g in cast.GESTURES) < .35              # الإيماءة لا تطقطق
+
+
+# ---------- درس ep010: الحيّ يرسم وقت اليوم بنفسه (كان يتحوّل إلى حديقة الغروب/الليل مساءً)
+def test_village_draws_its_own_time_of_day():
+    import io
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    from kids_studio.director import characters
+    assert bible.PLACES["village"]["bg"] == "village"
+    def grab(pg, tod, fmt="episode"):
+        sc = {"background": "village", "tod": tod, "duration": 6, "tin": "cut", "tout": "cut", "actors": [{"who": "dabdoub", "x": .5}]}
+        return np.asarray(Image.open(io.BytesIO(make.grab(pg, {"format": fmt, "characters": characters(), "scenes": [sc]}, 0, 2))).convert("L"))
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        day, eve, night, night_v = grab(pg, "day"), grab(pg, "evening"), grab(pg, "night"), grab(pg, "night", "shorts")
+        b.close()
+    sky = lambda im: im[: im.shape[0] // 3, :].mean()
+    assert sky(day) > sky(eve) > sky(night)                     # السماء تُظلم مع الوقت
+    assert sky(night) < 90 < sky(day)
+    assert (night_v[: night_v.shape[0] * 2 // 5] > 200).sum() > 800   # القمر داخل الإطار العمودي
+
+
+# ---------- جولة الأدوات ٦ (bezier-easing): دخول الإيماءة بسرعة صفر وتحضير صغير، لا طقطقة عند بدئها
+def test_gesture_entry_has_no_pop():
+    import math
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    RAW = "([s,t,w])=>{window.layout(s,0,t);const L=LAYOUT.faces.filter(f=>f.who===w).slice(-1)[0];return [L.x,L.y,L.r]}"
+    C = characters()
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        assert pg.evaluate("typeof BezierEasing") == "function"
+        pops = {}
+        for a in ("wave", "point", "arms_up"):
+            st = cast.scene(C, "nono", a)
+            pts = [pg.evaluate(RAW, [st, .02 + k / 30, "nono"]) for k in range(24)]
+            v = [math.hypot(q[0] - p[0], q[1] - p[1]) / p[2] for p, q in zip(pts, pts[1:])]
+            pops[a] = max(abs(y - x) for x, y in zip(v, v[1:]))
+        b.close()
+    assert max(pops.values()) < .03, pops          # كانت 0.044–0.075 مع easeOutBack
+
+
+# ---------- درس ep010: فقاعة الصورة المصغّرة فوق كلمات العنوان تُرفض
+def test_thumbnail_badge_over_headline_is_flagged():
+    from kids_studio import thumbnail as TH
+    base = {"faces": [{"who": "nono", "x": 540, "y": 1100, "r": 200}], "props": [], "lay": {"W": 1080, "H": 1920, "faces": [], "props": [], "feet": []},
+            "t": 2, "W": 1080, "H": 1920, "vertical": True, "bytes": 300000, "contrast": [{"fill": 6, "edge": 6}],
+            "moods": ["laugh"], "words": 2, "cast": ["nono"]}
+    head = {"kind": "head", "x0": 300, "y0": 40, "x1": 1000, "y1": 330, "fs": 132}
+    over = dict(base, boxes=[head, {"kind": "badge", "x0": 820, "y0": 60, "x1": 1040, "y1": 200, "fs": 60}])
+    clear = dict(base, boxes=[head, {"kind": "badge", "x0": 820, "y0": 400, "x1": 1040, "y1": 540, "fs": 60}])
+    assert any("تغطي كلمات العنوان" in e for e in TH.check(over).errors)
+    assert not any("تغطي كلمات العنوان" in e for e in TH.check(clear).errors)

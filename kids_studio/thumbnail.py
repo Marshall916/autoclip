@@ -154,6 +154,11 @@ def check(m: dict):
             if (dx * dx + dy * dy) ** .5 < f["r"] * .8:
                 what = "الفقاعة" if bx["kind"] == "badge" else "العنوان"
                 c.err(f"{what} فوق وجه {CHARACTERS.get(f['who'], {}).get('name', f['who'])}")
+    # درس ep010: الفقاعة فوق كلمات العنوان (عنوان عريض + فقاعة في الزاوية نفسها) والمقيّم أعطى 100
+    heads = [b for b in m["boxes"] if b["kind"] != "badge"]
+    for bd in (b for b in m["boxes"] if b["kind"] == "badge"):
+        if any(min(bd["x1"], h["x1"]) - max(bd["x0"], h["x0"]) > 4 and min(bd["y1"], h["y1"]) - max(bd["y0"], h["y0"]) > 4 for h in heads):
+            c.err("الفقاعة تغطي كلمات العنوان: انقلها (badge.y / side) أو قصّر العنوان", 20)
     from . import review
     for i in review.frame_issues(m["lay"], 0, m["t"]):            # وجه مقطوع عند الحافة أو مغطّى بغرض
         c.err(i.detail)

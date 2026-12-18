@@ -128,6 +128,7 @@ python -m kids_studio fix-audio in.mp4 out.mp4       # ضبط العلو
 | `voice.py` | تعليق صوتي بـPiper لكل شخصية (مع تشكيل آلي وتنظيف بـpedalboard)، وأشكال الفم بـRhubarb، وأفواه الغناء على نوتات اللحن |
 | `tashkeel.py` | تشكيل النص العربي آلياً: text2tashkeel (rawi، Apache-2.0) مع قواعد دمج تحفظ تشكيل المؤلف، وlibtashkeel (MIT) بديلاً ومرجعاً |
 | `third_party/`، `engine/vendor/` | نماذج وخطوط ومكتبات مستوردة مع رخصها (انظر `docs/research/OPEN_SOURCE_TOOLS.md`) |
+| `engine/vendor/bezier-easing.js` | (MIT) منحنى دخول الإيماءات بتحضير وتجاوز (`gestureEnter`) |
 | `vendor/` | حزم بايثون صغيرة مضمّنة مع رخصها (`wcag_contrast_ratio`، MIT: لا تُبنى عجلتها على بايثون 3.13) |
 | `engine/` | المحرك المضمّن (مطوَّر من cartoon-studio): التعابير والأماكن والأدوات والكاميرا والمزج |
 | `media_qa.py` | فحص الفيديو وإصلاح العلو |

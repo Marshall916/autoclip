@@ -414,6 +414,10 @@ function springAt(f,t,cfg,win=1.4,dt=1/60){
  try{const v0=f(t-win),sp=new Wobble.Spring({fromValue:v0,toValue:v0,initialVelocity:1e-9,...cfg});sp.start();
   for(let k=1,n=Math.round(win/dt);k<=n;k++){now+=dt*1000;sp.updateConfig({toValue:f(t-win+k*dt)})}
   const v=sp.currentValue;sp.stop();return v}finally{Date.now=real}}
+// دخول الإيماءة (جولة الأدوات ٦، bezier-easing MIT): تحضير صغير عكس الاتجاه ثم تجاوز خفيف، وبسرعة صفر في البداية
+// بدل easeOutBack الذي ينطلق بأقصى سرعة من الإطار الأول (طقطقة عند بدء كل إيماءة)
+const GEST_EASE=typeof BezierEasing==='function'?BezierEasing(.45,-.22,.35,1.18):null;
+function gestureEnter(u){return GEST_EASE?GEST_EASE(u):easeOutBack(u)}
 function character(c,st,t,seed){
  const {x,y,mood,talk}=st,s=c.scale||1,lk=(st.look||0)*(st.face||1),action=st.action,walk=action==='walk';
  const hs=hopState(action,st,t,seed),dt_=.07,hs0=hopState(action,{...st,bt:st.bt!=null?st.bt-dt_:undefined},t-dt_,seed);
@@ -431,7 +435,7 @@ function character(c,st,t,seed){
  if(mood==='laugh')dy-=Math.abs(Math.sin(t*9+seed))*12;
  if(action==='spin'){const per=st.beat?st.beat*4:1.6,u=(((BTm/per)%1)+1)%1,cz=Math.cos(spinAngle(u));fc*=cz>=0?1:-1;spinX=.5+.5*Math.abs(cz);dy-=Math.abs(Math.sin(spinAngle(u)))*14}
  const speak=st.speaking?1:0,listen=st.listening&&!speak?1:0;
- const go={t,bp,beat:st.beat,walk,ph2,air,arm:G?G.arm:1},enter=easeOutBack(clamp((t-.05)/.45));
+ const go={t,bp,beat:st.beat,walk,ph2,air,arm:G?G.arm:1},enter=gestureEnter(clamp((t-.05)/.5));
  const hands=[-1,1].map(sx=>{let g_=gest;if(sx>0&&st.hold&&!['wave','point','clap','arms_up','hug','spin','cheer'].includes(gest))g_='hold';
   const r=handTarget('idle',sx,go),tg=handTarget(g_,sx,go);let hx=r[0]+(tg[0]-r[0])*enter,hy=r[1]+(tg[1]-r[1])*enter;
   if(sx>0&&speak&&g_==='idle'){const e=.55+.45*Math.sin(t*2.3+seed);hx+=(160-hx)*e*.8;hy+=(-205-hy)*e*.8}  // إيماءة الكلام
@@ -739,14 +743,23 @@ const NEWBG={
   for(let i=0;i<7;i++)pine(wrapX(i*300+120,PAN*.4),810,.85,'#2f7d6a','#25695a',true);
   snowman(wrapX(1480,PAN*.6),880,1.05);hill(890,24,.007,2,'#ffffff','#dcecfb',PAN*.7);
   g.fillStyle='rgba(255,255,255,.92)';for(let i=0;i<130;i++){const x=wrapX(rnd(i)*W+Math.sin(t*.8+i)*30,PAN*.5),y=(rnd(i+200)*H+t*(60+rnd(i+300)*70))%H;el(x,y,3+rnd(i+9)*4,3+rnd(i+9)*4,'rgba(255,255,255,.9)')}},
- village(t){g.fillStyle=lin(0,700,'#49b6f5','#d9f4ff');g.fillRect(-3000,-3000,W+6000,H+6000);glow(1580,190,330,'rgba(255,240,150,.7)');el(1580,190,95,95,rad(1580,190,95,'#fffbe0','#ffc83d'));
-  if(!skyCL4(t))for(let i=0;i<5;i++)cloud(((rnd(i)*2300+t*(14+i*4))%2400)-250,110+rnd(i+7)*220,.7+rnd(i+2)*.7,.92);
+ village(t){// درس ep010: الحيّ مساءً وليلاً كان يتحوّل إلى حديقة الغروب/الليل (انقطاع في المكان)؛ الآن يرسم وقت اليوم بنفسه كالغابة
+  const sk=todSky(),NT=TOD==='night',EV=TOD==='evening';g.fillStyle=lin(0,700,sk[0],sk[1]);g.fillRect(-3000,-3000,W+6000,H+6000);
+  if(EV){const sx=VERT?VR-200:wrapX(1500,PAN*.08);glow(sx,560,360,'rgba(255,190,120,.6)');el(sx,560,95,95,rad(sx,560,95,'#fff1d0','#ff9f5a'))}
+  else{const sx=VERT?VR-190:1580;glow(sx,190,330,'rgba(255,240,150,.7)');el(sx,190,95,95,rad(sx,190,95,'#fffbe0','#ffc83d'))}
+  if(!NT&&!skyCL4(t))for(let i=0;i<5;i++)cloud(((rnd(i)*2300+t*(14+i*4))%2400)-250,110+rnd(i+7)*220,.7+rnd(i+2)*.7,EV?.6:.92);
   hill(690,60,.004,1,'#9ad9a0','#6fc27a',PAN*.12);
   const HC=[['#ffd6a5','#e4572e'],['#bde0fe','#c1121f'],['#fdffb6','#6a4c93'],['#caffbf','#e76f51'],['#ffc6ff','#3a86ff'],['#ffadad','#2a9d8f']];
   for(let i=0;i<6;i++)house(wrapX(150+i*330,PAN*.4),800,.95+rnd(i)*.2,HC[i][0],HC[i][1],t,i);
   hill(840,24,.007,2,'#7bd058','#4cae3c',PAN*.6);el(W/2,1010,1500,110,'#ecd0a0');
   g.fillStyle='#fff';for(let i=0;i<18;i++){const x=wrapX(i*130,PAN*.8);g.fillRect(x,905,16,64)}g.fillRect(-300,925,W+600,10);g.fillRect(-300,950,W+600,10);
-  tree(wrapX(90,PAN*.8),860,1.15,['#7ddc6a','#2f8f46'],t);tree(wrapX(1850,PAN*.8),850,1.3,['#7ddc6a','#2f8f46'],t)},
+  tree(wrapX(90,PAN*.8),860,1.15,['#7ddc6a','#2f8f46'],t);tree(wrapX(1850,PAN*.8),850,1.3,['#7ddc6a','#2f8f46'],t);
+  if(NT||EV){g.save();g.globalCompositeOperation='multiply';g.fillStyle=NT?'rgba(70,80,150,.55)':'rgba(255,190,140,.35)';g.fillRect(-3000,-3000,W+6000,H+6000);g.restore();
+   // نوافذ مضاءة ليلاً وفي المساء: دفء البيوت
+   for(let i=0;i<6;i++){const x=wrapX(150+i*330,PAN*.4),s_=.95+rnd(i)*.2;for(const wx of [-52,28]){g.fillStyle=NT?'#ffd87a':'#ffe9b0';g.fillRect(x+wx*s_,800-82*s_,24*s_,24*s_)}}}
+  if(NT){// النجوم والقمر بعد طبقة التعتيم حتى يبقيا ساطعين (في العمودي القمر داخل الحافة اليمنى: درس ep008)
+   for(let i=0;i<150;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t*(1+rnd(i+9)*2)+i));el(wrapX(rnd(i)*W,PAN*.05),rnd(i+500)*560,1.5+rnd(i+3)*2.5,1.5+rnd(i+3)*2.5,'#fff')}g.globalAlpha=1;
+   const mx=VERT?VR-190:wrapX(1560,PAN*.08),my=VERT?VTOP+260:170;glow(mx,my,240,'rgba(255,250,200,.4)');el(mx,my,80,80,rad(mx,my,80,'#fffdf0','#f2dc8c'));el(mx-22,my-18,16,16,'rgba(210,180,90,.35)');el(mx+24,my+22,11,11,'rgba(210,180,90,.35)')}},
  space(t){g.fillStyle=lin(0,1080,'#0a0630','#3b1d6e');g.fillRect(-3000,-3000,W+6000,H+6000);glow(500,300,420,'rgba(150,80,220,.25)');glow(1500,520,520,'rgba(60,140,255,.2)');
   for(let i=0;i<230;i++){g.globalAlpha=.3+.7*Math.abs(Math.sin(t*(.8+rnd(i+9)*2)+i));el(wrapX(rnd(i)*W,PAN*.05),rnd(i+500)*760,1.2+rnd(i+3)*2.4,1.2+rnd(i+3)*2.4,'#fff')}g.globalAlpha=1;
   const sx=wrapX(1450,PAN*.1);g.save();g.translate(sx,270);g.rotate(-.3);g.strokeStyle='#f6d7a7';g.lineWidth=15;g.beginPath();g.ellipse(0,0,160,38,0,Math.PI,TAU);g.stroke();el(0,0,95,95,rad(0,0,95,'#ffd8a8','#e08a4a'));g.beginPath();g.ellipse(0,0,160,38,0,0,Math.PI);g.stroke();g.restore();
