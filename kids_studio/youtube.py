@@ -237,8 +237,20 @@ def _ask(ep: dict) -> str | None:
         for sh in seg.get("shots", []):
             for ln in sh.get("lines", []):
                 if ln.get("kind") == "ask":
-                    return _DIAC.sub("", ln["text"]).replace("يا أصدقائي، ", "").strip()
+                    return _parent_question(ln["text"])
     return None
+
+
+_ASK_LEAD = re.compile(r"^(?:و?أنت[َِ]?|و?أنتم|يا (?:أصدقائي|صديقي|صديقتي))[،,]?\s*")
+
+
+def _parent_question(text: str) -> str:
+    """سؤال الطفل كما يطرحه الأهل: بلا تشكيل، وبلا النداء الموجَّه للمشاهد («وأنتَ،»، «يا أصدقائي،»)
+    لأن الأهل هم من يسألون الآن (ep012: «وأنت، ماذا تفعل…» → «ماذا تفعل…»)."""
+    q = _DIAC.sub("", text).strip()
+    for _ in range(2):
+        q = _ASK_LEAD.sub("", q).replace("يا أصدقائي، ", "").strip()
+    return q
 
 
 def build_description(ep: dict) -> str:

@@ -90,6 +90,35 @@ def text_contrast(frame: "Image.Image", box: dict, k: float) -> dict:
     bg = tuple(sum(c[i] for c in px.getdata()) / 64 / 255 for i in range(3))
     f = lambda rgb: round(wcag.rgb(tuple(v / 255 for v in rgb), bg), 2)
     return {"fill": f(HEAD_FILL), "edge": f(HEAD_EDGE)}
+# جولة الأدوات ٨: أين تقع العين أولاً؟ خريطة بروز Itti-Koch (pySaliencyMap، MIT، مضمّن في vendor/) على الصورة النهائية.
+# نقيس حصة البروز داخل دوائر الوجوه ومستطيلات العنوان، وموضع الذروة؛ ذروة على الخلفية = الصورة تشدّ العين إلى غير القصة.
+ATTENTION_MIN = .25    # معايرة ep010–ep012 (15 صورة): الوجوه + النص يجمعون 0.29–0.38 من البروز (الخريطة منتشرة)؛ أقل من 0.25 = خلفية صاخبة
+
+
+def attention(path: "str | Path", faces: list[dict], boxes: list[dict], W: int, H: int) -> dict:
+    """حصة خريطة البروز داخل الوجوه ومستطيلات النص، وأين ذروتها. يعمل على نصف الدقة (الحسبة ~1ث)."""
+    import cv2
+    import numpy as np
+    from .vendor.pysaliencymap import pySaliencyMap
+    img = cv2.imread(str(path))
+    kk = max(.5, 640 / W, 360 / H)        # نصف الدقة، ولا أصغر من 640×360: الهرم الغاوسي (9 مستويات) يُفرغ الصور الأصغر
+    sw, sh = int(W * kk), int(H * kk)
+    sm = pySaliencyMap(sw, sh).SMGetSM(cv2.resize(img, (sw, sh))).astype("float64")
+    sm /= sm.sum() + 1e-9
+    ys, xs = np.mgrid[0:sh, 0:sw]
+    kx, ky = sw / W, sh / H
+    on_face = np.zeros((sh, sw), bool)
+    for f in faces:
+        on_face |= (xs - f["x"] * kx) ** 2 + (ys - f["y"] * ky) ** 2 <= (f["r"] * 1.15 * kx) ** 2
+    on_text = np.zeros((sh, sw), bool)
+    for b in boxes:
+        on_text[max(0, int(b["y0"] * ky)):int(b["y1"] * ky) + 1, max(0, int(b["x0"] * kx)):int(b["x1"] * kx) + 1] = True
+    py, px = np.unravel_index(int(np.argmax(sm)), sm.shape)
+    peak_on = "face" if on_face[py, px] else "text" if on_text[py, px] else "background"
+    return {"faces": round(float(sm[on_face].sum()), 3), "text": round(float(sm[on_text & ~on_face].sum()), 3),
+            "bottom": round(float(sm[int(sh * .8):].sum()), 3), "peak": [round(float(px) / sw, 2), round(float(py) / sh, 2)], "peak_on": peak_on}
+
+
 TIMESTAMP = (.8, .84)  # في الفيديو الأفقي يغطي يوتيوب الزاوية اليمنى السفلى بمدة الفيديو (من 80% عرضاً و84% ارتفاعاً)
 EXPRESSIVE = {"surprised", "laugh", "happy", "proud", "angry", "crying", "shy"}
 
@@ -138,6 +167,7 @@ def render(ep: dict, out: str | Path, spec: dict | None = None) -> tuple[Path, d
     props = [{**p, "x": p["x"] * k, "y": p["y"] * k, "r": p["r"] * k} for p in lay.get("props", [])]
     return out, {"lay": lay, "t": t, "cast": [a["who"] for a in spec["actors"]], "faces": faces, "props": props, "boxes": boxes,
                  "W": w, "H": h, "vertical": vertical, "bytes": out.stat().st_size, "contrast": contrast,
+                 "attention": attention(out, faces, boxes, w, h),
                  "moods": [a.get("mood", "happy") for a in spec["actors"]], "words": len(" ".join(lines).split())}
 
 
@@ -207,6 +237,12 @@ def check(m: dict):
     for ct in m.get("contrast", []):     # جولة الأدوات ٥: نص لا يتباين مع ما خلفه لا يُقرأ في الخلاصة
         if max(ct["fill"], ct["edge"]) < MIN_CONTRAST:
             c.warn(f"تباين العنوان مع الخلفية ضعيف ({max(ct['fill'], ct['edge']):.1f} < {MIN_CONTRAST:g})", 10)
+    at = m.get("attention")              # جولة الأدوات ٨: خريطة البروز (أين تقع العين أولاً)
+    if at:
+        if at["peak_on"] == "background":
+            c.warn(f"أبرز نقطة في الصورة على الخلفية لا على وجه أو عنوان (x={at['peak'][0]:.0%}, y={at['peak'][1]:.0%})", 10)
+        if at["faces"] + at["text"] < ATTENTION_MIN:
+            c.warn(f"الوجوه والعنوان يجذبون {at['faces'] + at['text']:.0%} فقط من البروز البصري: الخلفية تشتّت", 5)
     if m["bytes"] > 2_000_000:
         c.err("الملف أكبر من 2MB")
     return c                              # عند التعادل يُقدَّم بديل المؤلف (A)

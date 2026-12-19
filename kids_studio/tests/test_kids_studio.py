@@ -1195,7 +1195,7 @@ def test_cast_motion_passes_review():
     with sync_playwright() as pw:
         b, pg = make.open_page(pw)
         rows = cast.review(pg, characters(), who=["nono"], secs=2,
-                           actions=("idle", "hop", "jump", "spin", "wave", "clap", "arms_up", "point", "hug"))
+                           actions=("idle", "hop", "jump", "spin") + cast.GESTURES)
         b.close()
     by = {r["action"]: r for r in rows}
     assert cast.issues(rows, characters()) == []
@@ -1472,6 +1472,25 @@ def test_thumbnail_badge_over_headline_is_flagged():
     assert any("تغطي كلمات العنوان" in e for e in TH.check(over).errors)
     assert not any("تغطي كلمات العنوان" in e for e in TH.check(clear).errors)
 
+def test_thumbnail_attention_finds_the_face_and_flags_a_background_peak(tmp_path):
+    """جولة الأدوات ٨ (pySaliencyMap، MIT): خريطة البروز تجد القرص الملوّن الوحيد في صورة رمادية؛ إن كان داخل دائرة
+    الوجه فالذروة «face» وحصة الوجه كبيرة، وإن كان بعيداً عن الوجوه والنص فالفحص يحذّر «على الخلفية»."""
+    from PIL import Image, ImageDraw
+    from kids_studio import thumbnail as TH
+    im = Image.new("RGB", (640, 360), (120, 120, 120)); ImageDraw.Draw(im).ellipse((420, 120, 540, 240), fill=(255, 40, 40))
+    p = tmp_path / "t.jpg"; im.save(p)
+    face_on = [{"who": "nono", "x": 480, "y": 180, "r": 70}]
+    a = TH.attention(p, face_on, [], 640, 360)
+    assert a["peak_on"] == "face" and a["faces"] > .25, a
+    face_off = [{"who": "nono", "x": 120, "y": 180, "r": 70}]
+    b = TH.attention(p, face_off, [], 640, 360)
+    assert b["peak_on"] == "background" and b["faces"] < a["faces"], b
+    base = {"faces": face_off, "props": [], "lay": {"W": 1920, "H": 1080, "faces": [], "props": [], "feet": []}, "t": 2, "W": 640, "H": 360,
+            "vertical": False, "bytes": 1000, "contrast": [{"fill": 6, "edge": 6}], "moods": ["laugh"], "words": 2, "cast": ["nono"], "boxes": []}
+    assert any("على الخلفية" in w for w in TH.check(dict(base, attention=b)).warnings)
+    assert not any("على الخلفية" in w for w in TH.check(dict(base, faces=face_on, attention=a)).warnings)
+
+
 # ---------- المراجعة اليومية للأدوات (2026-12-18): لا مكتبة GPL مربوطة بكودنا
 def test_piper_is_a_separate_program_not_an_import(monkeypatch, tmp_path):
     from kids_studio import voice
@@ -1632,3 +1651,34 @@ def test_review_flags_bubble_cut_at_frame_edge():
     assert [i.kind for i in review.frame_issues(lay, 3, 1.5)] == ["bubble_cut"]
     lay["bubbles"][0]["x"] = 880
     assert not review.frame_issues(lay, 3, 1.5)
+
+
+def test_parent_question_drops_the_address_to_the_viewer():
+    """سؤال الأهل في الوصف: الأهل هم من يسألون، فلا يبقى «وأنتَ،» ولا «يا أصدقائي،» (ep012)."""
+    from kids_studio import youtube
+    assert youtube._parent_question("وأنتَ، ماذا تفعلُ إذا أسقطتَ شيئاً؟") == "ماذا تفعل إذا أسقطت شيئا؟"
+    assert youtube._parent_question("يا أصدقائي، وأنتِ ماذا تحبين؟") == "ماذا تحبين؟"
+    assert youtube._parent_question("هل تساعدُ ماما؟") == "هل تساعد ماما؟"
+
+
+# ---------- مراجعة الشخصيات ٥ (ep012): «مسح الأرض» كان يُرسم بإيماءة wipe (مسح الدموع) فبدا الأصدقاء يبكون.
+# scrub: اليد الأمامية تكنس قرب القدمين والجذع ينحني؛ wipe تبقى عند الوجه
+def test_scrub_gesture_reaches_the_floor_and_moves_the_body():
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.director import characters
+    from kids_studio.engine import make
+    RAW = ("([s,t,w])=>{const L=window.layout(s,0,t);const f=L.faces.filter(f=>f.who===w).slice(-1)[0];"
+           "const fy=Math.max(...L.feet.filter(q=>q.who===w).map(q=>q.y));const h=L.hands.filter(q=>q.who===w&&q.sx>0)[0];return (fy-h.y)/f.r}")
+    C = characters()
+    with sync_playwright() as pw:
+        b, pg = make.open_page(pw)
+        above = {a: [pg.evaluate(RAW, [cast.scene(C, "dabdoub", a), .8 + k * .15, "dabdoub"]) for k in range(8)] for a in ("scrub", "wipe")}
+        rows = cast.review(pg, C, who=["dabdoub", "lamaa"], secs=2, actions=("idle", "scrub"))
+        b.close()
+    assert max(above["scrub"]) < .4 and min(above["wipe"]) > 2       # scrub: اليد عند الأرض (0.04–0.25 نصف قطر وجه)؛ wipe: عند الوجه (2.4–2.8)
+    by = {(r["who"], r["action"]): r for r in rows}
+    for who in ("dabdoub", "lamaa"):
+        r = by[(who, "scrub")]
+        assert r["life"] >= 1.8 and r["pop"] < .35 and r["ghost"] <= .06, r   # الجسد يشارك (5.8 / 3.4) بلا طقطقة
+    assert "scrub" in bible.ACTIONS and "scrub" in cast.GESTURES

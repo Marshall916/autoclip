@@ -1,0 +1,1020 @@
+{
+ "id": "ep012s",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "دبدوب الصادق",
+ "value": "الصدق",
+ "new_word": "صادق",
+ "place": "grandma",
+ "time": "morning",
+ "lead": "dabdoub",
+ "summary": "في زيارة إلى بيت الجدة يلعب دبدوب بالكرة داخل البيت فتصيب كوب العصير وينسكب. يخاف دبدوب ويختبئ، ويفكر: هل أقول الحقيقة؟ تشجعه لمعة، وتقول مشمش إن الخطأ لا يبقى سراً بل نقول الحقيقة ونصلح معاً. يعترف دبدوب لماما نجمة ويعتذر، فتشكره لأنه صادق، وينظف الأصدقاء الأرض معاً ثم يلعبون بالكرة في الحديقة. يتعلم الأصدقاء أن الصادق شجاع وقلبه مرتاح.",
+ "song": {
+  "title": "أقول الحقيقة",
+  "hook": "أقولُ الحقيقةَ دائماً!",
+  "bpm": 106,
+  "key": "major",
+  "gestures": [
+   "الإشارة إلى النفس",
+   "وضع اليد على القلب",
+   "تصفيق",
+   "رفع الذراعين"
+  ]
+ },
+ "format": "shorts",
+ "target_seconds": 170,
+ "adapted_from": "ep012",
+ "youtube": {
+  "title": "الصدق للأطفال 🧸 دبدوب الصادق يقول الحقيقة | أغنية أقول الحقيقة",
+  "keyword": "الصدق للأطفال",
+  "tags": [
+   "الصدق للأطفال",
+   "قصة عن الصدق",
+   "أغنية الصدق",
+   "تعليم الأطفال الصدق",
+   "قول الحقيقة للأطفال",
+   "الاعتذار للأطفال",
+   "الطفل الصادق",
+   "دبدوب الدب",
+   "حي الأصدقاء",
+   "بيت الجدة",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "kids shorts"
+  ],
+  "thumbnail": {
+   "place": "grandma",
+   "time": "morning",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "dabdoub",
+     "x": 0.3,
+     "mood": "worried"
+    },
+    {
+     "who": "nono",
+     "x": 0.7,
+     "mood": "surprised"
+    }
+   ],
+   "props": [
+    {
+     "kind": "cup",
+     "x": 0.5,
+     "y": 0.86,
+     "color": "#ff9f43"
+    }
+   ],
+   "headline": [
+    "مَن أسقطَ",
+    "الكوب؟"
+   ],
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 132,
+   "top": 24,
+   "badge": {
+    "text": "أنا... آسف!",
+    "side": "right",
+    "x": 40,
+    "y": 400
+   }
+  }
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب يلعب بالكرة في البيت والكوب يسقط",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "laugh",
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "هوب! هوب!"
+      }
+     ],
+     "narration": "دبدوب يلعبُ بالكرةِ في البيت... هوب!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "held_by": "dabdoub"
+      },
+      {
+       "kind": "cup",
+       "x": 0.68,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "دبدوب يلعب بالكرة في البيت",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "انظروا كيف تقفزُ الكرة!"
+      }
+     ],
+     "narration": "وبدأَ دبدوب يلعبُ بالكرةِ داخلَ البيت.",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "held_by": "dabdoub"
+      },
+      {
+       "kind": "cup",
+       "x": 0.5,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الكرة تصيب الكوب",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "surprised",
+       "action": "fists",
+       "bubble": "!"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "أوه لا!"
+      }
+     ],
+     "narration": "قفزتِ الكرةُ... وأصابتِ الكوب! انسكبَ العصير!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "cup",
+       "x": 0.68,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ],
+     "sfx": [
+      "splash"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يختبئ خجلاً",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.36,
+       "mood": "worried",
+       "action": "shy"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.64,
+       "mood": "thinking"
+      }
+     ],
+     "narration": "خافَ دبدوب... واختبأَ خلفَ الكرسيّ.",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "cup",
+       "x": 0.5,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يفكر: هل أقول؟",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "thinking",
+       "action": "think",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "هل أقولُ الحقيقة؟"
+      }
+     ],
+     "narration": "فكَّرَ دبدوب: هل أقولُ الحقيقة؟",
+     "time": "morning",
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "سؤال للطفل",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "happy"
+      },
+      {
+       "who": "nono",
+       "x": 0.64,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "ask",
+       "text": "وأنتَ، ماذا تفعلُ إذا أسقطتَ شيئاً؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، ماذا تفعلُ إذا أسقطتَ شيئاً؟",
+     "time": "morning"
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "مشمش تبدأ الأغنية",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.65,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "إذا أخطأتُ لا أخاف"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "morning",
+     "effects": [
+      "petals"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تدور",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "morning",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "رفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.52,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.75,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "morning",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "لمعة تجلس بجانب دبدوب",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "mood": "worried",
+       "action": "shy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "لماذا أنتَ حزينٌ يا دبدوب؟"
+      }
+     ],
+     "narration": "جاءتْ لمعةُ إلى دبدوب: لماذا أنتَ حزين؟",
+     "time": "morning",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تشجعه",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.36,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "قُلِ الحقيقةَ يا دبدوب. الصادقُ شجاع!"
+      }
+     ],
+     "narration": "قالت لمعة: قُلِ الحقيقة. الصادقُ شجاع!",
+     "time": "morning",
+     "effects": [
+      "hearts"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش تجد الجواب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.36,
+       "mood": "laugh",
+       "action": "point",
+       "bubble": "!"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "لا! نقولُ الحقيقةَ ونُصلِحُ معاً!"
+      }
+     ],
+     "narration": "قالت مشمش: نقولُ الحقيقةَ ونُصلِح!",
+     "time": "morning",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "idea"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يتشجع",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "proud",
+       "action": "fists"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "سأقولُ الحقيقة!"
+      }
+     ],
+     "narration": "تشجَّعَ دبدوب: سأقولُ الحقيقة!",
+     "time": "morning",
+     "sfx": [
+      "chime"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يعترف لماما نجمة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "mood": "shy",
+       "action": "point_self"
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "ماما نجمة... أنا أسقطتُ الكوب. آسف."
+      }
+     ],
+     "narration": "قالَ دبدوب: أنا أسقطتُ الكوب. آسف.",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "cup",
+       "x": 0.5,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تبتسم",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "proud"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "شُكْراً لأنَّكَ صادقٌ يا دبدوب!"
+      }
+     ],
+     "narration": "ابتسمتْ ماما نجمة: شُكْراً لأنَّكَ صادق!",
+     "time": "morning",
+     "effects": [
+      "hearts"
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الجميع يمسح الأرض",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "wipe"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "wipe"
+      },
+      {
+       "who": "nono",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "wipe"
+      }
+     ],
+     "narration": "مسحَ الأصدقاءُ الأرضَ معاً... وصارتْ نظيفة!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "cup",
+       "x": 0.3,
+       "y": 0.86,
+       "color": "#ff9f43"
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تعانق دبدوب",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.3,
+       "mood": "laugh",
+       "action": "hug"
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "دبدوبُ الصادقُ... أنا فخورةٌ بك!"
+      }
+     ],
+     "narration": "عانقتْ ماما نجمة دبدوبَ الصادق.",
+     "time": "morning",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب مرتاح وفخور",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "proud",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "قلتُ الحقيقةَ... وقلبي مرتاح!"
+      }
+     ],
+     "narration": "قالَ دبدوب: قلتُ الحقيقةَ وقلبي مرتاح!",
+     "time": "morning",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تدور فرحاً",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "دبدوبُ صادقٌ وشجاع!"
+      }
+     ],
+     "narration": "طارتْ لمعةُ: دبدوبُ صادقٌ وشجاع!",
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الجميع يغني من جديد",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "إذا أخطأتُ لا أخاف"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "petals"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "نونو يغني",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.65,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أقولُ آسف وأُساعد"
+      },
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "day",
+     "place": "garden"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تدور",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "الجميع يرفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يلوح",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "والحقيقةُ تجعلُنا أصدقاء!"
+      }
+     ],
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "dabdoub"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "الختام الكبير",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "أقولُ الحقيقةَ دائماً!"
+      }
+     ],
+     "time": "day",
+     "place": "garden",
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "المساء وماما تلخص",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "sleepy",
+       "y": 0.72
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "الصدقُ شجاعة، والصادقُ قلبُهُ مرتاح."
+      }
+     ],
+     "narration": "قالت ماما نجمة: الصدقُ شجاعة، والصادقُ قلبُهُ مرتاح.",
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "سؤال أخير للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "وأنتَ، هل أنتَ صادقٌ مثلَ دبدوب؟",
+       "pause_after": 2.0
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، هل أنتَ صادقٌ مثلَ دبدوب؟",
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  }
+ ]
+}

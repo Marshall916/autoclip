@@ -68,7 +68,7 @@ SHOTS = {"wide", "medium", "close"}
 
 ACTIONS = {"idle", "hop", "walk", "wave", "jump",
            # إيماءات (الإصدار 2): أذرع مطاطية بأيدٍ
-           "point", "point_self", "clap", "arms_up", "spin", "hug", "think", "cheer", "shy", "fists", "wipe"}
+           "point", "point_self", "clap", "arms_up", "spin", "hug", "think", "cheer", "shy", "fists", "wipe", "scrub"}
 DANCE_ACTIONS = ("hop", "wave", "jump", "clap", "arms_up", "spin", "cheer")
 # كلمات حركات الأغنية (song.gestures) ← حركات المحرك. الترتيب مهم: الأدق أولاً
 GESTURE_WORDS = (

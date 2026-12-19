@@ -40,6 +40,7 @@
 | [tsunami-wave](https://github.com/guptashreshtha011/tsunami-wave) | MIT | مراقبة | خلفية أمواج Canvas إجرائية؛ مشروع جديد بلا مستخدمين. موجتنا الحالية (مؤثر wave) تكفي |
 | [natural-disasters](https://github.com/Token-Gremlin/natural-disasters) / [Windward](https://github.com/jordanz00/Windward) | MIT | مرفوض | محيط وغيوم ثلاثية الأبعاد بـWebGL/WebGPU؛ لا تتوافق مع محرك Canvas 2D ولا مع أسلوبنا المسطح |
 | [2D-Canvas-Image-Particles](https://github.com/Arkounay/2D-Canvas-Image-Particles) | MIT | مراقبة | جسيمات من صورة بـCanvas 2D؛ مؤثراتنا (قصاصات، بتلات، ثلج) إجرائية وتكفي |
+| [pySaliencyMap](https://github.com/akisatok/pySaliencyMap) | MIT (ملف LICENSE 2020؛ ترويسة الملفات القديمة تقول «جميع الحقوق محفوظة» والرخصة المرفقة هي الحاكمة) | **معتمد (الجولة ٨)** | خريطة بروز Itti-Koch-Niebur على OpenCV، مضمّنة في `vendor/pysaliencymap`. في `thumbnail`: حصة البروز على الوجوه والعنوان وموضع الذروة؛ ذروة على الخلفية = تحذير (ep010: السقف الأحمر يسبق وجه دبدوب) |
 
 ## الأصوات
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -62,6 +63,7 @@
 | egyptian-tts-tiny-voca / nabra-tts | MIT / — | مراقبة (الشبكة) | نماذج عربية صغيرة؛ أوزانها على huggingface.co المحجوب هنا. الأولى مصرية اللهجة |
 | [HeadTTS](https://github.com/met4citizen/HeadTTS) | MIT | مرفوض | Kokoro مع فيزيمات؛ لا يدعم العربية |
 | [qaf](https://github.com/M-Alkassem/qaf) | Apache-2.0 | مراقبة (الشبكة) | فصحى وشامي على OmniVoice؛ نماذجه على huggingface.co المحجوب هنا |
+| [HeadTTS](https://github.com/met4citizen/HeadTTS) / HeadAudio | MIT | مراقبة | TTS محلي بطوابع زمنية وفيزيمات (Kokoro)، لكن بلا عربية؛ مرجع لربط الفيزيمات حين يتوفر توقيت عربي |
 
 ## حركات الشخصيات
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -73,6 +75,7 @@
 | [lipsync-engine](https://github.com/Amoner/lipsync-engine) / [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) | MIT | مراقبة | مزامنة شفاه من الصوت والنص إلى فيزيمات. السلسلة الآن بالراوي فقط، والأفواه لا تتكلم؛ نعود إليها إن رجعت أصوات الشخصيات (بديل لـRhubarb) |
 | [canvas-sprite-skeletal-animation-js](https://github.com/blackmoon87/canvas-sprite-skeletal-animation-js) | MIT | مرفوض | لصور sprite مرسومة مسبقاً |
 | [mantoq](https://github.com/mush42/mantoq) | MIT | مراقبة (مرشّح للتجربة) | تحويل العربية المشكولة إلى فونيمات (من مؤلف libtashkeel)؛ الطريق إلى أشكال فم حسب الحرف (فيزيمات) بدل الفتح والإغلاق الإيقاعي. يحتاج توقيت الكلمات من Piper أولاً |
+| [ft-motion](https://github.com/imserhatdemir/ft-motion) / bebou-motion / turbo-render | MIT | مراقبة | محركات «Canvas 2D → MP4» بضبابية حركة؛ لدينا الشيء نفسه داخلياً (motionBlur + ffmpeg) |
 
 ## ديناميكية الحركة والكاميرا
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -83,6 +86,7 @@
 | [GSAP](https://github.com/greensock/GSAP) | ترخيص خاص | مرفوض | ليس ترخيصاً مفتوحاً معيارياً |
 | [motion-canvas](https://github.com/motion-canvas/motion-canvas) / [remotion](https://github.com/remotion-dev/remotion) | MIT / خاص | مرفوض | محركات كاملة تحلّ محل محركنا ولا تكمّله |
 | [joox-animation-engine](https://github.com/Jooxtin/joox-animation-engine) | Apache-2.0 | مراقبة | محرك تحريك شخصيات إجرائي 2D/2.5D جديد جداً (ديسمبر 2026، نجمتان)؛ نعود إليه حين ينضج |
+| [vazirmatn-soft](https://github.com/truthofmatthew/vazirmatn-soft) | OFL-1.1 | مراقبة | خط عربي مدوّر ناعم؛ Baloo Bhaijaan 2 (OFL) يفي بالغرض في الصور المصغّرة والعناوين |
 
 ## سجل الجولات
 ### الجولة ١ (16 ديسمبر 2026)
@@ -212,6 +216,23 @@
 | canvas-sprite-skeletal-animation-js | حركات الشخصيات | MIT | مرفوض سابقاً | لم يتغير |
 
 **القياس (قبل ← بعد):** قبل الجولة لم يكن للمراجعة أي رقم لتمايز التعابير (حكم بالعين فقط). بعدها: مصفوفة مسافات لكل شخصية في `cast.json` وقسم «تمايز التعابير من بعيد» في `cast.md`؛ الأرقام الفعلية في CAST_REVIEW.md «المراجعة ٤». اختبار: `test_face_distinctness_uses_perceptual_hash_at_phone_size`.
+
+### الجولة ٨ (19 ديسمبر 2026، مع ep012 «دبدوب الصادق»)
+بحث `gh api search/repositories` في المحاور الخمسة (38 استعلاماً: 18 طويلاً أعادت القليل، و20 قصيراً أعادت الأغلب). الحاجة التي بدأنا منها: الصورة المصغّرة تُقيَّم بقواعد هندسية (وجه مقطوع، نص فوق وجه، تباين) ولا نعرف **أين تقع عين المشاهد أولاً**.
+
+| الأداة | المحور | الترخيص | القرار | السبب |
+|---|---|---|---|---|
+| pySaliencyMap (akisatok) | الخلفيات / التغليف | MIT | **معتمد ومضمّن** (`kids_studio/vendor/pysaliencymap`، 2 ملفان + LICENSE، يستخدم OpenCV المثبّت أصلاً) | نموذج Itti-Koch-Niebur الكلاسيكي بلا شبكة ولا نماذج؛ الحسبة ~1ث على نصف الدقة. أعطى على ep011 ذروة على عينَي نونو المندهش (صحيح بالعين)، وعلى ep010 ذروة على سقف بيت أحمر في الخلفية لا على الوجوه (ملاحظة لم تلتقطها أي قاعدة سابقة) |
+| numpy-saliency / PertMap | التغليف | MIT | مرفوض | بروز لتفسير الشبكات العصبية لا للانتباه البصري |
+| HeadTTS / HeadAudio (met4citizen) | الأصوات / حركات الشخصيات | MIT | مراقبة | فيزيمات بطوابع زمنية لكن للإنجليزية |
+| klaam (ARBML) / arabic-tacotron-tts | الأصوات | MIT | مرفوض | نماذج Tacotron قديمة تحتاج GPU وتنزيلاً من مضيفين محجوبين |
+| AccoMontage2 | الأصوات (موسيقى) | MIT | مرفوض | توليد مصاحبة بنماذج ثقيلة (PyTorch)؛ موسيقانا الإجرائية تكفي للسن 2–5 |
+| ft-motion / bebou-motion / turbo-render | ديناميكية الحركة | MIT | مراقبة | مكرر لما لدينا |
+| vazirmatn-soft | الخلفيات (خط) | OFL-1.1 | مراقبة | بديل لخط العناوين إن احتجنا طابعاً أنعم |
+| 2d-self-puppet (intellightkz) | حركات الشخصيات | MIT | مراقبة | دمية Remotion بإطارات مسح (smear) وغليان خط؛ فكرة «smear frames» للقفزات السريعة تستحق تجربة مستقلة |
+| squash/stretch repos (Unity/Godot/iOS) | ديناميكية الحركة | متنوعة | مرفوض | ليست Canvas 2D |
+
+**القياس (قبل ← بعد):** قبل الجولة لم يكن للصورة المصغّرة أي مقياس انتباه. بعدها: `attention` في بيانات كل صورة (`faces`, `text`, `bottom`, `peak`, `peak_on`) وتحذيران في `thumbnail.check` (ذروة على الخلفية −10، الوجوه+النص < 25٪ −5). على 15 صورة (ep010–ep012): الوجوه+النص 0.29–0.38، الذروة على وجه في 12 صورة وعلى الخلفية في 3 (ep010 الثلاث). اختبار `test_thumbnail_attention_finds_the_face_and_flags_a_background_peak`.
 
 ### الجولة اليومية (18 ديسمبر 2026، «مراجع الأدوات اليومي»، الفرع `claude/daily-tools-20261218`)
 - **سبب الجولة:** `pip-licenses` أظهر أن `piper-tts` و`pedalboard` (GPL-3.0) يُستوردان كمكتبات في `voice.py`، خلافاً لقاعدة «GPL أداة منفصلة فقط».

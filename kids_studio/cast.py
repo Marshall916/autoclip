@@ -26,8 +26,8 @@ FPS = 30
 SECS = 3.0
 START = 1.0          # بعد دخول الإيماءة (easeOutBack ينتهي عند 0.5ث)
 MOODS = ("happy", "laugh", "surprised", "sad", "crying", "worried", "shy", "angry", "proud", "thinking", "sleepy")
-ACTIONS = ("idle", "walk", "hop", "jump", "cheer", "spin", "wave", "clap", "arms_up", "point", "hug")
-GESTURES = ("wave", "clap", "arms_up", "point", "hug")
+ACTIONS = ("idle", "walk", "hop", "jump", "cheer", "spin", "wave", "clap", "arms_up", "point", "hug", "scrub")
+GESTURES = ("wave", "clap", "arms_up", "point", "hug", "scrub")
 LIMITS = {"pop": .35, "thin": .10, "ghost": .06, "life": 1.8, "slide": .03}
 NAMES = {"nono": "نونو", "mishmish": "مشمش", "dabdoub": "دبدوب", "lamaa": "لمعة", "mama": "ماما نجمة"}
 

@@ -4,7 +4,7 @@ let VERT=false,VW=W,VH=H,VTOP=0,VBOT=H,VL=0,VR=W;
 function setFormat(story){const v=story.format==='shorts';if(v!==VERT||cv.width!==(v?1080:W)){VERT=v;VW=v?1080:W;VH=v?1920:H;cv.width=VW;cv.height=VH;for(const k in BL)delete BL[k];PAPER=null}}
  // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
 // مواضع الوجوه والأغراض على الشاشة في آخر إطار: يقرؤها review.py ليكتشف شخصية خارج الإطار أو غرضاً يغطي وجهاً
-let LAYOUT={faces:[],props:[],feet:[],bubbles:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
+let LAYOUT={faces:[],props:[],feet:[],bubbles:[],hands:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
 let NOWC=false;const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
@@ -336,6 +336,8 @@ function handTarget(gs,sx,o){
   case 'fists':return[108,-56];
   case 'akimbo':return[80,-72];
   case 'wipe':return sx>0?[60,-292+Math.sin(t*5)*12]:rest;
+  // scrub (مراجعة الشخصيات ٥): مسح الأرض — اليد الأمامية تكنس قوساً واسعاً قرب القدمين، والأخرى تسند قرب الركبة؛ wipe تبقى لمسح الدموع
+  case 'scrub':{const k=Math.sin(beat?bp:t*TAU*1.1);return sx>0?[128+k*78,-30+Math.abs(k)*6]:[82-k*14,-64]}
   case 'cheeks':return[120,-252];
   default:return rest}}
 // ---------- اليدان: كف بثلاثة أصابع وإبهام (يد كرتونية)، بأوضاع: مفتوحة، إشارة، قبضة، ممسكة، استرخاء
@@ -451,7 +453,8 @@ function character(c,st,t,seed){
   else if(gest==='clap'){const k=Math.abs(Math.cos(st.beat?bp/2:t*TAU*1.4));dy+=Math.pow(1-k,3)*9*e;sq-=Math.pow(1-k,3)*.025*e}
   else if(gest==='arms_up'){sq+=(.035+.012*Math.sin(bp))*e;dy-=(5+4*Math.sin(bp))*e}
   else if(gest==='point'){const n=Math.sin(t*3.2+seed);tilt+=(.07+.02*n)*e;sway+=(8+5*n)*e}
-  else if(gest==='hug'){const r=Math.sin(t*2.4+seed);tilt+=r*.05*e;sway+=r*9*e;sq-=.02*e}}
+  else if(gest==='hug'){const r=Math.sin(t*2.4+seed);tilt+=r*.05*e;sway+=r*9*e;sq-=.02*e}
+  else if(gest==='scrub'){const k=Math.sin(st.beat?bp:t*TAU*1.1);tilt+=(.14+.04*k)*e;dy+=(9+3*Math.abs(k))*e;sq-=.06*e;sway+=k*9*e}}   // الجذع ينحني نحو الأرض ويتمايل مع الكنس
  if(c.kind==='star'){starChar(c,st,t,seed,{fc,spinX,dy,sq,speak,listen,gest,bp,enter});return}
  const P_=PAL[c.kind]||PAL.rabbit,{base,shade,inner,line}=P_;
  const LEG=c.kind==='bear'?22:26;
@@ -489,12 +492,13 @@ function character(c,st,t,seed){
  const armPart=(sx,h)=>{const hx=sx*h[0],hy=h[1]+lag*46-LEG,raise=clamp((-h[1]-180)/160,0,1),S=[sx*(62+raise*5),-150-raise*16-LEG];
   const lm=limbPath(S,[hx,hy],[sx,.35],gest==='akimbo'?46:gest==='fists'?22:14,c.kind==='bear'?20:17,c.kind==='bear'?15:13);
   add('arm'+sx,lm.path,{off:[5,6],skip:[S[0],S[1],30],under:['torso','head','ear-1','ear1','leg0','leg1','foot0','foot1','tail']});
+  if(LAYOUT.hands){const M=g.getTransform(),q=(LAYOUT.cam?LAYOUT.cam.inverse().multiply(M):M).transformPoint(new DOMPoint(hx,hy));LAYOUT.hands.push({who:CUR_WHO,sx,x:q.x,y:q.y})}
   const hp=handPath(hx,hy,Math.atan2(lm.end[1],lm.end[0]),handPose(gest,sx,!!st.hold&&sx>0,speak),sx,c.kind==='bear'?1.32:1.22);
   add('hand'+sx,hp.path,{off:[4,5]})};
  if(!front)[-1,1].forEach((sx,k)=>armPart(sx,hands[k]));
  // ---- الرأس
  const nod=speak*Math.sin(t*6.5+seed)*.035+listen*Math.max(0,Math.sin(t*2.4+seed))*.05;
- const hr=Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+lk*.04-lag*.06;
+ const hr=Math.sin(t*1.8+seed)*.04+(mood==='sad'||mood==='crying'?.08:0)+(mood==='shy'?.09:0)+(mood==='worried'?-.04:0)+(mood==='proud'?-.1:0)+(mood==='angry'?.05:0)+(gest==='think'?.12:0)+(gest==='scrub'?.1:0)+lk*.04-lag*.06;
  const Mh=new DOMMatrix().translate(0,-292-LEG).rotate(hr*180/Math.PI).translate(0,nod*120);
  for(const sx of [-1,1]){
   if(c.kind==='rabbit'){const droop=mood==='sad'||mood==='crying'?.9:.17,a_=sx*(droop+Math.sin(walk?t*9+sx:t*2.3+sx)*(walk?.12:.05)+lag*.45-lagX*.3);
@@ -535,6 +539,7 @@ function starGesture(gest,t,seed,o,beat){
  else if(gest==='hug'){const r=Math.sin(t*2.4+seed);rot=r*.18*e;sx=r*42*e;dy=-Math.abs(r)*8*e;sq=1-.02*e}
  else if(gest==='think'){rot=-.12*e;dy=4*e}
  else if(gest==='shy'){rot=.1*e;sq=1-.05*e}
+ else if(gest==='scrub'){const k=Math.sin(beat?bp:t*TAU*1.1);rot=k*.2*e;sx=k*30*e;dy=(14+4*Math.abs(k))*e;sq=1-.06*e}
  return{dy,rot,sx,sq}}
 function starChar(c,st,t,seed,o){
  const {x:x0,y,mood}=st,s=c.scale||1,G=starGesture(o.gest,t,seed,o,st.beat),x=x0+G.sx*s,fy=y-200+Math.sin(t*2+seed)*22+o.dy+G.dy*s;
@@ -962,7 +967,7 @@ function vsun(x0,y0){return VERT?[VR-180,VTOP+260]:[x0,y0]}
 function vclouds(t){if(!VERT||VTOP>=-80)return;for(let i=0;i<4;i++)cloud(VL+((rnd(i+60)*(VR-VL)+t*(6+i*2))%(VR-VL+300))-150,VTOP+120+i*(-VTOP-60)/4+rnd(i+61)*60,.8+rnd(i+62)*.6,.9)}
 function extendSky(){const T=g.getTransform(),c=g.canvas,top=Math.ceil(T.f)+2;if(top<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,top,c.width,2,0,0,c.width,top);g.restore()}
 function drawFrame(story,si,t){
- LAYOUT={faces:[],props:[],feet:[],bubbles:[]};CUR_WHO=null;
+ LAYOUT={faces:[],props:[],feet:[],bubbles:[],hands:[]};CUR_WHO=null;
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';VTOP=0;VBOT=H;VL=0;VR=W;
  const acts=(sc.actors||[]).map(a=>{const from=a.from??a.x,move=ease(t/(sc.duration*.55));const c=story.characters[a.who];
   const ay=(a.yfrom!=null?a.yfrom+((a.y??.84)-a.yfrom)*move:(a.y??.84))-(sc.text?.065:0);
@@ -1087,5 +1092,5 @@ window.sfxSamples=(params)=>{const o={};for(const k in params)o[k]=Array.from(ZZ
 window.layout=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);
  // ضبابية الحركة ترسم الوجه عدة مرات: نبقي آخر رسمة لكل شخصية
  const last={};for(const f of LAYOUT.faces)if(f.who)last[f.who]=f;
- return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props,feet:LAYOUT.feet,bubbles:LAYOUT.bubbles||[],view:[VL,VTOP,VR,VBOT]}};
+ return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props,feet:LAYOUT.feet,hands:LAYOUT.hands||[],bubbles:LAYOUT.bubbles||[],view:[VL,VTOP,VR,VBOT]}};
 window.frame=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);return cv.toDataURL('image/jpeg',.93).split(',')[1]};
