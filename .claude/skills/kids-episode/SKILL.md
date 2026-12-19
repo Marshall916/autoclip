@@ -26,12 +26,8 @@ A combined skill: the routine discipline of the user's `cartoon-video-routine` (
 2. `python -m kids_studio youtube ep.json -o <dir>` for each version (make does it for Shorts). Read `.youtube.md`: title ≤70 chars with the keyword in the first 40 and one emoji, 15–20 mostly-Arabic tags ≤500 chars with no other channel/brand names, description for parents with chapters (full version). View `<id>.thumbnails.jpg`: big clear characters, eyes open, no text over a face, faces and text out of the bottom 20 %.
 3. Send each mp4 + thumbnail with SendUserFile.
 
-## 4. After delivery (same turn, never skipped)
-1. **Watch** both videos with the `kids-watch` skill.
-2. **Characters & motion**: `python -m kids_studio cast -o <dir> --episode ep.json` (see `kids-evolve`).
-3. **Lessons**: a section in `kids_studio/LESSONS.md` (seen → why → changed), fix 1–3 issues in the tool with tests; `CAST_REVIEW.md` for character/motion work.
-4. **Tool radar**: one scouting round (five areas), install at least one tool with a measurement (see `kids-evolve`).
-5. `python3 -m pytest kids_studio/tests -q`, commit, `git push -u origin <branch>`.
+## 4. After delivery (user's decision 2026-12-19: production and bug-fixing only)
+No post-episode improvement loop any more: no `kids-watch` review pass, no `cast` character/motion review, no tool scouting, no LESSONS/CAST_REVIEW/TOOL_RADAR writing, no extra tests. Only if something broke the render or failed QA/check/review: fix it with the smallest change (one regression test if needed), then `python3 -m pytest kids_studio/tests -q`, commit, `git push -u origin <branch>`. Commit the new episode JSONs either way.
 
 ## 5. Report to the user (Arabic)
-For each version: title, description, tags, thumbnail, the `.youtube.md` notes, QA numbers (length, cuts, IRIS, LUFS). Remind them to set «مخصّص للأطفال» (Made for Kids). Then: what this episode taught us, what the tool learned (before → after numbers), what the tool round found and installed, what is still open.
+For each version: title, description, tags, thumbnail, the `.youtube.md` notes, QA numbers (length, cuts, IRIS, LUFS). Remind them to set «مخصّص للأطفال» (Made for Kids). If a bug was fixed to get the render through, say in one sentence what it was.

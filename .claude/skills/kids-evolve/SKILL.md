@@ -5,6 +5,8 @@ description: "The never-stop-improving loop for kids_studio: character design an
 
 # kids-evolve — review, measure, upgrade, record
 
+> **Paused by the user on 2026-12-19** («أوقف تطوير الفيديوهات والمراجعة … والاكتفاء بتصحيح الأخطاء»). Do not run this loop after an episode. Use it only when the user explicitly asks for an upgrade or review again. See `CLAUDE.md` → Kids Studio.
+
 Combines this repo's `cast` review, `LESSONS.md` loop and `TOOL_RADAR.md` scouting with the user's own tools: `khayal-studio` (anime engine — a source of effects/camera/grading ideas to port; it is the user's tool, so porting its code is fine) and `cartoon-studio` (the origin of `kids_studio/engine`). Every change needs a number before and after, and a test that fails on the old engine.
 
 ## A. Characters and motion (`CAST_REVIEW.md`)
