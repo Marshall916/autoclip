@@ -4,7 +4,7 @@ let VERT=false,VW=W,VH=H,VTOP=0,VBOT=H,VL=0,VR=W;
 function setFormat(story){const v=story.format==='shorts';if(v!==VERT||cv.width!==(v?1080:W)){VERT=v;VW=v?1080:W;VH=v?1920:H;cv.width=VW;cv.height=VH;for(const k in BL)delete BL[k];PAPER=null}}
  // g يتبدل مؤقتاً للرسم في لوحة جانبية (blurred)
 // مواضع الوجوه والأغراض على الشاشة في آخر إطار: يقرؤها review.py ليكتشف شخصية خارج الإطار أو غرضاً يغطي وجهاً
-let LAYOUT={faces:[],props:[],feet:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
+let LAYOUT={faces:[],props:[],feet:[],bubbles:[]},CUR_WHO=null,IN_PROPS=false;   // IN_PROPS: أغراض القصة فقط، لا زينة الخلفية (فوانيس السوق)
 let NOWC=false;const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const el=(x,y,rx,ry,fill,rot=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fillStyle=fill;g.fill()};
@@ -212,31 +212,37 @@ function face(mood,t,talk,seed,look=0,nose=null,vis=null,opt={}){
  {const M=g.getTransform();LAYOUT.faces.push({who:CUR_WHO,x:M.e,y:M.f,r:120*Math.hypot(M.a,M.b),w:Math.hypot(M.a,M.b)/(Math.hypot(M.c,M.d)||1)})}  // w: عرض الوجه إلى طوله (يقلّ في الدوران)
  const bph=(t+seed)%3.4,blink=mood==='sleepy'?.1:(bph<.16?Math.min(1,1-.9*Math.sin(Math.PI*bph/.16)+.001):1),laugh=mood==='laugh',shy=mood==='shy',think=mood==='thinking',cry=mood==='crying';
  g.save();g.translate(look*22,0);g.scale(1-Math.abs(look)*.1,1);
- const BR={happy:[-54,0],sad:[-48,.55],surprised:[-68,0],worried:[-52,.5],shy:[-50,.15],sleepy:[-46,0],laugh:[-60,-.1],angry:[-40,-.75],proud:[-62,-.15],thinking:[-58,.25],crying:[-46,.7]},[by,tilt]=BR[mood]||BR.happy;
+ const BR={happy:[-54,0],sad:[-48,.55],surprised:[-68,0],worried:[-52,.5],shy:[-50,.15],sleepy:[-46,0],laugh:[-60,-.1],angry:[-40,-.75],proud:[-62,-.15],thinking:[-58,.25],crying:[-46,.7]},[by,tilt0]=BR[mood]||BR.happy;
+ // النجمة: وجه على قرص أصفر بلا أذنين ولا رأس يميل، فتعابير الحزن/القلق/البكاء لا تُقرأ من بعيد (قياس dHash 2026-12-19: 12–31 بتاً).
+ // نضخّم لها ميل الحاجبين وسماكتهما وحجم فم هذه التعابير (SX) حتى تُقرأ بحجم قائمة الهاتف
+ const STAR=opt.kind==='star',tilt=tilt0*(STAR?1.6:1),SX=STAR&&(mood==='sad'||mood==='worried'||cry)?1.45:1;
  g.lineCap='round';
  for(const sx of [-1,1]){const ex=sx*50,ey=-14,R=(mood==='surprised'?34:29)*EYE;
   if(laugh){g.strokeStyle='#2a1b3d';g.lineWidth=10;g.beginPath();g.arc(ex,ey+10,27,Math.PI*1.12,Math.PI*1.88);g.stroke()}
-  else{el(ex,ey,R,R*1.12*blink,'#fff');const px=ex+3+look*9+(think?8:0),py=ey+3+(shy?9:0)-(think?10:0)+(mood==='angry'?4:0);el(px,py,R*.68,R*.8*blink,blink===1?rad(px,py,R*.68,'#6b4a96','#1c1030'):'#2a1b3d');
+  else if(STAR&&cry){g.strokeStyle='#2a1b3d';g.lineWidth=10;g.beginPath();g.arc(ex,ey-8,27,Math.PI*.12,Math.PI*.88);g.stroke()}   // النجمة الباكية: عينان مغمضتان (∪) فتُقرأ من بعيد
+  else{el(ex,ey,R,R*1.12*blink,'#fff');const px=ex+3+look*9+(think?8:0),py=ey+3+(shy?9:0)-(think?10:0)+(mood==='angry'?4:0)+(STAR&&mood==='sad'?11:0)-(STAR&&mood==='worried'?7:0);   /* النجمة الحزينة تنظر إلى الأسفل */ el(px,py,R*.68,R*.8*blink,blink===1?rad(px,py,R*.68,'#6b4a96','#1c1030'):'#2a1b3d');
    if(blink>.5&&blink<1){el(px-9,py-6*blink,9,9*blink,'#fff');g.strokeStyle='#2a1b3d';g.lineWidth=6;g.beginPath();g.moveTo(ex-R,ey-R*1.12*blink+R*.3);g.quadraticCurveTo(ex,ey-R*1.25*blink,ex+R,ey-R*1.12*blink+R*.3);g.stroke()}
    if(blink===1){el(px,py+2,R*.36,R*.42,'#140a24');el(px-11,py-14,12,12,'#fff');el(px+11,py+11,5.5,5.5,'#fff');
     g.strokeStyle='#2a1b3d';g.lineWidth=5;g.beginPath();g.ellipse(ex,ey,R,R*1.12,0,Math.PI*1.12,Math.PI*1.88);g.stroke();
     if(opt.lashes){g.lineWidth=5;for(const k of [0,1,2]){const a=-Math.PI/2+sx*(.55+k*.28),bx=ex+Math.cos(a)*R,by=ey+Math.sin(a)*R*1.12;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(a)*14,by+Math.sin(a)*14);g.stroke()}}}}
   const bb=Math.sin(t*2.2+seed)*1.5,ix=ex-sx*22,iy=ey+by-tilt*18+bb,ox=ex+sx*22,oy=ey+by+tilt*14+bb;
-  g.strokeStyle='#4a2f45';g.lineWidth=7;g.beginPath();g.moveTo(ix,iy);g.quadraticCurveTo((ix+ox)/2,Math.min(iy,oy)-7,ox,oy);g.stroke()}
+  g.strokeStyle='#4a2f45';g.lineWidth=STAR?9:7;g.beginPath();g.moveTo(ix,iy);g.quadraticCurveTo((ix+ox)/2,Math.min(iy,oy)-7,ox,oy);g.stroke()}
  const bl=shy||mood==='angry'?'rgba(255,70,120,.72)':'rgba(255,90,130,.45)';el(-86,36,shy?28:22,shy?16:13,bl);el(86,36,shy?28:22,shy?16:13,bl);
  if(cry){for(const sx of [-1,1]){const k=(t*1.6+seed+sx)%1;g.fillStyle='rgba(110,190,255,.85)';g.beginPath();g.roundRect(sx*58-7,20,14,30+k*60,7);g.fill();el(sx*58,55+k*60,10,13,'rgba(110,190,255,'+(1-k)+')')}}
- g.strokeStyle='#4a2033';g.lineWidth=7;g.beginPath();
+ g.strokeStyle='#4a2033';g.lineWidth=7*Math.sqrt(SX);g.beginPath();if(SX!==1){g.save();g.translate(0,62);g.scale(SX,SX);g.translate(0,-62)}
  if(vis&&vis!=='X'){opt.visM?mouthMorph(opt.visM):mouthShape(vis)}
  else if(talk>.15||mood==='surprised'){el(0,52,17,mood==='surprised'?24:7+talk*18,'#7a1f3d');el(0,60,10,5+talk*3,'#ff7b93')}
  else if(laugh){g.beginPath();g.moveTo(-36,32);g.quadraticCurveTo(0,96,36,32);g.closePath();g.fillStyle='#7a1f3d';g.fill();g.save();g.clip();el(0,70,20,13,'#ff7b93');g.restore()}
- else if(mood==='worried'){g.beginPath();for(let x=-22;x<=22;x+=2){const y=62+Math.sin(x*.4+t*7)*3;x===-22?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ else if(mood==='worried'){const wx=STAR?30:27,wa=STAR?5:4;g.beginPath();for(let x=-wx;x<=wx;x+=2){const y=62+Math.sin(x*.4+t*7)*wa;x===-wx?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}   /* النجمة القلقة: موجة أعرض وأعمق */
  else if(mood==='sad'){g.arc(0,70,24,Math.PI*1.2,Math.PI*1.8);g.stroke()}
  else if(mood==='angry'){g.arc(0,84,30,Math.PI*1.28,Math.PI*1.72);g.stroke()}
  else if(cry){g.beginPath();for(let x=-24;x<=24;x+=2){const y=56+Math.sin(x*.35+t*9)*4;x===-24?g.moveTo(x,y):g.lineTo(x,y)}for(let x=24;x>=-24;x-=2)g.lineTo(x,72+Math.sin(x*.2)*3);g.closePath();g.fillStyle='#7a1f3d';g.fill()}
  else if(think){g.moveTo(-14,52);g.quadraticCurveTo(6,46,24,42);g.stroke()}
  else if(mood==='proud'){g.arc(0,22,44,Math.PI*.14,Math.PI*.86);g.stroke();for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*38,40);g.lineTo(sx*46,32);g.stroke()}}  // ابتسامة واثقة واسعة بعينين مفتوحتين (لا جفون نصف مغمضة)
  else if(shy){g.arc(10,34,20,Math.PI*.25,Math.PI*.8);g.stroke()}
+ else if(mood==='sleepy'){el(0,60,11,13,'#7a1f3d')}   /* تثاؤب صغير: «نعسان» كان يحمل ابتسامة «سعيد» نفسها فلا يُفرَّق من بعيد (مشمش 29 بتاً، المراجعة ٤) */
  else{g.arc(0,30,32,Math.PI*.2,Math.PI*.8);g.stroke()}
+ if(SX!==1)g.restore();
  if(nose){const k=opt.kind==='bear'?1.6:opt.kind==='rabbit'?.85:1.05,ny=16;g.beginPath();g.moveTo(-14*k,ny);g.quadraticCurveTo(0,ny-7*k,14*k,ny);g.quadraticCurveTo(10*k,ny+13*k,0,ny+15*k);g.quadraticCurveTo(-10*k,ny+13*k,-14*k,ny);g.closePath();g.fillStyle=nose;g.fill();
   el(-4*k,ny+1,5*k,2.6*k,'rgba(255,255,255,.65)',-.2);
   if(opt.kind!=='rabbit'&&!(vis&&vis!=='X')&&talk<=.15&&!laugh&&!cry&&mood!=='surprised'){g.strokeStyle='#4a2033';g.lineWidth=5;g.beginPath();g.moveTo(0,ny+15*k);g.lineTo(0,ny+15*k+9);g.stroke()}}
@@ -695,10 +701,12 @@ function icon(n){g.save();g.lineJoin='round';g.lineCap='round';
 function bubble(a,c,x,y,t,sc){
  const t0=a.bubbleAt??.8,k=ease((t-t0)/.5)*ease((sc.duration-.5-t)/.4);if(k<=0)return;
  const s=c.scale||1,star=c.kind==='star',off=star?300:240*s;let dir=a.side??(x<W/2?-1:1),bx=x+dir*off;
- if(bx<150||bx>W-150){dir=-dir;bx=x+dir*off}
+ // درس ep011s: الحدّ المرئي هو إطار الكاميرا (عمودي أو مقرَّب) لا عرض العالم W؛ وإلا تُقصّ فقاعة الشخصية اليمنى في الشورتس
+ const inv=LAYOUT.cam?LAYOUT.cam.inverse():null,VLx=inv?inv.transformPoint(new DOMPoint(0,0)).x:0,VRx=inv?inv.transformPoint(new DOMPoint(cv.width,0)).x:W;
+ if(bx<VLx+150||bx>VRx-150){dir=-dir;bx=x+dir*off}
  const by=Math.max(150,star?y-330:y-470*s)+Math.sin(t*2.5)*8,cy=star?y-200:y-300*s;
  g.save();g.globalAlpha=k;for(const [f,r] of [[.3,13],[.5,9],[.68,6]])el(bx+(x-bx)*f,by+(cy-by)*f,r,r,'#fff');g.restore();
- g.save();const z=k*(1+Math.sin(k*Math.PI)*.12);g.translate(bx,by);g.scale(z,z);
+ g.save();const z=k*(1+Math.sin(k*Math.PI)*.12);g.translate(bx,by);if(LAYOUT.bubbles){const M=g.getTransform();LAYOUT.bubbles.push({who:CUR_WHO,x:M.e,y:M.f,r:104*Math.hypot(M.a,M.b)})}g.scale(z,z);
  g.beginPath();g.ellipse(0,0,100,92,0,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=8;g.strokeStyle='#ff9f43';g.stroke();
  icon(a.bubble);g.restore()}
 
@@ -954,7 +962,7 @@ function vsun(x0,y0){return VERT?[VR-180,VTOP+260]:[x0,y0]}
 function vclouds(t){if(!VERT||VTOP>=-80)return;for(let i=0;i<4;i++)cloud(VL+((rnd(i+60)*(VR-VL)+t*(6+i*2))%(VR-VL+300))-150,VTOP+120+i*(-VTOP-60)/4+rnd(i+61)*60,.8+rnd(i+62)*.6,.9)}
 function extendSky(){const T=g.getTransform(),c=g.canvas,top=Math.ceil(T.f)+2;if(top<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,top,c.width,2,0,0,c.width,top);g.restore()}
 function drawFrame(story,si,t){
- LAYOUT={faces:[],props:[],feet:[]};CUR_WHO=null;
+ LAYOUT={faces:[],props:[],feet:[],bubbles:[]};CUR_WHO=null;
  const sc=story.scenes[si],p=t/sc.duration;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;TOD=sc.tod||'day';VTOP=0;VBOT=H;VL=0;VR=W;
  const acts=(sc.actors||[]).map(a=>{const from=a.from??a.x,move=ease(t/(sc.duration*.55));const c=story.characters[a.who];
   const ay=(a.yfrom!=null?a.yfrom+((a.y??.84)-a.yfrom)*move:(a.y??.84))-(sc.text?.065:0);
@@ -1079,5 +1087,5 @@ window.sfxSamples=(params)=>{const o={};for(const k in params)o[k]=Array.from(ZZ
 window.layout=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);
  // ضبابية الحركة ترسم الوجه عدة مرات: نبقي آخر رسمة لكل شخصية
  const last={};for(const f of LAYOUT.faces)if(f.who)last[f.who]=f;
- return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props,feet:LAYOUT.feet,view:[VL,VTOP,VR,VBOT]}};
+ return {W:VW,H:VH,faces:Object.values(last),props:LAYOUT.props,feet:LAYOUT.feet,bubbles:LAYOUT.bubbles||[],view:[VL,VTOP,VR,VBOT]}};
 window.frame=(story,si,t)=>{setFormat(story);drawFrame(story,si,t);return cv.toDataURL('image/jpeg',.93).split(',')[1]};

@@ -8,6 +8,7 @@
 - crowded: وجهان متراكبان حتى يختفي أحدهما خلف الآخر.
 - blocked: غرض كبير على الأرض (قلعة رملية...) أمام جسد شخصية فيحجبه (من ep006: القلعة غطّت بطن دبدوب ونونو
   في الختام ولم يلتقطها الفحص لأنه كان ينظر إلى الوجوه فقط).
+- bubble_cut: فقاعة فكرة/كلام نصفها خارج الإطار (درس ep011s: «؟» دبدوب عند x=.7 في الشورتس).
 - prop_cut: غرض على الأرض نصفه خارج الإطار (كومة البذرة في ep007s)، أو غرض في اليد مقطوع عند الحافة (فانوس ep008).
 - edge: الوجه كامل لكن الجسد (أذن، ذراع، كتف) مقطوع عند الحافة: الجار «نصفه خارج» في لقطات الشخصين المتوسطة (ep008).
 - missing: شخصية أعطاها المؤلف حركة في اللقطة لكنها خارج الإطار طوال اللقطة (من ep007: لقطة متوسطة على المتكلمة
@@ -44,6 +45,7 @@ NAMES = {"nono": "نونو", "mishmish": "مشمش", "dabdoub": "دبدوب", "l
 
 OUT = 1.9                  # خروج 1.9 نصف قطر عن الحافة = الوجه خارج الإطار كلياً
 SIL = 1.3                  # الصورة الظلية (أذنان، خصلتا القطة، الذراعان) تمتد نحو 1.3 نصف قطر عن مركز الوجه
+SIL_OVERLAP = .2           # درس ep010s: تداخل الصور الظلية لشخصين متجاورين بأكثر من 20٪ (قيس: لقطات الأربعة في ep010s 0.21–0.24، الثلاثة ≤ 0.12) = «overlap» (ازدحام الأربعة في الإطار العمودي)
 SIL_CLIP = .1              # درس ep008: جسد مقطوع عند الحافة بأكثر من 10٪ من نصف القطر والوجه كامل = «edge» (الجار نصفه خارج)
 
 
@@ -76,12 +78,31 @@ def frame_issues(lay: dict, shot: int, t: float) -> list[Issue]:
         held_cut = p.get("held_by") and p["kind"] != "umbrella" and (p["x"] - p["r"] * .4 < 0 or p["x"] + p["r"] * .4 > W)   # ep008: الفانوس في اليد عند الحافة
         if tall or held_cut or not p.get("held_by") and 0 <= p["x"] <= W and (p["x"] - p["r"] * .6 < 0 or p["x"] + p["r"] * .6 > W):
             out.append(Issue(shot, t, "prop_cut", p["kind"], f"الغرض «{p['kind']}» مقطوع عند حافة الإطار"))
+    for bub in lay.get("bubbles", []):     # درس ep011s: فقاعة «؟» دبدوب مقصوصة عند حافة الإطار العمودي
+        if bub["x"] - bub["r"] * .5 < 0 or bub["x"] + bub["r"] * .5 > W or bub["y"] - bub["r"] * .5 < 0:
+            out.append(Issue(shot, t, "bubble_cut", bub["who"], f"فقاعة {NAMES.get(bub['who'], bub['who'])} مقطوعة عند حافة الإطار"))
     for i, a in enumerate(faces):
         for b in faces[i + 1:]:
             if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < CROWD * min(a["r"], b["r"]):
                 out.append(Issue(shot, t, "crowded", a["who"],
                                  f"وجها {NAMES.get(a['who'], a['who'])} و{NAMES.get(b['who'], b['who'])} متراكبان"))
+            elif (ov := body_overlap(a, b)) > SIL_OVERLAP:   # درس ep010s: لقطات الأربعة في الإطار العمودي
+                out.append(Issue(shot, t, "overlap", a["who"],
+                                 f"جسدا {NAMES.get(a['who'], a['who'])} و{NAMES.get(b['who'], b['who'])} متداخلان ({ov:.0%} من الصورة الظلية)"))
     return out
+
+
+def body_overlap(a: dict, b: dict) -> float:
+    """كم من عرض الصورة الظلية الأصغر (أذنان وذراعان: SIL نصف قطر عن المركز) يغطيه جار يقف بجانبه على الارتفاع نفسه.
+    0 = لا تلامس، 1 = أحدهما أمام الآخر تماماً. يُحسب أفقياً فقط حين يتقاطع الجسدان رأسياً (الوجه إلى القدمين)."""
+    wa, wb = a["r"] * SIL, b["r"] * SIL
+    dx = min(a["x"] + wa, b["x"] + wb) - max(a["x"] - wa, b["x"] - wb)
+    if dx <= 0:
+        return 0.0
+    ya, yb = (a["y"] - a["r"], a["y"] + a["r"] * BODY), (b["y"] - b["r"], b["y"] + b["r"] * BODY)
+    if min(ya[1], yb[1]) - max(ya[0], yb[0]) <= 0:
+        return 0.0
+    return dx / (2 * min(wa, wb))
 
 
 def body_blocked(f: dict, p: dict) -> bool:
@@ -105,8 +126,8 @@ def story_issues(story: dict, pg) -> list[Issue]:
             lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, i, t])
             seen_on |= {f["who"] for f in lay["faces"] if off_frame(f, lay["W"], lay["H"]) < f["r"] * OUT}
             for iss in frame_issues(lay, i, t):
-                if iss.kind in ("cut", "edge") and iss.who in entering and k < .6:
-                    continue
+                if iss.kind in ("cut", "edge", "overlap") and iss.who in entering and k < .6:
+                    continue   # التداخل أثناء الدخول (نجمة تمرّ أمام صديقها وهي تطير إلى مكانها) مقصود ولحظي
                 key = (iss.shot, iss.kind, iss.who)
                 if key not in seen:
                     seen.add(key)

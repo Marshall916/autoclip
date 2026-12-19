@@ -122,23 +122,49 @@ def _grab(pg, st, t):
     return Image.open(io.BytesIO(make.grab(pg, st, 0, t))).convert("RGB")
 
 
-def faces_sheet(pg, cast: dict, out: Path) -> Path:
+FACE_DIST_MIN = 30   # أقل مسافة هامنغ (dHash 16×16 = 256 بت) بين بصمتَي تعبيرين لكي يُعدّا مختلفين من بعيد (الجولة ٧: ImageHash).
+                     # معايرة ep011: أزواج تُقرأ مختلفة بالعين 31–43 (دبدوب سعيد/قلق 31)، وأزواج تُقرأ متطابقة 12–22 (ماما نجمة باكية/قلقة 12)
+FACE_PX = 64         # حجم الوجه في قائمة الهاتف: نصغّر لبّ الوجه إلى 64 بكسل قبل البصمة
+
+
+def face_distances(faces: dict[str, "Image.Image"], size: int = FACE_PX) -> list[tuple[str, str, int]]:
+    """مسافة البصمة الإدراكية (dHash من ImageHash، BSD-2) بين كل زوجين من تعابير شخصية واحدة، على لبّ الوجه
+    (العينان والفم) بعد تصغيره إلى حجم صورة مصغّرة في قائمة الهاتف. المسافة الصغيرة = تعبيران لا يفرّقهما الطفل من بعيد.
+    لماذا dHash 16 لا pHash 8؟ قياس 2026-12-19: pHash على الوجه كله يرى شكل الرأس والخلفية (نجمة سعيدة/حزينة = 0)،
+    وتدرّجات dHash الدقيقة ترى الحاجبين والفم (نونو سعيد/قلق 43، لمعة سعيدة/حزينة 26)."""
+    import imagehash
+    hs = {m: imagehash.dhash(im.resize((size, size)), 16) for m, im in faces.items()}
+    ms = list(hs)
+    return [(a, b, int(hs[a] - hs[b])) for i, a in enumerate(ms) for b in ms[i + 1:]]
+
+
+def similar_faces(dist: dict[str, list[tuple[str, str, int]]], limit: int = FACE_DIST_MIN) -> list[str]:
+    return [f"{NAMES.get(w, w)}: «{a}» و«{b}» متشابهان من بعيد (مسافة {d} < {limit})"
+            for w, rows in dist.items() for a, b, d in rows if d < limit]
+
+
+def faces_sheet(pg, cast: dict, out: Path) -> tuple[Path, dict[str, list[tuple[str, str, int]]]]:
     from PIL import Image, ImageDraw
     W_, H_ = 240, 276
     S = Image.new("RGB", (W_ * len(MOODS), (H_ + 22) * len(cast) + 22), "white")
     d = ImageDraw.Draw(S)
     for c, m in enumerate(MOODS):
         d.text((c * W_ + 8, 4), m, fill="black")
+    dist = {}
     for r, w in enumerate(cast):
+        crops = {}
         for c, m in enumerate(MOODS):
             st = scene(cast, w, mood=m, shot="close")
             f = pg.evaluate(_RAW, [st, 1.3, w])[-1]
             R = f[2] * 1.9
             im = _grab(pg, st, 1.3).crop((int(f[0] - R), int(f[1] - R), int(f[0] + R), int(f[1] + R * 1.3)))
+            c0 = int(R - f[2])                              # لبّ الوجه (±نصف القطر حول المركز) للبصمة
+            crops[m] = im.crop((c0, c0, int(R + f[2]), int(R + f[2])))
             S.paste(im.resize((W_, H_)), (c * W_, 22 + r * (H_ + 22)))
         d.text((6, 22 + r * (H_ + 22) + H_ + 4), w, fill="black")
+        dist[w] = face_distances(crops)
     S.save(out, quality=88)
-    return out
+    return out, dist
 
 
 def motion_sheet(pg, cast: dict, out: Path, who=("nono", "dabdoub"), actions=ACTIONS, n=10) -> Path:
@@ -174,18 +200,21 @@ def run(out_dir: str | Path, ep: dict | None = None) -> tuple[Path, list[str]]:
     with sync_playwright() as p:
         b, pg = make.open_page(p)
         rows = review(pg, cast)
-        faces_sheet(pg, cast, out / "cast.faces.jpg")
+        _, dist = faces_sheet(pg, cast, out / "cast.faces.jpg")
         motion_sheet(pg, cast, out / "cast.motion.jpg")
         b.close()
-    found, use = issues(rows, cast), usage(ep)
+    found, use = issues(rows, cast) + similar_faces(dist), usage(ep)
     md = ["# مراجعة الشخصيات والحركة", "",
           f"الحدود: pop ≤ {LIMITS['pop']}، thin ≤ {LIMITS['thin']:.0%}، ghost ≤ {LIMITS['ghost']}، life ≥ {LIMITS['life']} (الإيماءات)، slide ≤ {LIMITS['slide']} (المشي)", ""]
     if use:
         top = ", ".join(f"{k.split(':')[1]} ×{v}" for k, v in use.most_common() if k.startswith("mood:"))
         md += [f"الأمزجة في الحلقة: {top}", ""]
     md += ["## ما تجاوز الحدود", ""] + ([f"- {x}" for x in found] or ["- لا شيء ✓"]) + ["", "## المقاييس", "", table(rows, use), "",
+           f"## تمايز التعابير من بعيد (dHash 256 بت على لبّ الوجه بـ{FACE_PX} بكسل، الحد {FACE_DIST_MIN})", ""] + [
+              f"- {NAMES.get(w, w)}: أقرب زوجين " + ", ".join(f"{a}/{b}={d}" for a, b, d in sorted(rows_, key=lambda x: x[2])[:3])
+              for w, rows_ in dist.items()] + ["",
            "## انظر بعينك", "", "- cast.faces.jpg: هل يُقرأ كل تعبير من بعيد؟ هل يختلف عن جاره؟ هل يناسب طفلاً (لا سخرية ولا تهديد)؟",
            "- cast.motion.jpg: أقواس الحركة، التحضير والمتابعة، المط والضغط، صورة ظلية واضحة في كل إطار.", ""]
     (out / "cast.md").write_text("\n".join(md), encoding="utf-8")
-    (out / "cast.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "cast.json").write_text(json.dumps({"rows": rows, "faces": dist}, ensure_ascii=False, indent=1), encoding="utf-8")
     return out / "cast.md", found

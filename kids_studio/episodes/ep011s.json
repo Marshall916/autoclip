@@ -1,0 +1,1082 @@
+{
+ "id": "ep011s",
+ "series": "hay-al-asdiqaa",
+ "age_band": "2-5",
+ "language": "ar-msa",
+ "voice_mode": "narrator",
+ "title": "أين طائرة نونو؟",
+ "value": "الترتيب",
+ "new_word": "مرتّب",
+ "place": "home",
+ "time": "morning",
+ "lead": "mishmish",
+ "summary": "يريد نونو أن يطيّر طائرته الورقية مع أصدقائه، لكن غرفته مليئة بالألعاب المبعثرة ولا يجدها. تقترح مشمش أن يرتبوا الغرفة معاً: دبدوب يضع الكرة في صندوقها، ونونو يربط البالون، ومشمش تضع الدلو على الرف، وتطير لمعة فترى الطائرة تحت الألعاب. تصبح الغرفة مرتبة ويخرج الأصدقاء إلى الحديقة ليطيّروا الطائرة في المساء. يتعلم الأصدقاء أن كل شيء في مكانه نجده بسهولة.",
+ "song": {
+  "title": "في مكانه",
+  "hook": "كلُّ شيءٍ في مكانِه!",
+  "bpm": 108,
+  "key": "major",
+  "gestures": [
+   "وضع شيء في صندوق",
+   "الإشارة إلى الرف",
+   "تصفيق",
+   "رفع الذراعين"
+  ]
+ },
+ "format": "shorts",
+ "target_seconds": 170,
+ "adapted_from": "ep011",
+ "youtube": {
+  "title": "ترتيب الغرفة للأطفال 🪁 غرفة نونو المرتّبة | أغنية كل شيء في مكانه",
+  "keyword": "ترتيب الغرفة للأطفال",
+  "tags": [
+   "ترتيب الغرفة للأطفال",
+   "أغنية ترتيب الألعاب",
+   "قصة عن الترتيب",
+   "غرفة مرتبة",
+   "تعليم الأطفال الترتيب",
+   "النظام للأطفال",
+   "الطائرة الورقية",
+   "حي الأصدقاء",
+   "نونو الأرنب",
+   "مشمش القطة",
+   "أغاني أطفال",
+   "قصص أطفال",
+   "كرتون أطفال",
+   "تعليم الأطفال",
+   "أغاني أطفال بالفصحى",
+   "كرتون عربي",
+   "قصص قبل النوم",
+   "learn arabic for kids",
+   "arabic kids songs",
+   "kids shorts"
+  ],
+  "thumbnail": {
+   "place": "home",
+   "time": "morning",
+   "t": 2.2,
+   "actors": [
+    {
+     "who": "nono",
+     "x": 0.3,
+     "mood": "surprised"
+    },
+    {
+     "who": "mishmish",
+     "x": 0.7,
+     "mood": "laugh"
+    }
+   ],
+   "props": [
+    {
+     "kind": "kite",
+     "held_by": "mishmish"
+    }
+   ],
+   "headline": [
+    "أينَ",
+    "الطّائرة؟"
+   ],
+   "zoom": [
+    1.4,
+    1.4
+   ],
+   "size": 132,
+   "top": 24,
+   "badge": {
+    "text": "في مكانِها!",
+    "side": "right",
+    "x": 40,
+    "y": 400
+   }
+  }
+ },
+ "segments": [
+  {
+   "kind": "hook",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "نونو بين ألعابه المبعثرة يبحث",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "worried",
+       "action": "think",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "أين طائرتي الورقيّة؟"
+      }
+     ],
+     "narration": "نونو يبحثُ عن طائرتِه... أين هي؟",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.3,
+       "y": 0.86
+      },
+      {
+       "kind": "bucket",
+       "x": 0.72,
+       "y": 0.86,
+       "color": "#8e5cff"
+      },
+      {
+       "kind": "balloon",
+       "x": 0.8,
+       "y": 0.5,
+       "color": "#ff4d6d"
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act1",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "الغرفة مليئة بالألعاب",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "surprised",
+       "action": "think"
+      }
+     ],
+     "narration": "لكنَّ الغرفةَ مليئةٌ بالألعابِ المبعثرة!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.3,
+       "y": 0.86
+      },
+      {
+       "kind": "bucket",
+       "x": 0.72,
+       "y": 0.86,
+       "color": "#8e5cff"
+      },
+      {
+       "kind": "balloon",
+       "x": 0.8,
+       "y": 0.5,
+       "color": "#ff4d6d"
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يبحث تحت الكرة",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "worried",
+       "action": "point"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "thinking"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "ليستْ هنا... ولا هنا!"
+      }
+     ],
+     "narration": "بحثَ نونو هنا... وهناك... فلم يجدْها.",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.22,
+       "y": 0.86
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تفكر",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "thinking",
+       "action": "think",
+       "bubble": "?"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "همم... لماذا لا نجدُها؟"
+      }
+     ],
+     "narration": "فكَّرتْ مشمش: لماذا لا نجدُها؟",
+     "time": "morning",
+     "camera": {
+      "shot": "medium",
+      "focus": "mishmish"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تشير إلى الفوضى",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "surprised",
+       "action": "point"
+      },
+      {
+       "who": "nono",
+       "x": 0.68,
+       "mood": "shy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "لأنَّ الألعابَ في كلِّ مكان!"
+      }
+     ],
+     "narration": "قالت مشمش: لأنَّ الألعابَ في كلِّ مكان!",
+     "time": "morning",
+     "props": [
+      {
+       "kind": "ball",
+       "x": 0.22,
+       "y": 0.86
+      },
+      {
+       "kind": "bucket",
+       "x": 0.72,
+       "y": 0.86,
+       "color": "#8e5cff"
+      },
+      {
+       "kind": "balloon",
+       "x": 0.8,
+       "y": 0.5,
+       "color": "#ff4d6d"
+      }
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "سؤال للطفل",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.38,
+       "mood": "happy"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.64,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "ask",
+       "text": "أين تضعُ ألعابَكَ بعدَ اللَّعِب؟",
+       "pause_after": 2.5
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، أين تضعُ ألعابَكَ بعدَ اللَّعِب؟",
+     "time": "morning"
+    }
+   ]
+  },
+  {
+   "kind": "song_a",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "مشمش تبدأ الأغنية",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "nono",
+       "x": 0.65,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "الكرةُ في صندوقِها"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "petals"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تدور",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "رفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.52,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "day",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act2",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "مشمش تقترح الترتيب",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.35,
+       "mood": "happy",
+       "action": "arms_up",
+       "bubble": "!"
+      },
+      {
+       "who": "nono",
+       "x": 0.68,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "هيّا نُرتِّبُ الغرفةَ معاً!"
+      }
+     ],
+     "narration": "قالت مشمش: هيّا نُرتِّبُ الغرفةَ معاً!",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "idea"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "دبدوب يحمل الكرة",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.4,
+       "mood": "happy",
+       "action": "point"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.72,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "say",
+       "text": "أنا أحملُ الكرة!"
+      }
+     ],
+     "narration": "حملَ دبدوب الكرةَ ووضعَها في صندوقِها.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "ball",
+       "held_by": "dabdoub"
+      }
+     ],
+     "sfx": [
+      "bounce"
+     ]
+    },
+    {
+     "seconds": 5,
+     "note": "مشمش تحمل الدلو",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.4,
+       "mood": "proud",
+       "action": "point_self"
+      },
+      {
+       "who": "nono",
+       "x": 0.72,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "say",
+       "text": "والدَّلوُ على الرَّفّ!"
+      }
+     ],
+     "narration": "ووضعتْ مشمش الدَّلوَ على الرَّفّ.",
+     "time": "day",
+     "props": [
+      {
+       "kind": "bucket",
+       "held_by": "mishmish",
+       "color": "#8e5cff"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تأتي وتطير عالياً",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.6,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "hop",
+       "from": 0.1
+      },
+      {
+       "who": "nono",
+       "x": 0.3,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "أنا أرى شيئاً ملوَّناً!"
+      }
+     ],
+     "narration": "جاءتْ لمعةُ وطارتْ عالياً: أنا أرى شيئاً ملوَّناً!",
+     "time": "day",
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "الطائرة تظهر",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "point"
+      },
+      {
+       "who": "nono",
+       "x": 0.65,
+       "mood": "surprised",
+       "bubble": "!"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "طائرتي! كانتْ تحتَ الألعاب!"
+      }
+     ],
+     "narration": "ها هي الطائرة! كانتْ تحتَ الألعابِ طوالَ الوقت!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.5,
+       "y": 0.78
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "chime"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يحمل الطائرة فرحاً",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "jump"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "وجدناها! الغرفةُ مرتَّبة!"
+      }
+     ],
+     "narration": "فرحَ نونو: وجدناها! والغرفةُ صارتْ مرتَّبة!",
+     "time": "day",
+     "props": [
+      {
+       "kind": "kite",
+       "held_by": "nono"
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "act3",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الطائرة ترتفع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.7,
+       "mood": "surprised"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "انظروا! إنَّها تطير!"
+      }
+     ],
+     "narration": "وارتفعتِ الطائرةُ عالياً في السماء!",
+     "time": "evening",
+     "place": "garden",
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.6,
+       "y": 0.22,
+       "yfrom": 0.6
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "sfx": [
+      "whoosh"
+     ]
+    },
+    {
+     "seconds": 6,
+     "note": "لمعة تطير بجانب الطائرة",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.5,
+       "mood": "laugh",
+       "y": 0.72,
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "lamaa",
+       "kind": "say",
+       "text": "غرفةٌ مرتَّبة... وطائرةٌ تطير!"
+      }
+     ],
+     "narration": "وطارتْ لمعةُ بجانبِ الطائرة!",
+     "time": "evening",
+     "place": "garden",
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.75,
+       "y": 0.3
+      }
+     ],
+     "effects": [
+      "sparkles"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "lamaa"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "ماما نجمة تمدح",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "proud"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "أحسنتم! رتَّبتم معاً!"
+      }
+     ],
+     "narration": "قالت ماما نجمة: أحسنتم! رتَّبتم معاً!",
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو فخور",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "proud",
+       "action": "point_self"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "say",
+       "text": "غرفتي مرتَّبةٌ وطائرتي تطير!"
+      }
+     ],
+     "narration": "قالَ نونو: غرفتي مرتَّبةٌ وطائرتي تطير!",
+     "time": "evening",
+     "place": "garden",
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.8,
+       "y": 0.2
+      }
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "song_b",
+   "shots": [
+    {
+     "seconds": 7,
+     "note": "الجميع يغني من جديد",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "clap"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "hop"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "الكرةُ في صندوقِها"
+      },
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "petals"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "دبدوب يغني",
+     "actors": [
+      {
+       "who": "dabdoub",
+       "x": 0.35,
+       "mood": "laugh",
+       "action": "wave"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.65,
+       "mood": "happy",
+       "action": "clap"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "والدَّلوُ على الرَّفِّ"
+      },
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden"
+    },
+    {
+     "seconds": 6,
+     "note": "مشمش تدور",
+     "actors": [
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "spin"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "sparkles"
+     ]
+    },
+    {
+     "seconds": 7,
+     "note": "الجميع يرفع الأذرع",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "happy",
+       "action": "arms_up"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "arms_up"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "happy",
+       "action": "arms_up"
+      }
+     ],
+     "lines": [
+      {
+       "who": "dabdoub",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    },
+    {
+     "seconds": 6,
+     "note": "نونو يلوح",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "nono",
+       "kind": "sing",
+       "text": "وكلُّ شيءٍ نجدُه بسهولة!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "hearts"
+     ],
+     "camera": {
+      "shot": "medium",
+      "focus": "nono"
+     }
+    },
+    {
+     "seconds": 7,
+     "note": "الختام الكبير",
+     "actors": [
+      {
+       "who": "nono",
+       "x": 0.25,
+       "mood": "laugh",
+       "action": "jump"
+      },
+      {
+       "who": "mishmish",
+       "x": 0.5,
+       "mood": "laugh",
+       "action": "clap"
+      },
+      {
+       "who": "dabdoub",
+       "x": 0.75,
+       "mood": "laugh",
+       "action": "cheer"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mishmish",
+       "kind": "sing",
+       "text": "كلُّ شيءٍ في مكانِه!"
+      }
+     ],
+     "time": "evening",
+     "place": "garden",
+     "props": [
+      {
+       "kind": "kite",
+       "x": 0.5,
+       "y": 0.15
+      }
+     ],
+     "effects": [
+      "confetti"
+     ],
+     "sfx": [
+      "magic"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "calm",
+   "shots": [
+    {
+     "seconds": 8,
+     "note": "المساء وماما تلخص",
+     "actors": [
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "sleepy",
+       "y": 0.72
+      },
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "say",
+       "text": "الترتيبُ يجعلُ كلَّ شيءٍ في مكانِه."
+      }
+     ],
+     "narration": "قالت ماما نجمة: الترتيبُ يجعلُ كلَّ شيءٍ في مكانِه.",
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "fireflies"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "shots": [
+    {
+     "seconds": 6,
+     "note": "سؤال أخير للطفل",
+     "actors": [
+      {
+       "who": "mama",
+       "x": 0.63,
+       "mood": "happy"
+      },
+      {
+       "who": "lamaa",
+       "x": 0.3,
+       "mood": "happy",
+       "y": 0.72,
+       "action": "wave"
+      }
+     ],
+     "lines": [
+      {
+       "who": "mama",
+       "kind": "ask",
+       "text": "وأنتَ، هل تُرتِّبُ ألعابَكَ اليوم؟",
+       "pause_after": 2.0
+      }
+     ],
+     "narration": "وأنتَ يا صديقي، هل تُرتِّبُ ألعابَكَ اليوم؟",
+     "time": "evening",
+     "place": "garden",
+     "effects": [
+      "confetti"
+     ],
+     "camera": {
+      "shot": "wide"
+     }
+    }
+   ]
+  }
+ ]
+}

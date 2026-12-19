@@ -1526,3 +1526,109 @@ def test_polish_chain_is_gpl_free_and_keeps_the_shape(monkeypatch):
     tail = polish.reverb(burst, SR, wet=0.10)
     assert np.abs(tail[SR // 10 + SR // 100: SR // 10 + SR // 5]).max() > 1e-3
     assert np.abs(tail[SR // 10 + SR // 2:]).max() < 1e-3
+
+
+def test_face_distinctness_uses_perceptual_hash_at_phone_size():
+    """الجولة ٧ (ImageHash، BSD-2): dHash 16×16 على 64 بكسل. تعبيران متطابقان مسافتهما 0 ويُبلَّغ عنهما؛
+    تغيير الفم وحده (ابتسامة → موجة قلق) يبعد أكثر من تغيير لا شيء، والوجه المختلف كلياً أبعد من الحد."""
+    from PIL import Image, ImageDraw
+    from kids_studio import cast
+    def face(mouth):
+        im = Image.new("RGB", (200, 200), "white"); d = ImageDraw.Draw(im)
+        d.ellipse((20, 20, 180, 180), fill="#ffd43b"); d.ellipse((60, 70, 85, 100), fill="black"); d.ellipse((115, 70, 140, 100), fill="black")
+        if mouth == "smile": d.arc((60, 90, 140, 150), 10, 170, fill="black", width=8)
+        else:
+            for x in range(60, 140, 4): d.line((x, 130 + (6 if (x // 4) % 2 else -6), x + 4, 130 + (-6 if (x // 4) % 2 else 6)), fill="black", width=8)
+        return im
+    other = Image.new("RGB", (200, 200), "white"); ImageDraw.Draw(other).rectangle((40, 40, 160, 160), fill="black")
+    rows = cast.face_distances({"happy": face("smile"), "proud": face("smile"), "worried": face("wave"), "surprised": other})
+    got = {(x, y): dd for x, y, dd in rows}
+    assert got[("happy", "proud")] == 0
+    assert 0 < got[("happy", "worried")] < got[("happy", "surprised")]
+    assert got[("happy", "surprised")] >= cast.FACE_DIST_MIN
+    found = cast.similar_faces({"nono": rows})
+    assert len(found) >= 1 and "happy" in found[0] and "proud" in found[0]
+
+
+def test_star_sad_family_faces_read_apart_and_animals_keep_pupils():
+    """المراجعة ٤ (ep011): وجه النجمة الحزين/القلق/الباكي كان يُقرأ كالسعيد من بعيد (dHash 12–24 بتاً)؛ بعد تضخيم الحاجبين
+    والفم وإغماض العين الباكية صار ≥ الحد. وتبقى بؤبؤة الأرنب مرسومة (تعليق عربي ابتلع نداء الرسم مرة فاختفت البؤبؤات كلها)."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio import cast
+    from kids_studio.engine import make
+    C = director.characters()
+    faces = {}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        for who in ("mama", "nono"):
+            for m in ("happy", "sad", "worried", "crying"):
+                st = cast.scene(C, who, mood=m, shot="close")
+                f = pg.evaluate(cast._RAW, [st, 1.3, who])[-1]; R = f[2]
+                faces.setdefault(who, {})[m] = cast._grab(pg, st, 1.3).crop((int(f[0] - R), int(f[1] - R), int(f[0] + R), int(f[1] + R)))
+        b.close()
+    dist = {who: cast.face_distances(fs) for who, fs in faces.items()}
+    assert not cast.similar_faces({"mama": dist["mama"]}), dist["mama"]
+    # بؤبؤة الأرنب: بكسلات داكنة داخل بياض العين (في الربع الأعلى من لبّ الوجه)
+    eye = faces["nono"]["happy"]; w, h = eye.size
+    core = eye.crop((int(w * .25), int(h * .3), int(w * .75), int(h * .55)))
+    assert sum(1 for px in core.get_flattened_data() if max(px) < 70) > 60
+
+
+def test_bubble_stays_inside_vertical_camera_frame():
+    """درس ep011s: فقاعة «؟» فوق دبدوب على x=.7 كانت تخرج عن الإطار العمودي لأن اختبار القلب استخدم عرض العالم W لا إطار الكاميرا."""
+    from playwright.sync_api import sync_playwright
+    from kids_studio.engine import make
+    sc = {"background": "room", "duration": 6, "shot": "medium", "focus": "dabdoub", "still": True, "nofg": True, "props": [],
+          "actors": [{"who": "nono", "x": .3, "mood": "worried"}, {"who": "dabdoub", "x": .7, "mood": "thinking", "bubble": "?"}]}
+    story = {"format": "shorts", "characters": director.characters(), "scenes": [sc]}
+    with sync_playwright() as p:
+        b, pg = make.open_page(p)
+        lay = pg.evaluate("([s,i,t])=>window.layout(s,i,t)", [story, 0, 1.5])
+        b.close()
+    assert lay["bubbles"], "المحرك يسجّل الفقاعة في LAYOUT"
+    bub = lay["bubbles"][0]
+    assert bub["who"] == "dabdoub" and bub["r"] > 0
+    assert bub["x"] - bub["r"] * .5 >= 0 and bub["x"] + bub["r"] * .5 <= 1080, bub
+
+
+def test_review_flags_silhouette_overlap_of_four_in_vertical_frame():
+    """درس ep010s: أربع شخصيات في الإطار العمودي تتداخل أجسادها (0.21–0.24 في القياس) وإن كانت الوجوه كلها ظاهرة؛
+    ثلاث شخصيات على .25/.5/.75 لا تتداخل."""
+    from kids_studio import review
+    face = lambda who, x, r=120: {"who": who, "x": x, "y": 1000, "r": r}
+    four = {"W": 1080, "H": 1920, "faces": [face("nono", 238), face("mishmish", 454), face("lamaa", 648, 100), face("dabdoub", 864)], "props": []}
+    kinds = [i.kind for i in review.frame_issues(four, 1, 1.5)]
+    assert "overlap" in kinds and "crowded" not in kinds
+    assert review.body_overlap(face("nono", 238), face("mishmish", 454)) > review.SIL_OVERLAP
+    three = {"W": 1080, "H": 1920, "faces": [face("nono", 270, 100), face("mishmish", 540, 100), face("dabdoub", 810, 100)], "props": []}
+    assert not [i for i in review.frame_issues(three, 1, 1.5) if i.kind == "overlap"]
+    # لا تداخل حين لا يتقاطع الجسدان رأسياً (نجمة تطير فوق الرؤوس)
+    assert review.body_overlap(face("nono", 500), {"who": "lamaa", "x": 560, "y": 200, "r": 80}) == 0
+
+
+def test_review_ignores_overlap_of_an_actor_still_entering(monkeypatch):
+    """ep011s اللقطة 13: لمعة تطير من .28 إلى .555 وتمرّ أمام نونو لحظة؛ تداخل الدخول مقصود فلا يُبلَّغ عنه قبل الوصول،
+    لكن التداخل بعد الوصول (k ≥ .6) يبقى مُبلَّغاً."""
+    from kids_studio import review
+    sc = {"duration": 6, "actors": [{"who": "lamaa", "x": .55, "from": .28, "action": "hop"}, {"who": "nono", "x": .39}]}
+    story = {"scenes": [sc]}
+    face = lambda who, x: {"who": who, "x": x, "y": 1000, "r": 120}
+    class PG:
+        def evaluate(self, _js, args):
+            t = args[2]
+            return {"W": 1080, "H": 1920, "props": [], "bubbles": [],
+                    "faces": [face("lamaa", 500 if t < 3.5 else 900), face("nono", 350)]}   # 500/350: تداخل أجساد لا تراكب وجوه
+    issues = review.story_issues(story, PG())
+    assert not [i for i in issues if i.kind == "overlap"], issues
+    sc["actors"][0].pop("from")
+    assert [i.kind for i in review.story_issues(story, PG()) if i.kind == "overlap"] == ["overlap"]
+
+
+def test_review_flags_bubble_cut_at_frame_edge():
+    """درس ep011s: فقاعة «؟» فوق دبدوب (x=.7) خرجت عن الإطار العمودي؛ المحرك يسجّل الفقاعات في LAYOUT والمراجعة تبلّغ عنها."""
+    from kids_studio import review
+    lay = {"W": 1080, "H": 1920, "faces": [{"who": "dabdoub", "x": 760, "y": 1000, "r": 120}], "props": [],
+           "bubbles": [{"who": "dabdoub", "x": 1040, "y": 600, "r": 104}]}
+    assert [i.kind for i in review.frame_issues(lay, 3, 1.5)] == ["bubble_cut"]
+    lay["bubbles"][0]["x"] = 880
+    assert not review.frame_issues(lay, 3, 1.5)

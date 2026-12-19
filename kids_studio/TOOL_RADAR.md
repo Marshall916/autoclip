@@ -24,6 +24,7 @@
 | [doodle-anim](https://github.com/feitangyuan/doodle-anim) | MIT | مراقبة | شخصيات إجرائية بـCanvas 2D (رعشة قلم، فحم، ألوان مائية)؛ أسلوبها «شخبطة» يختلف عن أسلوبنا النظيف. نأخذ منها تقنيات لا شخصيات |
 | [rigby2d](https://github.com/jaisurya-dev-art/rigby2d) / [DragonBonesJS](https://github.com/DragonBones/DragonBonesJS) | Apache / MIT | مراقبة | هياكل عظمية لرسوم مرسومة مسبقاً؛ شخصياتنا إجرائية |
 | [AnimatedDrawings](https://github.com/facebookresearch/AnimatedDrawings) | MIT | مرفوض | يحتاج GPU ونماذج ثقيلة، ويحرّك رسومات أطفال لا شخصيات سلسلة ثابتة |
+| [ImageHash](https://github.com/JohannesBuchner/imagehash) | BSD-2-Clause | **معتمد (الجولة ٧)** | بصمة إدراكية dHash 16×16 (256 بت) للبّ كل تعبير بعد تصغيره إلى 64 بكسل (حجم الوجه في قائمة الهاتف)؛ مسافة هامنغ بين كل زوجين في `cast`، والحد 30 بتاً (pHash 8 قاس شكل الرأس لا التعبير). يقيس «هل يفرّق الطفل التعبيرين من بعيد؟» بدل العين وحدها |
 
 ## الخلفيات
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -38,6 +39,7 @@
 | [Rough.js](https://github.com/rough-stuff/rough) | MIT | مراقبة | أسلوب مخطط يدوي، أقسى من أسلوب كتب القصص |
 | [tsunami-wave](https://github.com/guptashreshtha011/tsunami-wave) | MIT | مراقبة | خلفية أمواج Canvas إجرائية؛ مشروع جديد بلا مستخدمين. موجتنا الحالية (مؤثر wave) تكفي |
 | [natural-disasters](https://github.com/Token-Gremlin/natural-disasters) / [Windward](https://github.com/jordanz00/Windward) | MIT | مرفوض | محيط وغيوم ثلاثية الأبعاد بـWebGL/WebGPU؛ لا تتوافق مع محرك Canvas 2D ولا مع أسلوبنا المسطح |
+| [2D-Canvas-Image-Particles](https://github.com/Arkounay/2D-Canvas-Image-Particles) | MIT | مراقبة | جسيمات من صورة بـCanvas 2D؛ مؤثراتنا (قصاصات، بتلات، ثلج) إجرائية وتكفي |
 
 ## الأصوات
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -59,6 +61,7 @@
 | [VoiceTuT-TTS](https://github.com/MohammedAly22/VoiceTuT-TTS) | — | مرفوض | لهجة مصرية، والسلسلة بالفصحى |
 | egyptian-tts-tiny-voca / nabra-tts | MIT / — | مراقبة (الشبكة) | نماذج عربية صغيرة؛ أوزانها على huggingface.co المحجوب هنا. الأولى مصرية اللهجة |
 | [HeadTTS](https://github.com/met4citizen/HeadTTS) | MIT | مرفوض | Kokoro مع فيزيمات؛ لا يدعم العربية |
+| [qaf](https://github.com/M-Alkassem/qaf) | Apache-2.0 | مراقبة (الشبكة) | فصحى وشامي على OmniVoice؛ نماذجه على huggingface.co المحجوب هنا |
 
 ## حركات الشخصيات
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -69,6 +72,7 @@
 | [stick-figure-studio](https://github.com/mariobilly/stick-figure-studio) | MIT | مراقبة | استوديو تحريك ثنائي الأبعاد في المتصفح مع IK وخط زمني؛ نأخذ منه أفكار IK إن احتجنا ركباً ومرافق |
 | [lipsync-engine](https://github.com/Amoner/lipsync-engine) / [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) | MIT | مراقبة | مزامنة شفاه من الصوت والنص إلى فيزيمات. السلسلة الآن بالراوي فقط، والأفواه لا تتكلم؛ نعود إليها إن رجعت أصوات الشخصيات (بديل لـRhubarb) |
 | [canvas-sprite-skeletal-animation-js](https://github.com/blackmoon87/canvas-sprite-skeletal-animation-js) | MIT | مرفوض | لصور sprite مرسومة مسبقاً |
+| [mantoq](https://github.com/mush42/mantoq) | MIT | مراقبة (مرشّح للتجربة) | تحويل العربية المشكولة إلى فونيمات (من مؤلف libtashkeel)؛ الطريق إلى أشكال فم حسب الحرف (فيزيمات) بدل الفتح والإغلاق الإيقاعي. يحتاج توقيت الكلمات من Piper أولاً |
 
 ## ديناميكية الحركة والكاميرا
 | الأداة | الترخيص | الحالة | ملاحظة |
@@ -78,6 +82,7 @@
 | [motion](https://github.com/motiondivision/motion) | MIT | مراقبة | نوابض وتوقيتات جاهزة؛ wobble الموجود يغطي حاجتنا، وmotion مبني لـDOM/React لا لـCanvas |
 | [GSAP](https://github.com/greensock/GSAP) | ترخيص خاص | مرفوض | ليس ترخيصاً مفتوحاً معيارياً |
 | [motion-canvas](https://github.com/motion-canvas/motion-canvas) / [remotion](https://github.com/remotion-dev/remotion) | MIT / خاص | مرفوض | محركات كاملة تحلّ محل محركنا ولا تكمّله |
+| [joox-animation-engine](https://github.com/Jooxtin/joox-animation-engine) | Apache-2.0 | مراقبة | محرك تحريك شخصيات إجرائي 2D/2.5D جديد جداً (ديسمبر 2026، نجمتان)؛ نعود إليه حين ينضج |
 
 ## سجل الجولات
 ### الجولة ١ (16 ديسمبر 2026)
@@ -189,6 +194,24 @@
 - **مرفوض:** `dgreenheck/ez-tree` (MIT لكن Three.js ثلاثي الأبعاد)، `motiondivision/motion` و`GSAP` (DOM/React وليس Canvas؛ GSAP رخصته خاصة)، `hecomi/uLipSync` (Unity)، `bytedance/LatentSync`/`facefusion` (تزامن شفاه بالتعلم العميق على وجوه حقيقية: خارج أسلوبنا وثقيل)، `Robert-GitHubUserName/LipSync` (بلا رخصة).
 - **وأضفنا لهذه الحلقة من دون أداة خارجية:** الحيّ يرسم وقت اليوم بنفسه (صباح/نهار/غروب/ليل بقمر ونوافذ مضاءة) بدل أن يتحوّل إلى حديقة الغروب.
 - **للجولة القادمة:** cartoon-face-generator لتنويع التعابير؛ مقارنة hareef بـCATT؛ pytheory للألحان.
+
+### الجولة ٧ (19 ديسمبر 2026، مع ep011 «أين طائرة نونو؟»)
+بحث `gh api search/repositories` في المحاور الخمسة (20 استعلاماً). الملاحظ: الاستعلامات متعددة الكلمات مع الفرز بالنجوم تعيد نتائج قليلة؛ الاستعلامات القصيرة أنفع.
+
+| الأداة | المحور | الترخيص | القرار | السبب |
+|---|---|---|---|---|
+| ImageHash (JohannesBuchner) | الشخصيات | BSD-2-Clause | **معتمد ومثبّت** (`pip install ImageHash`) | يجيب عن بند مفتوح منذ المراجعة ٢: «فخور» و«سعيد» متشابهان من بعيد. الآن `cast` يحسب dHash 16×16 للبّ كل تعبير بعد تصغيره إلى 64 بكسل ويبلّغ عن كل زوجين مسافتهما < 30 بتاً (جُرّب pHash 8 أولاً فقاس شكل الرأس لا التعبير: لمعة سعيدة/حزينة = 0)؛ القياس في CAST_REVIEW.md «المراجعة ٤» |
+| dhash (benhoyt) / blockhash-python | الشخصيات | MIT | مرفوض (مكرر) | يفعلان الشيء نفسه؛ ImageHash يجمع pHash وdHash وwHash في حزمة واحدة ومثبّت |
+| mantoq (mush42) | حركات الشخصيات | MIT | مراقبة (مرشّح) | فونيمات عربية محلية؛ مفيد حين نملك توقيت الكلمات |
+| quranic-phonemizer (QUD) / quran-g2p | حركات الشخصيات | MIT / بلا | مرفوض | مخصّص للتلاوة بأحكام التجويد لا للكلام العادي |
+| Arabic-Phonetiser (nawarhalabi) / ara-pronunciation-tool | حركات الشخصيات | بلا / GPL-3.0 | مرفوض | بلا ترخيص، أو GPL مكتبةً |
+| qaf (M-Alkassem) | الأصوات | Apache-2.0 | مراقبة (الشبكة) | TTS فصحى حديث؛ نماذجه على huggingface.co المحجوب |
+| Momken-Arabic-TTS / animdsl / CineForge | الأصوات / الحركة | بلا ترخيص | مرفوض | بلا ترخيص صريح |
+| 2D-Canvas-Image-Particles (Arkounay) | الخلفيات | MIT | مراقبة | جسيمات Canvas خفيفة؛ لا حاجة الآن |
+| joox-animation-engine (Jooxtin) | ديناميكية الحركة | Apache-2.0 | مراقبة | جديد جداً |
+| canvas-sprite-skeletal-animation-js | حركات الشخصيات | MIT | مرفوض سابقاً | لم يتغير |
+
+**القياس (قبل ← بعد):** قبل الجولة لم يكن للمراجعة أي رقم لتمايز التعابير (حكم بالعين فقط). بعدها: مصفوفة مسافات لكل شخصية في `cast.json` وقسم «تمايز التعابير من بعيد» في `cast.md`؛ الأرقام الفعلية في CAST_REVIEW.md «المراجعة ٤». اختبار: `test_face_distinctness_uses_perceptual_hash_at_phone_size`.
 
 ### الجولة اليومية (18 ديسمبر 2026، «مراجع الأدوات اليومي»، الفرع `claude/daily-tools-20261218`)
 - **سبب الجولة:** `pip-licenses` أظهر أن `piper-tts` و`pedalboard` (GPL-3.0) يُستوردان كمكتبات في `voice.py`، خلافاً لقاعدة «GPL أداة منفصلة فقط».
